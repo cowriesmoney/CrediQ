@@ -1,29 +1,99 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
-from typing import Literal
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
+from datetime import timedelta
+import json
 import uvicorn
 import os
 
+from database import get_db, create_tables, User, CreditScore
+from auth import (
+    authenticate_user, create_access_token, get_current_user, 
+    get_current_admin_user, get_password_hash, ACCESS_TOKEN_EXPIRE_MINUTES
+)
+from models import (
+    UserCreate, UserLogin, UserResponse, Token, CreditScoreRequest, 
+    CreditScoreResponse, CreditScoreHistory, AdminUserResponse, 
+    AdminScoreResponse, AdminStats
+)
+
 app = FastAPI(title="CrediQ - Cameroon Credit Score Simulator")
+
+# CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Create database tables on startup
+create_tables()
 
 # Serve static files
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-class CreditScoreRequest(BaseModel):
-    monthly_income: float = Field(..., ge=0, description="Monthly income in XAF")
-    loan_repayment_history: Literal["always_on_time", "occasionally_late", "often_late"] = Field(..., description="Loan repayment pattern")
-    mobile_money_usage: Literal["high", "medium", "low"] = Field(..., description="Mobile money usage level")
-    utility_bill_consistency: Literal["always", "sometimes", "rarely"] = Field(..., description="Utility bill payment consistency")
+# Authentication endpoints
+@app.post("/api/register", response_model=UserResponse)
+async def register(user_data: UserCreate, db: Session = Depends(get_db)):
+    """Register a new user"""
+    # Check if user already exists
+    if db.query(User).filter(User.username == user_data.username).first():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Username already registered"
+        )
+    
+    if db.query(User).filter(User.email == user_data.email).first():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Email already registered"
+        )
+    
+    # Create new user
+    hashed_password = get_password_hash(user_data.password)
+    db_user = User(
+        username=user_data.username,
+        email=user_data.email,
+        hashed_password=hashed_password
+    )
+    
+    # Make the first user an admin
+    user_count = db.query(User).count()
+    if user_count == 0:
+        db_user.is_admin = True
+    
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    
+    return db_user
 
-class CreditScoreResponse(BaseModel):
-    score: int
-    category: str
-    breakdown: dict
-    recommendations: list
+@app.post("/api/login", response_model=Token)
+async def login(form_data: UserLogin, db: Session = Depends(get_db)):
+    """Authenticate user and return access token"""
+    user = authenticate_user(db, form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user.username}, expires_delta=access_token_expires
+    )
+    return {"access_token": access_token, "token_type": "bearer"}
 
-def calculate_credit_score(data: CreditScoreRequest) -> CreditScoreResponse:
+@app.get("/api/me", response_model=UserResponse)
+async def get_current_user_info(current_user: User = Depends(get_current_user)):
+    """Get current user information"""
+    return current_user
+
+def calculate_credit_score(data: CreditScoreRequest) -> dict:
     """
     Calculate credit score based on Cameroon-specific factors
     Score range: 0-850
@@ -129,21 +199,174 @@ def calculate_credit_score(data: CreditScoreRequest) -> CreditScoreResponse:
         }
     }
     
-    return CreditScoreResponse(
-        score=final_score,
-        category=category,
-        breakdown=breakdown,
-        recommendations=recommendations
-    )
+    return {
+        "score": final_score,
+        "category": category,
+        "breakdown": breakdown,
+        "recommendations": recommendations
+    }
 
-@app.post("/api/calculate-score", response_model=CreditScoreResponse)
-async def calculate_score(request: CreditScoreRequest):
-    """Calculate credit score based on user input"""
+# Credit scoring endpoints
+@app.post("/api/calculate-score")
+async def calculate_score(
+    request: CreditScoreRequest, 
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Calculate credit score and save to database"""
     try:
         result = calculate_credit_score(request)
+        
+        # Save to database
+        credit_score = CreditScore(
+            user_id=current_user.id,
+            monthly_income=request.monthly_income,
+            loan_repayment_history=request.loan_repayment_history,
+            mobile_money_usage=request.mobile_money_usage,
+            utility_bill_consistency=request.utility_bill_consistency,
+            score=result["score"],
+            category=result["category"],
+            breakdown=json.dumps(result["breakdown"]),
+            recommendations=json.dumps(result["recommendations"])
+        )
+        
+        db.add(credit_score)
+        db.commit()
+        db.refresh(credit_score)
+        
         return result
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+@app.get("/api/user/scores")
+async def get_user_scores(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Get all credit scores for current user"""
+    scores = db.query(CreditScore).filter(CreditScore.user_id == current_user.id).order_by(CreditScore.created_at.desc()).all()
+    
+    score_data = []
+    for score in scores:
+        score_data.append({
+            "id": score.id,
+            "score": score.score,
+            "category": score.category,
+            "breakdown": json.loads(score.breakdown),
+            "recommendations": json.loads(score.recommendations),
+            "created_at": score.created_at
+        })
+    
+    return {
+        "scores": score_data,
+        "total_count": len(score_data)
+    }
+
+# Admin endpoints
+@app.get("/api/admin/users")
+async def get_all_users(
+    current_admin: User = Depends(get_current_admin_user),
+    db: Session = Depends(get_db)
+):
+    """Get all users (admin only)"""
+    users = db.query(User).all()
+    user_data = []
+    
+    for user in users:
+        score_count = db.query(CreditScore).filter(CreditScore.user_id == user.id).count()
+        user_data.append({
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "is_admin": user.is_admin,
+            "created_at": user.created_at,
+            "score_count": score_count
+        })
+    
+    return user_data
+
+@app.get("/api/admin/scores")
+async def get_all_scores(
+    current_admin: User = Depends(get_current_admin_user),
+    db: Session = Depends(get_db)
+):
+    """Get all credit scores (admin only)"""
+    scores = db.query(CreditScore).join(User).order_by(CreditScore.created_at.desc()).all()
+    
+    score_data = []
+    for score in scores:
+        score_data.append({
+            "id": score.id,
+            "user_id": score.user_id,
+            "username": score.user.username,
+            "monthly_income": score.monthly_income,
+            "loan_repayment_history": score.loan_repayment_history,
+            "mobile_money_usage": score.mobile_money_usage,
+            "utility_bill_consistency": score.utility_bill_consistency,
+            "score": score.score,
+            "category": score.category,
+            "created_at": score.created_at
+        })
+    
+    return score_data
+
+@app.get("/api/admin/stats")
+async def get_admin_stats(
+    current_admin: User = Depends(get_current_admin_user),
+    db: Session = Depends(get_db)
+):
+    """Get system statistics (admin only)"""
+    from sqlalchemy import func
+    from datetime import datetime, timedelta
+    
+    total_users = db.query(User).count()
+    total_scores = db.query(CreditScore).count()
+    
+    # Calculate average score
+    avg_score = db.query(func.avg(CreditScore.score)).scalar() or 0
+    
+    # Score distribution
+    score_distribution = {
+        "Excellent": db.query(CreditScore).filter(CreditScore.category == "Excellent").count(),
+        "Good": db.query(CreditScore).filter(CreditScore.category == "Good").count(),
+        "Fair": db.query(CreditScore).filter(CreditScore.category == "Fair").count(),
+        "Poor": db.query(CreditScore).filter(CreditScore.category == "Poor").count()
+    }
+    
+    # Recent registrations (last 7 days)
+    week_ago = datetime.utcnow() - timedelta(days=7)
+    recent_registrations = db.query(User).filter(User.created_at >= week_ago).count()
+    
+    return {
+        "total_users": total_users,
+        "total_scores": total_scores,
+        "average_score": round(avg_score, 1),
+        "score_distribution": score_distribution,
+        "recent_registrations": recent_registrations
+    }
+
+@app.delete("/api/admin/users/{user_id}")
+async def delete_user(
+    user_id: int,
+    current_admin: User = Depends(get_current_admin_user),
+    db: Session = Depends(get_db)
+):
+    """Delete a user and their scores (admin only)"""
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    if user.is_admin:
+        raise HTTPException(status_code=400, detail="Cannot delete admin user")
+    
+    # Delete user's scores first
+    db.query(CreditScore).filter(CreditScore.user_id == user_id).delete()
+    
+    # Delete user
+    db.delete(user)
+    db.commit()
+    
+    return {"message": "User deleted successfully"}
 
 @app.get("/")
 async def read_index():

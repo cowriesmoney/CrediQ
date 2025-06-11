@@ -1,0 +1,93 @@
+Great no implement a comprehensive individual user accounts, personal credit history tracking, and an admin backend for management.
+
+🏗️ Core Functionalities:
+👤 User System
+Implement user registration and login (username + password)
+
+Use password hashing (e.g., bcrypt or passlib)
+
+After logging in, users should:
+
+Submit financial behavior data:
+
+Monthly Income (XAF)
+
+Payment History (Always on time, Occasionally late, Often late)
+
+Mobile Money Usage (High, Medium, Low)
+
+Utility Bill Payment Regularity (Always, Sometimes, Rarely)
+
+Receive a calculated credit score and a score category
+
+View their credit score history, stored per user account
+
+🧑‍💼 Admin Management Backend
+Secure admin login with different credentials
+
+Admin dashboard should allow:
+
+Viewing all registered users
+
+Viewing all credit score records
+
+Filtering score history by user or date
+
+Deleting or flagging suspicious accounts/scores
+
+🧰 Tech Stack Requirements:
+Frontend (User Interface)
+Use React (with TailwindCSS for styling)
+
+Create:
+
+Registration and login forms
+
+Dashboard for users to input financial data and view their credit history
+
+Admin panel interface to manage users and scores
+
+Backend (API & Logic)
+Use FastAPI (Python)
+
+Define RESTful endpoints:
+
+POST /register – Register new user
+
+POST /login – User authentication
+
+POST /calculate-score – Accept user inputs, compute score, save to DB
+
+GET /user/scores – Get all scores for the logged-in user
+
+GET /admin/users – (Admin only) List all users
+
+GET /admin/scores – (Admin only) List all scores
+
+Database
+Use SQLite with SQLAlchemy ORM
+
+Define models:
+
+User (id, username, hashed_password, is_admin)
+
+Score (id, user_id, income, payment_history, mobile_usage, utility_payment, score, category, timestamp)
+
+Extra Features (Optional)
+Store user sessions (e.g., with JWT tokens or localStorage)
+
+Add created_at timestamps to scores
+
+Enable score history graph using charts (Recharts or Chart.js)
+
+📦 Deliver the project as a full-stack Replit workspace, including:
+
+main.py (FastAPI backend)
+
+App.jsx (React frontend)
+
+database.py, models.py, and routes/ folder
+
+.replit and replit.nix files to run Uvicorn + Node
+
+TailwindCSS setup for styling
