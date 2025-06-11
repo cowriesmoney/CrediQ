@@ -1,0 +1,185 @@
+/* Custom styles for CrediQ */
+
+/* Score gauge custom styling */
+.score-gauge {
+    position: relative;
+}
+
+/* Animated gradient background */
+.bg-gradient-animated {
+    background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+    background-size: 400% 400%;
+    animation: gradient 15s ease infinite;
+}
+
+@keyframes gradient {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* Custom button hover effects */
+.btn-primary {
+    @apply bg-indigo-600 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200;
+}
+
+.btn-primary:hover {
+    @apply bg-indigo-700 transform -translate-y-0.5 shadow-lg;
+}
+
+/* Card animations */
+.card-hover:hover {
+    @apply transform -translate-y-1 shadow-xl;
+    transition: all 0.3s ease;
+}
+
+/* Score category colors */
+.score-excellent {
+    color: #22c55e;
+}
+
+.score-good {
+    color: #3b82f6;
+}
+
+.score-fair {
+    color: #f59e0b;
+}
+
+.score-poor {
+    color: #ef4444;
+}
+
+/* Progress bars for breakdown */
+.progress-bar {
+    background: linear-gradient(90deg, #e5e7eb 0%, #e5e7eb 100%);
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    height: 100%;
+    border-radius: 9999px;
+    transition: width 0.8s ease-in-out;
+}
+
+/* Mobile responsiveness improvements */
+@media (max-width: 640px) {
+    .text-4xl {
+        font-size: 2.5rem;
+    }
+    
+    .grid-cols-1.lg\\:grid-cols-2 {
+        grid-template-columns: 1fr;
+    }
+    
+    .px-4.sm\\:px-6.lg\\:px-8 {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+}
+
+/* Form input focus states */
+input:focus, select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* Loading animation */
+.loading-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* Score gauge custom colors */
+.gauge-excellent {
+    stroke: #22c55e;
+}
+
+.gauge-good {
+    stroke: #3b82f6;
+}
+
+.gauge-fair {
+    stroke: #f59e0b;
+}
+
+.gauge-poor {
+    stroke: #ef4444;
+}
+
+/* Utility classes for score breakdown */
+.breakdown-item {
+    @apply flex items-center justify-between p-3 bg-gray-50 rounded-lg;
+}
+
+.breakdown-item:hover {
+    @apply bg-gray-100;
+    transition: background-color 0.2s ease;
+}
+
+.breakdown-label {
+    @apply text-sm font-medium text-gray-700;
+}
+
+.breakdown-score {
+    @apply text-sm font-semibold;
+}
+
+/* Recommendation styling */
+.recommendation-item {
+    @apply flex items-start space-x-2 p-2 rounded;
+}
+
+.recommendation-item:hover {
+    @apply bg-blue-100;
+    transition: background-color 0.2s ease;
+}
+
+/* Icon animations */
+.icon-spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrediQ - Your Credit Score for Cameroon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold text-indigo-600">CrediQ</h1>
+                    </div>
+                    <div class="ml-4">
+                        <span class="text-sm text-gray-500">Credit Score for Cameroon</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-600">Powered by local financial data</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header Section -->
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">Check Your Credit Score</h2>
+            <p class="text-lg text-gray-600">Get your personalized credit score based on Cameroon's financial landscape</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Input Form -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+                    <i data-feather="edit-3" class="w-5 h-5 mr-2 text-indigo-600"></i>
+                    Your Financial Information
+                </h3>
+                
+                <form id="creditForm" class="space-y-6">
+                    <!-- Monthly Income -->
+                    <div>
+                        <label for="monthlyIncome" class="block text-sm font-medium text-gray-700 mb-2">
+                            Monthly Income (XAF)
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="monthlyIncome" name="monthly_income" 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                   placeholder="e.g., 250000" min="0" required>
+                            <div class="absolute right-3 top-3 text-gray-400">
+                                <i data-feather="dollar-sign" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loan Repayment History -->
+                    <div>
+                        <label for="loanRepayment" class="block text-sm font-medium text-gray-700 mb-2">
+                            Loan Repayment History
+                        </label>
+                        <select id="loanRepayment" name="loan_repayment_history" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                            <option value="">Select your repayment pattern</option>
+                            <option value="always_on_time">Always on time</option>
+                            <option value="occasionally_late">Occasionally late</option>
+                            <option value="often_late">Often late</option>
+                        </select>
+                    </div>
+
+                    <!-- Mobile Money Usage -->
+                    <div>
+                        <label for="mobileMoneyUsage" class="block text-sm font-medium text-gray-700 mb-2">
+                            Mobile Money Usage (MTN, Orange Money)
+                        </label>
+                        <select id="mobileMoneyUsage" name="mobile_money_usage" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                            <option value="">Select usage level</option>
+                            <option value="high">High - Daily transactions</option>
+                            <option value="medium">Medium - Weekly transactions</option>
+                            <option value="low">Low - Monthly or less</option>
+                        </select>
+                    </div>
+
+                    <!-- Utility Bill Consistency -->
+                    <div>
+                        <label for="utilityBills" class="block text-sm font-medium text-gray-700 mb-2">
+                            Utility Bill Payment (ENEO, CAMWATER)
+                        </label>
+                        <select id="utilityBills" name="utility_bill_consistency" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
+                            <option value="">Select payment consistency</option>
+                            <option value="always">Always on time</option>
+                            <option value="sometimes">Sometimes late</option>
+                            <option value="rarely">Rarely on time</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" 
+                            class="w-full bg-indigo-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-indigo-700 transition duration-200 flex items-center justify-center">
+                        <i data-feather="calculator" class="w-5 h-5 mr-2"></i>
+                        Calculate My Score
+                    </button>
+                </form>
+            </div>
+
+            <!-- Results Dashboard -->
+            <div id="resultsSection" class="bg-white rounded-2xl shadow-lg p-6 hidden">
+                <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+                    <i data-feather="trending-up" class="w-5 h-5 mr-2 text-indigo-600"></i>
+                    Your Credit Score
+                </h3>
+
+                <!-- Score Display -->
+                <div class="text-center mb-8">
+                    <div class="relative inline-block">
+                        <canvas id="scoreGauge" width="200" height="200"></canvas>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-center">
+                                <div id="scoreValue" class="text-4xl font-bold text-gray-900">--</div>
+                                <div id="scoreCategory" class="text-sm font-medium text-gray-600">--</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <span class="text-sm text-gray-500">Score Range: 0 - 850</span>
+                    </div>
+                </div>
+
+                <!-- Score Breakdown -->
+                <div id="scoreBreakdown" class="space-y-4 mb-6">
+                    <!-- Breakdown items will be inserted here -->
+                </div>
+
+                <!-- Recommendations -->
+                <div id="recommendationsSection" class="bg-blue-50 rounded-lg p-4">
+                    <h4 class="font-semibold text-gray-900 mb-2 flex items-center">
+                        <i data-feather="lightbulb" class="w-4 h-4 mr-2 text-blue-600"></i>
+                        Recommendations
+                    </h4>
+                    <ul id="recommendationsList" class="space-y-1 text-sm text-gray-700">
+                        <!-- Recommendations will be inserted here -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingSection" class="bg-white rounded-2xl shadow-lg p-6 hidden">
+                <div class="text-center py-12">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+                    <p class="text-gray-600">Calculating your credit score...</p>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorSection" class="bg-white rounded-2xl shadow-lg p-6 hidden">
+                <div class="text-center py-8">
+                    <i data-feather="alert-circle" class="w-12 h-12 text-red-500 mx-auto mb-4"></i>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Something went wrong</h3>
+                    <p id="errorMessage" class="text-gray-600 mb-4">Please try again later</p>
+                    <button onclick="resetForm()" class="bg-indigo-600 text-white py-2 px-4 rounded-lg hover:bg-indigo-700 transition duration-200">
+                        Try Again
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+            <div class="bg-white rounded-xl shadow-sm p-6 text-center">
+                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i data-feather="shield-check" class="w-6 h-6 text-green-600"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Secure & Private</h3>
+                <p class="text-sm text-gray-600">Your financial data is processed securely and never stored</p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-sm p-6 text-center">
+                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i data-feather="map-pin" class="w-6 h-6 text-blue-600"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Cameroon-Specific</h3>
+                <p class="text-sm text-gray-600">Tailored for local banks, mobile money, and utility providers</p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-sm p-6 text-center">
+                <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i data-feather="trending-up" class="w-6 h-6 text-purple-600"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Instant Results</h3>
+                <p class="text-sm text-gray-600">Get your credit score and recommendations immediately</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center">
+                <p class="text-sm text-gray-500">
+                    CrediQ - Empowering financial inclusion in Cameroon
+                </p>
+                <p class="text-xs text-gray-400 mt-1">
+                    Compatible with BEAC regulations and local financial institutions
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/app.js"></script>
+    <script>
+        // Initialize Feather icons
+        feather.replace();
+    </script>
+</body>
+</html>
