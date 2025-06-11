@@ -373,6 +373,65 @@ async def read_index():
     """Serve the main application"""
     return FileResponse('static/app_full.html')
 
+@app.post("/api/create-demo-user")
+async def create_demo_user_endpoint(db: Session = Depends(get_db)):
+    """Create demo user if it doesn't exist"""
+    from auth import get_password_hash
+    
+    # Check if demo user exists
+    demo_user = db.query(User).filter(User.username == "demo_user").first()
+    if demo_user:
+        return {"message": "Demo user already exists"}
+    
+    # Create demo user with proper password hashing
+    hashed_password = get_password_hash("demo123")
+    demo_user = User(
+        username="demo_user",
+        email="demo@crediq.cm",
+        hashed_password=hashed_password,
+        is_admin=False
+    )
+    
+    db.add(demo_user)
+    db.commit()
+    db.refresh(demo_user)
+    
+    # Create sample credit scores for demo
+    demo_scores = [
+        {
+            "monthly_income": 350000,
+            "loan_repayment_history": "always_on_time",
+            "mobile_money_usage": "high",
+            "utility_bill_consistency": "always"
+        },
+        {
+            "monthly_income": 280000,
+            "loan_repayment_history": "occasionally_late",
+            "mobile_money_usage": "medium",
+            "utility_bill_consistency": "sometimes"
+        }
+    ]
+    
+    for score_data in demo_scores:
+        request = CreditScoreRequest(**score_data)
+        result = calculate_credit_score(request)
+        
+        credit_score = CreditScore(
+            user_id=demo_user.id,
+            monthly_income=request.monthly_income,
+            loan_repayment_history=request.loan_repayment_history,
+            mobile_money_usage=request.mobile_money_usage,
+            utility_bill_consistency=request.utility_bill_consistency,
+            score=result["score"],
+            category=result["category"],
+            breakdown=json.dumps(result["breakdown"]),
+            recommendations=json.dumps(result["recommendations"])
+        )
+        db.add(credit_score)
+    
+    db.commit()
+    return {"message": "Demo user created successfully"}
+
 @app.get("/health")
 async def health_check():
     """Health check endpoint"""
