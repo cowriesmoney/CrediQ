@@ -22,7 +22,7 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "python main_fixed.py"
+args = "python main.py"
 waitForPort = 8000
 
 [deployment]

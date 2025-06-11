@@ -33,16 +33,22 @@ class AuthManager {
             logoutBtn.addEventListener('click', () => this.logout());
         }
 
-        // Switch between login and register
-        const switchToLogin = document.getElementById('switchToLogin');
-        const switchToRegister = document.getElementById('switchToRegister');
+        // Tab navigation
+        const loginTab = document.getElementById('loginTab');
+        const registerTab = document.getElementById('registerTab');
         
-        if (switchToLogin) {
-            switchToLogin.addEventListener('click', () => this.showLogin());
+        if (loginTab) {
+            loginTab.addEventListener('click', () => this.showLogin());
         }
         
-        if (switchToRegister) {
-            switchToRegister.addEventListener('click', () => this.showRegister());
+        if (registerTab) {
+            registerTab.addEventListener('click', () => this.showRegister());
+        }
+
+        // Demo credentials button
+        const fillDemoBtn = document.getElementById('fillDemoCredentials');
+        if (fillDemoBtn) {
+            fillDemoBtn.addEventListener('click', () => this.fillDemoCredentials());
         }
     }
 
@@ -160,11 +166,24 @@ class AuthManager {
     showLogin() {
         document.getElementById('registerSection').classList.add('hidden');
         document.getElementById('loginSection').classList.remove('hidden');
+        
+        // Update tab styles
+        document.getElementById('loginTab').className = 'flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors duration-200 bg-white text-indigo-600 shadow-sm';
+        document.getElementById('registerTab').className = 'flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors duration-200 text-gray-500 hover:text-gray-700';
     }
 
     showRegister() {
         document.getElementById('loginSection').classList.add('hidden');
         document.getElementById('registerSection').classList.remove('hidden');
+        
+        // Update tab styles
+        document.getElementById('registerTab').className = 'flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors duration-200 bg-white text-indigo-600 shadow-sm';
+        document.getElementById('loginTab').className = 'flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors duration-200 text-gray-500 hover:text-gray-700';
+    }
+
+    fillDemoCredentials() {
+        document.getElementById('loginUsername').value = 'demo_user';
+        document.getElementById('loginPassword').value = 'demo123';
     }
 
     showAuthForms() {

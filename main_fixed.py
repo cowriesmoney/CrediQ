@@ -51,6 +51,14 @@ class CreditScore(Base):
     
     user = relationship("User", back_populates="scores")
 
+# Security
+SECRET_KEY = "your-secret-key-change-in-production"
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+security = HTTPBearer()
+
 # Create tables
 Base.metadata.create_all(bind=engine)
 
