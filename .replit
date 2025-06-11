@@ -14,15 +14,15 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "CrediQ Server"
+args = "CrediQ Full Stack"
 
 [[workflows.workflow]]
-name = "CrediQ Server"
+name = "CrediQ Full Stack"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "python -m pip install fastapi uvicorn python-multipart && python main.py"
+args = "python main_fixed.py"
 waitForPort = 8000
 
 [deployment]

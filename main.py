@@ -252,8 +252,8 @@ async def get_user_scores(
             "id": score.id,
             "score": score.score,
             "category": score.category,
-            "breakdown": json.loads(score.breakdown),
-            "recommendations": json.loads(score.recommendations),
+            "breakdown": json.loads(score.breakdown) if score.breakdown else {},
+            "recommendations": json.loads(score.recommendations) if score.recommendations else [],
             "created_at": score.created_at
         })
     
@@ -371,7 +371,7 @@ async def delete_user(
 @app.get("/")
 async def read_index():
     """Serve the main application"""
-    return FileResponse('static/index.html')
+    return FileResponse('static/app_full.html')
 
 @app.get("/health")
 async def health_check():

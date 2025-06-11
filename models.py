@@ -1,12 +1,11 @@
 from pydantic import BaseModel, Field
-from email_validator import validate_email
 from typing import Optional, List, Literal
 from datetime import datetime
 
 # User models
 class UserCreate(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
-    email: EmailStr
+    email: str
     password: str = Field(..., min_length=6)
 
 class UserLogin(BaseModel):
