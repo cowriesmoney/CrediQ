@@ -98,13 +98,10 @@ def enhanced_calculate_credit_score(data: EnhancedCreditScoreRequest) -> dict:
     
     urban_multiplier = 1.02 if data.urban_rural == "urban" else 0.98
     
-    # Calculate income score properly
-    income_score = min(100, data.monthly_income / 10000)  # Adjusted for XAF
+    # Calculate income score properly (adjusted for Cameroon XAF values)
+    income_score = min(100, (data.monthly_income / 500000) * 100)  # 500k XAF = 100 points
     
-    # Calculate weighted score with enhanced factors
-    base_weight = 0.65
-    enhanced_weight = 0.35
-    
+    # Calculate weighted base score components
     base_score = (
         payment_score * 0.35 +
         mobile_money_score * 0.25 +
@@ -112,6 +109,7 @@ def enhanced_calculate_credit_score(data: EnhancedCreditScoreRequest) -> dict:
         income_score * 0.20
     )
     
+    # Calculate enhanced score components
     enhanced_score = (
         age_score * 0.25 +
         employment_score * 0.25 +
@@ -121,9 +119,19 @@ def enhanced_calculate_credit_score(data: EnhancedCreditScoreRequest) -> dict:
         (85 if data.business_ownership else 60) * 0.05
     )
     
-    final_score = int((base_score * base_weight + enhanced_score * enhanced_weight) * 
-                     regional_multiplier * urban_multiplier)
-    final_score = max(350, min(850, final_score))
+    # Combine scores with proper weighting
+    combined_score = (base_score * 0.65 + enhanced_score * 0.35)
+    
+    # Apply regional and urban adjustments
+    adjusted_score = combined_score * regional_multiplier * urban_multiplier
+    
+    # Debug logging
+    logger.info(f"Debug: base_score={base_score:.2f}, enhanced_score={enhanced_score:.2f}, combined={combined_score:.2f}, adjusted={adjusted_score:.2f}")
+    
+    # Scale to realistic credit score range (300-850)
+    # Convert percentage score to credit score range
+    final_score = int(300 + (adjusted_score * 5.5))
+    final_score = max(300, min(850, final_score))
     
     # Determine category
     if final_score >= 750:
