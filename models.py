@@ -32,6 +32,10 @@ class CreditScoreRequest(BaseModel):
     loan_repayment_history: Literal["always_on_time", "occasionally_late", "often_late"] = Field(..., description="Loan repayment pattern")
     mobile_money_usage: Literal["high", "medium", "low"] = Field(..., description="Mobile money usage level")
     utility_bill_consistency: Literal["always", "sometimes", "rarely"] = Field(..., description="Utility bill payment consistency")
+    rent_payment_consistency: Literal["always_on_time", "occasionally_late", "often_late", "no_rent"] = Field(..., description="Rent payment consistency")
+    current_loans: Literal["no_loans", "one_loan", "multiple_loans", "struggling"] = Field(..., description="Current loan status")
+    crtv_payment_consistency: Literal["always_current", "usually_paid", "irregular", "not_applicable"] = Field(..., description="CRTV license payment consistency")
+    savings_frequency: Literal["monthly", "occasionally", "rarely", "no_savings"] = Field(..., description="Savings frequency")
 
 class CreditScoreResponse(BaseModel):
     id: int

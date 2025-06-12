@@ -550,24 +550,36 @@
             </div>
             
             <!-- Mobile Step Indicators -->
-            <div class="flex justify-center space-x-2 sm:space-x-4 mb-6 sm:mb-8">
-                <div class="step-indicator active flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12" id="step1">
-                    <i class="fas fa-money-bill-wave text-white text-sm"></i>
+            <div class="flex justify-center space-x-1 sm:space-x-2 mb-6 sm:mb-8 overflow-x-auto">
+                <div class="step-indicator active flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10" id="step1">
+                    <i class="fas fa-money-bill-wave text-white text-xs sm:text-sm"></i>
                 </div>
-                <div class="step-indicator flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12" id="step2">
-                    <i class="fas fa-credit-card text-white text-sm"></i>
+                <div class="step-indicator flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10" id="step2">
+                    <i class="fas fa-credit-card text-white text-xs sm:text-sm"></i>
                 </div>
-                <div class="step-indicator flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12" id="step3">
-                    <i class="fas fa-mobile-alt text-white text-sm"></i>
+                <div class="step-indicator flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10" id="step3">
+                    <i class="fas fa-mobile-alt text-white text-xs sm:text-sm"></i>
                 </div>
-                <div class="step-indicator flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12" id="step4">
-                    <i class="fas fa-bolt text-white text-sm"></i>
+                <div class="step-indicator flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10" id="step4">
+                    <i class="fas fa-bolt text-white text-xs sm:text-sm"></i>
+                </div>
+                <div class="step-indicator flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10" id="step5">
+                    <i class="fas fa-home text-white text-xs sm:text-sm"></i>
+                </div>
+                <div class="step-indicator flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10" id="step6">
+                    <i class="fas fa-hand-holding-usd text-white text-xs sm:text-sm"></i>
+                </div>
+                <div class="step-indicator flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10" id="step7">
+                    <i class="fas fa-tv text-white text-xs sm:text-sm"></i>
+                </div>
+                <div class="step-indicator flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10" id="step8">
+                    <i class="fas fa-piggy-bank text-white text-xs sm:text-sm"></i>
                 </div>
             </div>
             
             <!-- Mobile Progress Text -->
             <div class="text-white text-xs sm:text-sm opacity-80 mb-4">
-                Step <span id="currentStepText">1</span> of 4 • <span id="stepDescription">Monthly Income</span>
+                Step <span id="currentStepText">1</span> of 8 • <span id="stepDescription">Monthly Income</span>
             </div>
         </div>
     </header>
@@ -733,6 +745,234 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Step 5: Rent -->
+            <div class="card-step card-glass rounded-3xl p-8 w-full" id="card5">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-home text-white text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Rent Payments</h2>
+                    <p class="text-gray-600">How consistent are you with your monthly rent payments?</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <button onclick="selectOption('rent_payment_consistency', 'always_on_time', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Always on time</div>
+                                <div class="text-sm text-gray-500">I never miss rent payments</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="selectOption('rent_payment_consistency', 'occasionally_late', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-clock text-yellow-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Occasionally late</div>
+                                <div class="text-sm text-gray-500">Sometimes delayed by a few days</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="selectOption('rent_payment_consistency', 'often_late', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-exclamation-triangle text-red-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Often late</div>
+                                <div class="text-sm text-gray-500">Frequently pay rent late</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="selectOption('rent_payment_consistency', 'no_rent', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-home text-blue-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">I own my home</div>
+                                <div class="text-sm text-gray-500">No rent payments required</div>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 6: Loans -->
+            <div class="card-step card-glass rounded-3xl p-8 w-full" id="card6">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-gradient-to-br from-red-400 to-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-hand-holding-usd text-white text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Current Loans</h2>
+                    <p class="text-gray-600">Do you currently have any outstanding loans?</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <button onclick="selectOption('current_loans', 'no_loans', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">No outstanding loans</div>
+                                <div class="text-sm text-gray-500">I have no current debt</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="selectOption('current_loans', 'one_loan', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-file-invoice-dollar text-blue-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">One active loan</div>
+                                <div class="text-sm text-gray-500">Managing one loan responsibly</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="selectOption('current_loans', 'multiple_loans', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-list text-yellow-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Multiple loans</div>
+                                <div class="text-sm text-gray-500">Managing several loan payments</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="selectOption('current_loans', 'struggling', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-exclamation-triangle text-red-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Struggling with payments</div>
+                                <div class="text-sm text-gray-500">Having difficulty with loan payments</div>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 7: CRTV Payments -->
+            <div class="card-step card-glass rounded-3xl p-8 w-full" id="card7">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-tv text-white text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">CRTV License</h2>
+                    <p class="text-gray-600">How do you handle your CRTV license payments?</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <button onclick="selectOption('crtv_payment_consistency', 'always_current', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-double text-green-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Always current</div>
+                                <div class="text-sm text-gray-500">I pay CRTV license on time</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="selectOption('crtv_payment_consistency', 'usually_paid', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-calendar-check text-blue-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Usually paid</div>
+                                <div class="text-sm text-gray-500">Sometimes delayed but eventually paid</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="selectOption('crtv_payment_consistency', 'irregular', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-clock text-yellow-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Irregular payments</div>
+                                <div class="text-sm text-gray-500">I pay when I remember or can afford</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="selectOption('crtv_payment_consistency', 'not_applicable', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-tv-slash text-gray-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Not applicable</div>
+                                <div class="text-sm text-gray-500">I don't own a TV/radio</div>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 8: Savings -->
+            <div class="card-step card-glass rounded-3xl p-8 w-full" id="card8">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-gradient-to-br from-teal-400 to-teal-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-piggy-bank text-white text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Savings Habit</h2>
+                    <p class="text-gray-600">How regularly do you save money?</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <button onclick="selectOption('savings_frequency', 'monthly', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-coins text-green-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Save monthly</div>
+                                <div class="text-sm text-gray-500">I save a fixed amount every month</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="selectOption('savings_frequency', 'occasionally', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-piggy-bank text-blue-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Save occasionally</div>
+                                <div class="text-sm text-gray-500">I save when I have extra money</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="selectOption('savings_frequency', 'rarely', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-wallet text-yellow-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Save rarely</div>
+                                <div class="text-sm text-gray-500">I struggle to save regularly</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="selectOption('savings_frequency', 'no_savings', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-times-circle text-red-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">No savings</div>
+                                <div class="text-sm text-gray-500">I can't afford to save currently</div>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
         </div>
     </main>
 
@@ -878,7 +1118,7 @@
         class AnimatedCreditForm {
             constructor() {
                 this.currentStep = 1;
-                this.totalSteps = 4;
+                this.totalSteps = 8;
                 this.formData = {};
                 this.initEventListeners();
             }
@@ -1255,7 +1495,11 @@
                 1: 'Monthly Income',
                 2: 'Payment History', 
                 3: 'Mobile Money',
-                4: 'Utility Bills'
+                4: 'Utility Bills',
+                5: 'Rent Payments',
+                6: 'Current Loans',
+                7: 'CRTV License',
+                8: 'Savings Habit'
             };
             if (stepDescElement) stepDescElement.textContent = stepDescriptions[window.creditForm.currentStep] || '';
         }
