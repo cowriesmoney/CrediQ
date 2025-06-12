@@ -395,3 +395,517 @@ input:focus, select:focus {
     0%, 100% { transform: translateY(0px); }
     50% { transform: translateY(-5px); }
 }
+
+/* Enhanced Mascot System Styles */
+.mascot-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    width: 80px;
+    height: 120px;
+    transition: all 0.3s ease;
+}
+
+.mascot-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--mascot-primary, #4F46E5), var(--mascot-accent, #6366F1));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+.mascot-avatar:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 25px rgba(0,0,0,0.2);
+}
+
+.avatar-face {
+    font-size: 2.5rem;
+    z-index: 2;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+}
+
+.avatar-body {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    opacity: 0.1;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3), transparent);
+}
+
+.mascot-mood-indicator {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #10B981;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+}
+
+.mascot-mood-indicator.pulse {
+    animation: mood-pulse 2s infinite;
+}
+
+@keyframes mood-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+.mascot-interaction-area {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.mascot-chat-btn, .mascot-tip-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--mascot-secondary, #E0E7FF), white);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.mascot-chat-btn:hover, .mascot-tip-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.mascot-speech-bubble {
+    position: fixed;
+    width: 320px;
+    max-height: 400px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    z-index: 1001;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(0,0,0,0.1);
+}
+
+.mascot-speech-bubble.hidden {
+    opacity: 0;
+    transform: scale(0.8) translateY(20px);
+    pointer-events: none;
+}
+
+.mascot-speech-bubble.show {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    pointer-events: all;
+}
+
+.speech-content {
+    padding: 20px;
+}
+
+.speech-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.mascot-name {
+    font-weight: 600;
+    color: var(--mascot-primary, #4F46E5);
+    font-size: 0.95rem;
+}
+
+.close-speech {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: #6B7280;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.close-speech:hover {
+    background: #F3F4F6;
+    color: #374151;
+}
+
+.speech-message {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #374151;
+    margin-bottom: 16px;
+}
+
+.speech-tips {
+    margin-bottom: 16px;
+}
+
+.speech-tips h4 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #6366F1;
+    margin-bottom: 8px;
+}
+
+.speech-tips ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.speech-tips li {
+    padding: 4px 0;
+    font-size: 0.85rem;
+    color: #4B5563;
+    position: relative;
+    padding-left: 16px;
+}
+
+.speech-tips li:before {
+    content: "•";
+    color: var(--mascot-primary, #4F46E5);
+    position: absolute;
+    left: 0;
+}
+
+.speech-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.action-btn {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.action-btn.primary {
+    background: var(--mascot-primary, #4F46E5);
+    color: white;
+}
+
+.action-btn.primary:hover {
+    background: var(--mascot-accent, #6366F1);
+    transform: translateY(-1px);
+}
+
+.action-btn.secondary {
+    background: var(--mascot-secondary, #E0E7FF);
+    color: var(--mascot-primary, #4F46E5);
+}
+
+.action-btn.secondary:hover {
+    background: #D1D5DB;
+    transform: translateY(-1px);
+}
+
+.speech-tail {
+    position: absolute;
+    bottom: -8px;
+    right: 40px;
+    width: 16px;
+    height: 16px;
+    background: white;
+    transform: rotate(45deg);
+    border-right: 1px solid rgba(0,0,0,0.1);
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+/* Mascot Animation Classes */
+.anim-gentle-bob {
+    animation: gentle-bob 3s ease-in-out infinite;
+}
+
+@keyframes gentle-bob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+}
+
+.anim-wing-flutter {
+    animation: wing-flutter 1s ease-in-out 3;
+}
+
+@keyframes wing-flutter {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.05) rotate(-2deg); }
+    75% { transform: scale(1.05) rotate(2deg); }
+}
+
+.anim-confident-stance {
+    animation: confident-stance 2s ease-in-out infinite;
+}
+
+@keyframes confident-stance {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+}
+
+.anim-roar-celebration {
+    animation: roar-celebration 2s ease-in-out;
+}
+
+@keyframes roar-celebration {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.2) rotate(-5deg); }
+    50% { transform: scale(1.1) rotate(5deg); }
+    75% { transform: scale(1.15) rotate(-3deg); }
+    100% { transform: scale(1) rotate(0deg); }
+}
+
+.anim-steady-sway {
+    animation: steady-sway 4s ease-in-out infinite;
+}
+
+@keyframes steady-sway {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(2deg); }
+    75% { transform: rotate(-2deg); }
+}
+
+.anim-inspiring-hover {
+    animation: inspiring-hover 3s ease-in-out infinite;
+}
+
+@keyframes inspiring-hover {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    33% { transform: translateY(-5px) scale(1.02); }
+    66% { transform: translateY(-3px) scale(1.01); }
+}
+
+.anim-stealth-crouch {
+    animation: stealth-crouch 2s ease-in-out infinite;
+}
+
+@keyframes stealth-crouch {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.95); }
+}
+
+.anim-celebration {
+    animation: celebration 3s ease-in-out;
+}
+
+@keyframes celebration {
+    0% { transform: scale(1) rotate(0deg); }
+    20% { transform: scale(1.3) rotate(10deg); }
+    40% { transform: scale(1.2) rotate(-10deg); }
+    60% { transform: scale(1.25) rotate(5deg); }
+    80% { transform: scale(1.15) rotate(-5deg); }
+    100% { transform: scale(1) rotate(0deg); }
+}
+
+.anim-excitement {
+    animation: excitement 2s ease-in-out;
+}
+
+@keyframes excitement {
+    0%, 100% { transform: scale(1) translateY(0); }
+    25% { transform: scale(1.1) translateY(-10px); }
+    50% { transform: scale(1.05) translateY(-5px); }
+    75% { transform: scale(1.08) translateY(-8px); }
+}
+
+/* Confetti Animation */
+.confetti-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+.confetti-piece {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #FFD700;
+    animation: confetti-fall 4s linear forwards;
+}
+
+@keyframes confetti-fall {
+    0% {
+        transform: translateY(-100vh) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+/* Mobile Money Integration Styles */
+.mobile-money-section {
+    background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+    border: 2px solid #0EA5E9;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 16px 0;
+}
+
+.mobile-money-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.mobile-money-icon {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, #0EA5E9, #0284C7);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+}
+
+.provider-selection {
+    display: flex;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.provider-btn {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #E5E7EB;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+.provider-btn.selected {
+    border-color: #0EA5E9;
+    background: #F0F9FF;
+    color: #0EA5E9;
+}
+
+.provider-btn:hover {
+    border-color: #0EA5E9;
+    transform: translateY(-1px);
+}
+
+/* BEAC Compliance Styles */
+.beac-compliance-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #10B981, #059669);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.compliance-notice {
+    background: #F0FDF4;
+    border: 1px solid #22C55E;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 12px 0;
+    font-size: 0.85rem;
+    color: #166534;
+}
+
+/* Enhanced Score Display */
+.score-display-enhanced {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.ml-enhancement-badge {
+    background: linear-gradient(135deg, #8B5CF6, #A78BFA);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    margin-left: 8px;
+}
+
+/* Personality Type Indicators */
+.personality-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin: 4px 0;
+}
+
+.personality-cautious_saver {
+    background: #EEF2FF;
+    color: #4F46E5;
+    border: 1px solid #C7D2FE;
+}
+
+.personality-ambitious_builder {
+    background: #FEE2E2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+}
+
+.personality-balanced_achiever {
+    background: #D1FAE5;
+    color: #059669;
+    border: 1px solid #A7F3D0;
+}
+
+.personality-recovery_hero {
+    background: #FEF3C7;
+    color: #D97706;
+    border: 1px solid #FDE68A;
+}
+
+.personality-financial_ninja {
+    background: #F3F4F6;
+    color: #4B5563;
+    border: 1px solid #D1D5DB;
+}
