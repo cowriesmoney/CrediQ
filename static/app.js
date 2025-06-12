@@ -160,28 +160,82 @@ class CrediQ {
         
         const centerX = canvas.width / 2;
         const centerY = canvas.height / 2;
-        const radius = 70;
+        const radius = 80;
         const startAngle = Math.PI;
         const endAngle = 2 * Math.PI;
         
-        // Background arc
+        // Background arc with gradient
+        const bgGradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        bgGradient.addColorStop(0, '#f1f5f9');
+        bgGradient.addColorStop(1, '#e2e8f0');
+        
         ctx.beginPath();
         ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-        ctx.lineWidth = 10;
-        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 14;
+        ctx.strokeStyle = bgGradient;
         ctx.stroke();
         
-        // Score arc
+        // Score arc with enhanced gradient and glow
         const scoreAngle = startAngle + (score / 850) * Math.PI;
+        const scoreGradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        const categoryColors = this.getCategoryGradientColors(category);
+        scoreGradient.addColorStop(0, categoryColors.start);
+        scoreGradient.addColorStop(1, categoryColors.end);
+        
+        // Add glow effect
+        ctx.shadowColor = categoryColors.shadow;
+        ctx.shadowBlur = 20;
+        
         ctx.beginPath();
         ctx.arc(centerX, centerY, radius, startAngle, scoreAngle);
-        ctx.lineWidth = 10;
-        ctx.strokeStyle = this.getCategoryColorHex(category);
+        ctx.lineWidth = 14;
+        ctx.strokeStyle = scoreGradient;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        
+        // Reset shadow
+        ctx.shadowBlur = 0;
+        
+        // Add inner glow
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius - 6, startAngle, scoreAngle);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = categoryColors.glow;
         ctx.lineCap = 'round';
         ctx.stroke();
         
         // Add tick marks
         this.addGaugeTicks(ctx, centerX, centerY, radius);
+    }
+
+    getCategoryGradientColors(category) {
+        const colors = {
+            'Excellent': {
+                start: '#10b981',
+                end: '#059669',
+                shadow: 'rgba(16, 185, 129, 0.5)',
+                glow: 'rgba(16, 185, 129, 0.3)'
+            },
+            'Good': {
+                start: '#3b82f6',
+                end: '#1d4ed8',
+                shadow: 'rgba(59, 130, 246, 0.5)',
+                glow: 'rgba(59, 130, 246, 0.3)'
+            },
+            'Fair': {
+                start: '#f59e0b',
+                end: '#d97706',
+                shadow: 'rgba(245, 158, 11, 0.5)',
+                glow: 'rgba(245, 158, 11, 0.3)'
+            },
+            'Poor': {
+                start: '#ef4444',
+                end: '#dc2626',
+                shadow: 'rgba(239, 68, 68, 0.5)',
+                glow: 'rgba(239, 68, 68, 0.3)'
+            }
+        };
+        return colors[category] || colors['Fair'];
     }
 
     addGaugeTicks(ctx, centerX, centerY, radius) {
@@ -207,25 +261,40 @@ class CrediQ {
         const container = document.getElementById('scoreBreakdown');
         container.innerHTML = '';
         
-        Object.entries(breakdown).forEach(([key, data]) => {
+        Object.entries(breakdown).forEach(([key, data], index) => {
             const item = document.createElement('div');
-            item.className = 'breakdown-item';
+            item.className = 'breakdown-item p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl border border-gray-200 hover:shadow-lg transition-all duration-300';
+            item.style.opacity = '0';
+            item.style.transform = 'translateY(20px)';
             
             const percentage = (data.score / 100) * 100;
             
             item.innerHTML = `
                 <div class="flex-1">
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="breakdown-label">${data.description}</span>
-                        <span class="breakdown-score">${data.score}/100 (${data.weight}%)</span>
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="breakdown-label font-semibold text-gray-900">${data.description}</span>
+                        <span class="breakdown-score font-bold text-indigo-600">${data.score}/100 (${data.weight}%)</span>
                     </div>
-                    <div class="progress-bar h-2">
-                        <div class="progress-fill" style="width: ${percentage}%"></div>
+                    <div class="progress-bar h-3 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="progress-fill bg-gradient-to-r from-indigo-500 to-purple-500 h-3 rounded-full transition-all duration-1000 ease-out" 
+                             style="width: 0%" data-width="${percentage}%"></div>
                     </div>
                 </div>
             `;
             
             container.appendChild(item);
+            
+            // Animate item appearance with staggered timing
+            setTimeout(() => {
+                item.style.opacity = '1';
+                item.style.transform = 'translateY(0)';
+                
+                // Animate progress bar fill after item appears
+                setTimeout(() => {
+                    const progressFill = item.querySelector('.progress-fill');
+                    progressFill.style.width = progressFill.dataset.width;
+                }, 200);
+            }, index * 150);
         });
     }
 
@@ -233,18 +302,31 @@ class CrediQ {
         const container = document.getElementById('recommendationsList');
         container.innerHTML = '';
         
-        recommendations.forEach(recommendation => {
+        recommendations.forEach((recommendation, index) => {
             const item = document.createElement('li');
-            item.className = 'recommendation-item';
+            item.className = 'recommendation-item flex items-start space-x-3 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200 hover:shadow-md transition-all duration-300';
+            item.style.opacity = '0';
+            item.style.transform = 'translateX(-20px)';
+            
             item.innerHTML = `
-                <i data-feather="check-circle" class="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0"></i>
-                <span>${recommendation}</span>
+                <div class="flex-shrink-0 w-6 h-6 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full flex items-center justify-center mt-0.5">
+                    <i data-feather="check" class="w-3 h-3 text-white"></i>
+                </div>
+                <span class="text-gray-700 font-medium leading-relaxed">${recommendation}</span>
             `;
             container.appendChild(item);
+            
+            // Animate recommendations with staggered timing
+            setTimeout(() => {
+                item.style.opacity = '1';
+                item.style.transform = 'translateX(0)';
+            }, index * 100);
         });
         
         // Re-initialize feather icons
-        feather.replace();
+        setTimeout(() => {
+            feather.replace();
+        }, recommendations.length * 100 + 100);
     }
 
     formatCurrency(amount) {
