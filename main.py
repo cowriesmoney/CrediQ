@@ -208,12 +208,21 @@ def calculate_credit_score(data: CreditScoreRequest) -> dict:
 
 # Credit scoring endpoints
 @app.post("/api/calculate-score")
-async def calculate_score(
+async def calculate_score(request: CreditScoreRequest):
+    """Calculate credit score for anonymous users"""
+    try:
+        result = calculate_credit_score(request)
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/calculate-score-authenticated")
+async def calculate_score_authenticated(
     request: CreditScoreRequest, 
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Calculate credit score and save to database"""
+    """Calculate credit score and save to database for authenticated users"""
     try:
         result = calculate_credit_score(request)
         
