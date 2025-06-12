@@ -127,7 +127,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         raise HTTPException(status_code=404, detail="User not found")
     
     # Update last activity
-    user.last_activity = datetime.utcnow()
+    setattr(user, 'last_activity', datetime.utcnow())
     db.commit()
     
     return user
@@ -172,7 +172,7 @@ async def register_user(user_data: EnhancedUserCreate, request: Request, db: Ses
         str(registration_result["user_id"]),
         "user_registration",
         ["profile_data"],
-        request.client.host,
+        request.client.host if request.client else "unknown",
         "BEAC_CIS_001"
     )
     
@@ -192,7 +192,7 @@ async def login_user(user_data: EnhancedUserLogin, request: Request, db: Session
     auth_result = auth_manager.authenticate_user(
         user_data.username, 
         user_data.password, 
-        request.client.host, 
+        request.client.host if request.client else "unknown", 
         db
     )
     
@@ -562,4 +562,4 @@ async def health_check():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=8001)
