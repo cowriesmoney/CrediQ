@@ -35,6 +35,10 @@ class CreditScore(Base):
     loan_repayment_history = Column(String, nullable=False)
     mobile_money_usage = Column(String, nullable=False)
     utility_bill_consistency = Column(String, nullable=False)
+    rent_payment_consistency = Column(String, nullable=True)
+    current_loans = Column(String, nullable=True)
+    crtv_payment_consistency = Column(String, nullable=True)
+    savings_frequency = Column(String, nullable=True)
     
     # Calculated results
     score = Column(Integer, nullable=False)

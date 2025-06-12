@@ -1223,7 +1223,7 @@
 
             async explodeAndCalculate() {
                 // Check if all data is collected
-                const required = ['monthly_income', 'loan_repayment_history', 'mobile_money_usage', 'utility_bill_consistency'];
+                const required = ['monthly_income', 'loan_repayment_history', 'mobile_money_usage', 'utility_bill_consistency', 'rent_payment_consistency', 'current_loans', 'crtv_payment_consistency', 'savings_frequency'];
                 const missing = required.filter(field => !this.formData[field]);
                 
                 if (missing.length > 0) {
@@ -1362,7 +1362,11 @@
                         'payment_history': 'Payment History',
                         'mobile_money': 'Mobile Money Usage',
                         'utility_bills': 'Utility Bill Payments',
-                        'income_stability': 'Income Stability'
+                        'income_stability': 'Income Stability',
+                        'rent_payments': 'Rent Payment Consistency',
+                        'current_loans': 'Current Loan Management',
+                        'crtv_payments': 'CRTV License Payments',
+                        'savings_habit': 'Savings Frequency'
                     };
                     
                     strongestFactor.textContent = factorNames[strongest[0]] || 'Payment performance';
@@ -1373,7 +1377,11 @@
                         'payment_history': 'Make all loan and credit payments on time to boost your score.',
                         'mobile_money': 'Increase your mobile money transaction frequency and consistency.',
                         'utility_bills': 'Pay ENEO and CAMWATER bills consistently and on time.',
-                        'income_stability': 'Maintain steady income sources and document your earnings.'
+                        'income_stability': 'Maintain steady income sources and document your earnings.',
+                        'rent_payments': 'Pay your rent consistently and on time to improve payment reliability.',
+                        'current_loans': 'Manage existing loans responsibly and avoid taking on excessive debt.',
+                        'crtv_payments': 'Keep your CRTV license payments current to show civic responsibility.',
+                        'savings_habit': 'Develop a regular savings routine to demonstrate financial discipline.'
                     };
                     
                     improvementText.textContent = tips[weakest[0]] || 'Focus on consistent financial behavior to improve your score.';

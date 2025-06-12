@@ -99,10 +99,11 @@ def calculate_credit_score(data: CreditScoreRequest) -> dict:
     """
     Calculate credit score based on Cameroon-specific factors
     Score range: 0-850
-    Weights: Payment history (35%), Mobile money (25%), Utility bills (20%), Income stability (20%)
+    Weights: Payment history (25%), Mobile money (20%), Utility bills (15%), Income stability (15%), 
+             Rent payments (10%), Current loans (5%), CRTV payments (5%), Savings (5%)
     """
     
-    # Payment History Score (35% weight)
+    # Payment History Score (25% weight)
     payment_scores = {
         "always_on_time": 100,
         "occasionally_late": 70,
@@ -110,7 +111,7 @@ def calculate_credit_score(data: CreditScoreRequest) -> dict:
     }
     payment_score = payment_scores[data.loan_repayment_history]
     
-    # Mobile Money Usage Score (25% weight)
+    # Mobile Money Usage Score (20% weight)
     mobile_money_scores = {
         "high": 95,  # High usage indicates financial activity
         "medium": 80,
@@ -118,7 +119,7 @@ def calculate_credit_score(data: CreditScoreRequest) -> dict:
     }
     mobile_money_score = mobile_money_scores[data.mobile_money_usage]
     
-    # Utility Bill Consistency Score (20% weight)
+    # Utility Bill Consistency Score (15% weight)
     utility_scores = {
         "always": 100,
         "sometimes": 60,
@@ -126,7 +127,7 @@ def calculate_credit_score(data: CreditScoreRequest) -> dict:
     }
     utility_score = utility_scores[data.utility_bill_consistency]
     
-    # Income Stability Score (20% weight)
+    # Income Stability Score (15% weight)
     # Income brackets for Cameroon (in XAF)
     if data.monthly_income >= 500000:  # 500k XAF and above
         income_score = 100
@@ -139,12 +140,52 @@ def calculate_credit_score(data: CreditScoreRequest) -> dict:
     else:  # Below 50k XAF
         income_score = 30
     
+    # Rent Payment Consistency Score (10% weight)
+    rent_scores = {
+        "always_on_time": 100,
+        "occasionally_late": 70,
+        "often_late": 30,
+        "no_rent": 85  # Homeowners get positive score
+    }
+    rent_score = rent_scores[data.rent_payment_consistency]
+    
+    # Current Loans Score (5% weight)
+    loan_scores = {
+        "no_loans": 100,  # No debt is good
+        "one_loan": 80,   # Manageable debt
+        "multiple_loans": 50,  # Higher risk
+        "struggling": 20  # High risk
+    }
+    current_loan_score = loan_scores[data.current_loans]
+    
+    # CRTV Payment Consistency Score (5% weight)
+    crtv_scores = {
+        "always_current": 100,
+        "usually_paid": 75,
+        "irregular": 40,
+        "not_applicable": 80  # Neutral for non-owners
+    }
+    crtv_score = crtv_scores[data.crtv_payment_consistency]
+    
+    # Savings Frequency Score (5% weight)
+    savings_scores = {
+        "monthly": 100,      # Excellent savings habit
+        "occasionally": 70,  # Good savings habit
+        "rarely": 40,        # Poor savings habit
+        "no_savings": 20     # No savings habit
+    }
+    savings_score = savings_scores[data.savings_frequency]
+    
     # Calculate weighted score
     weighted_score = (
-        payment_score * 0.35 + 
-        mobile_money_score * 0.25 + 
-        utility_score * 0.20 + 
-        income_score * 0.20
+        payment_score * 0.25 + 
+        mobile_money_score * 0.20 + 
+        utility_score * 0.15 + 
+        income_score * 0.15 +
+        rent_score * 0.10 +
+        current_loan_score * 0.05 +
+        crtv_score * 0.05 +
+        savings_score * 0.05
     )
     
     # Convert to 0-850 scale
@@ -174,6 +215,14 @@ def calculate_credit_score(data: CreditScoreRequest) -> dict:
         recommendations.append("Pay your utility bills (ENEO, CAMWATER) consistently and on time")
     if income_score < 70:
         recommendations.append("Work on increasing your monthly income stability")
+    if rent_score < 80:
+        recommendations.append("Maintain consistent rent payments to improve your payment reliability")
+    if current_loan_score < 70:
+        recommendations.append("Manage your current loans responsibly or consider debt consolidation")
+    if crtv_score < 75:
+        recommendations.append("Stay current with CRTV license payments to show civic responsibility")
+    if savings_score < 70:
+        recommendations.append("Develop a regular savings habit to demonstrate financial discipline")
     
     if not recommendations:
         recommendations.append("Great job! Keep maintaining your excellent financial habits")
@@ -181,23 +230,43 @@ def calculate_credit_score(data: CreditScoreRequest) -> dict:
     breakdown = {
         "payment_history": {
             "score": payment_score,
-            "weight": 35,
+            "weight": 25,
             "description": "Loan repayment history"
         },
         "mobile_money": {
             "score": mobile_money_score,
-            "weight": 25,
+            "weight": 20,
             "description": "Mobile money usage"
         },
         "utility_bills": {
             "score": utility_score,
-            "weight": 20,
+            "weight": 15,
             "description": "Utility bill payments"
         },
         "income_stability": {
             "score": income_score,
-            "weight": 20,
+            "weight": 15,
             "description": "Income stability"
+        },
+        "rent_payments": {
+            "score": rent_score,
+            "weight": 10,
+            "description": "Rent payment consistency"
+        },
+        "current_loans": {
+            "score": current_loan_score,
+            "weight": 5,
+            "description": "Current loan management"
+        },
+        "crtv_payments": {
+            "score": crtv_score,
+            "weight": 5,
+            "description": "CRTV license payments"
+        },
+        "savings_habit": {
+            "score": savings_score,
+            "weight": 5,
+            "description": "Savings frequency"
         }
     }
     
@@ -235,6 +304,10 @@ async def calculate_score_authenticated(
             loan_repayment_history=request.loan_repayment_history,
             mobile_money_usage=request.mobile_money_usage,
             utility_bill_consistency=request.utility_bill_consistency,
+            rent_payment_consistency=request.rent_payment_consistency,
+            current_loans=request.current_loans,
+            crtv_payment_consistency=request.crtv_payment_consistency,
+            savings_frequency=request.savings_frequency,
             score=result["score"],
             category=result["category"],
             breakdown=json.dumps(result["breakdown"]),
