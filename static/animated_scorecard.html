@@ -19,20 +19,25 @@
         }
         
         .card-step {
-            transform: translateY(100px);
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px) scale(0.9);
             opacity: 0;
             transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 1;
         }
         
         .card-step.active {
-            transform: translateY(0);
+            transform: translateX(-50%) translateY(0) scale(1);
             opacity: 1;
+            z-index: 10;
         }
         
         .card-step.completed {
-            transform: translateY(-20px);
-            opacity: 0.6;
-            scale: 0.95;
+            transform: translateX(-50%) translateY(-40px) scale(0.85);
+            opacity: 0.3;
+            z-index: 5;
         }
         
         .progress-bar {
@@ -207,163 +212,165 @@
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-2xl mx-auto px-6 pb-20">
-        <!-- Step 1: Income -->
-        <div class="card-step active card-glass rounded-3xl p-8 mb-8" id="card1">
-            <div class="text-center mb-6">
-                <div class="w-20 h-20 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <i class="fas fa-money-bill-wave text-white text-2xl"></i>
+    <main class="max-w-2xl mx-auto px-6 pb-20 relative min-h-screen">
+        <div class="card-container" style="position: relative; height: 600px;">
+            <!-- Step 1: Income -->
+            <div class="card-step active card-glass rounded-3xl p-8 w-full" id="card1">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-money-bill-wave text-white text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Monthly Income</h2>
+                    <p class="text-gray-600">What's your monthly income in XAF?</p>
                 </div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">Monthly Income</h2>
-                <p class="text-gray-600">What's your monthly income in XAF?</p>
-            </div>
-            
-            <div class="space-y-6">
-                <input type="number" id="monthly_income" placeholder="500,000" 
-                       class="input-field w-full px-6 py-4 text-xl text-center border border-gray-200 rounded-2xl focus:outline-none">
                 
-                <button onclick="nextStep(1)" class="next-btn w-full py-4 px-6 text-white font-semibold rounded-2xl">
-                    <i class="fas fa-arrow-right mr-2"></i>
-                    Continue
-                </button>
+                <div class="space-y-6">
+                    <input type="number" id="monthly_income" placeholder="500,000" 
+                           class="input-field w-full px-6 py-4 text-xl text-center border border-gray-200 rounded-2xl focus:outline-none">
+                    
+                    <button onclick="nextStep(1)" class="next-btn w-full py-4 px-6 text-white font-semibold rounded-2xl">
+                        <i class="fas fa-arrow-right mr-2"></i>
+                        Continue
+                    </button>
+                </div>
             </div>
-        </div>
 
-        <!-- Step 2: Loan History -->
-        <div class="card-step card-glass rounded-3xl p-8 mb-8" id="card2">
-            <div class="text-center mb-6">
-                <div class="w-20 h-20 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <i class="fas fa-credit-card text-white text-2xl"></i>
+            <!-- Step 2: Loan History -->
+            <div class="card-step card-glass rounded-3xl p-8 w-full" id="card2">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-credit-card text-white text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Loan Repayment</h2>
+                    <p class="text-gray-600">How would you describe your loan repayment history?</p>
                 </div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">Loan Repayment</h2>
-                <p class="text-gray-600">How would you describe your loan repayment history?</p>
-            </div>
-            
-            <div class="space-y-4">
-                <button onclick="selectOption('loan_repayment_history', 'always_on_time', this)" 
-                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
-                    <div class="flex items-center">
-                        <i class="fas fa-check-circle text-green-500 mr-3"></i>
-                        <div>
-                            <div class="font-semibold">Always on time</div>
-                            <div class="text-sm text-gray-500">I never miss payments</div>
-                        </div>
-                    </div>
-                </button>
                 
-                <button onclick="selectOption('loan_repayment_history', 'occasionally_late', this)" 
-                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
-                    <div class="flex items-center">
-                        <i class="fas fa-clock text-yellow-500 mr-3"></i>
-                        <div>
-                            <div class="font-semibold">Occasionally late</div>
-                            <div class="text-sm text-gray-500">Sometimes I'm a few days late</div>
+                <div class="space-y-4">
+                    <button onclick="selectOption('loan_repayment_history', 'always_on_time', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Always on time</div>
+                                <div class="text-sm text-gray-500">I never miss payments</div>
+                            </div>
                         </div>
-                    </div>
-                </button>
-                
-                <button onclick="selectOption('loan_repayment_history', 'often_late', this)" 
-                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
-                    <div class="flex items-center">
-                        <i class="fas fa-exclamation-triangle text-red-500 mr-3"></i>
-                        <div>
-                            <div class="font-semibold">Often late</div>
-                            <div class="text-sm text-gray-500">I frequently miss payment dates</div>
+                    </button>
+                    
+                    <button onclick="selectOption('loan_repayment_history', 'occasionally_late', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-clock text-yellow-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Occasionally late</div>
+                                <div class="text-sm text-gray-500">Sometimes I'm a few days late</div>
+                            </div>
                         </div>
-                    </div>
-                </button>
+                    </button>
+                    
+                    <button onclick="selectOption('loan_repayment_history', 'often_late', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-exclamation-triangle text-red-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Often late</div>
+                                <div class="text-sm text-gray-500">I frequently miss payment dates</div>
+                            </div>
+                        </div>
+                    </button>
+                </div>
             </div>
-        </div>
 
-        <!-- Step 3: Mobile Money -->
-        <div class="card-step card-glass rounded-3xl p-8 mb-8" id="card3">
-            <div class="text-center mb-6">
-                <div class="w-20 h-20 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <i class="fas fa-mobile-alt text-white text-2xl"></i>
+            <!-- Step 3: Mobile Money -->
+            <div class="card-step card-glass rounded-3xl p-8 w-full" id="card3">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Mobile Money Usage</h2>
+                    <p class="text-gray-600">How often do you use MTN/Orange Money?</p>
                 </div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">Mobile Money Usage</h2>
-                <p class="text-gray-600">How often do you use MTN/Orange Money?</p>
-            </div>
-            
-            <div class="space-y-4">
-                <button onclick="selectOption('mobile_money_usage', 'high', this)" 
-                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
-                    <div class="flex items-center">
-                        <i class="fas fa-signal text-green-500 mr-3"></i>
-                        <div>
-                            <div class="font-semibold">High usage</div>
-                            <div class="text-sm text-gray-500">Daily transactions</div>
-                        </div>
-                    </div>
-                </button>
                 
-                <button onclick="selectOption('mobile_money_usage', 'medium', this)" 
-                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
-                    <div class="flex items-center">
-                        <i class="fas fa-chart-bar text-yellow-500 mr-3"></i>
-                        <div>
-                            <div class="font-semibold">Medium usage</div>
-                            <div class="text-sm text-gray-500">Weekly transactions</div>
+                <div class="space-y-4">
+                    <button onclick="selectOption('mobile_money_usage', 'high', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-signal text-green-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">High usage</div>
+                                <div class="text-sm text-gray-500">Daily transactions</div>
+                            </div>
                         </div>
-                    </div>
-                </button>
-                
-                <button onclick="selectOption('mobile_money_usage', 'low', this)" 
-                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
-                    <div class="flex items-center">
-                        <i class="fas fa-chart-line text-red-500 mr-3"></i>
-                        <div>
-                            <div class="font-semibold">Low usage</div>
-                            <div class="text-sm text-gray-500">Monthly or less</div>
+                    </button>
+                    
+                    <button onclick="selectOption('mobile_money_usage', 'medium', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-chart-bar text-yellow-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Medium usage</div>
+                                <div class="text-sm text-gray-500">Weekly transactions</div>
+                            </div>
                         </div>
-                    </div>
-                </button>
+                    </button>
+                    
+                    <button onclick="selectOption('mobile_money_usage', 'low', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-chart-line text-red-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Low usage</div>
+                                <div class="text-sm text-gray-500">Monthly or less</div>
+                            </div>
+                        </div>
+                    </button>
+                </div>
             </div>
-        </div>
 
-        <!-- Step 4: Utility Bills -->
-        <div class="card-step card-glass rounded-3xl p-8 mb-8" id="card4">
-            <div class="text-center mb-6">
-                <div class="w-20 h-20 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <i class="fas fa-bolt text-white text-2xl"></i>
+            <!-- Step 4: Utility Bills -->
+            <div class="card-step card-glass rounded-3xl p-8 w-full" id="card4">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-bolt text-white text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Utility Bills</h2>
+                    <p class="text-gray-600">How consistent are you with ENEO/CAMWATER payments?</p>
                 </div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">Utility Bills</h2>
-                <p class="text-gray-600">How consistent are you with ENEO/CAMWATER payments?</p>
-            </div>
-            
-            <div class="space-y-4">
-                <button onclick="selectOption('utility_bill_consistency', 'always', this)" 
-                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
-                    <div class="flex items-center">
-                        <i class="fas fa-check-double text-green-500 mr-3"></i>
-                        <div>
-                            <div class="font-semibold">Always on time</div>
-                            <div class="text-sm text-gray-500">I pay all bills promptly</div>
-                        </div>
-                    </div>
-                </button>
                 
-                <button onclick="selectOption('utility_bill_consistency', 'sometimes', this)" 
-                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
-                    <div class="flex items-center">
-                        <i class="fas fa-clock text-yellow-500 mr-3"></i>
-                        <div>
-                            <div class="font-semibold">Sometimes late</div>
-                            <div class="text-sm text-gray-500">Occasional delays</div>
+                <div class="space-y-4">
+                    <button onclick="selectOption('utility_bill_consistency', 'always', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-double text-green-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Always on time</div>
+                                <div class="text-sm text-gray-500">I pay all bills promptly</div>
+                            </div>
                         </div>
-                    </div>
-                </button>
-                
-                <button onclick="selectOption('utility_bill_consistency', 'rarely', this)" 
-                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
-                    <div class="flex items-center">
-                        <i class="fas fa-times-circle text-red-500 mr-3"></i>
-                        <div>
-                            <div class="font-semibold">Rarely on time</div>
-                            <div class="text-sm text-gray-500">Often pay late</div>
+                    </button>
+                    
+                    <button onclick="selectOption('utility_bill_consistency', 'sometimes', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-clock text-yellow-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Sometimes late</div>
+                                <div class="text-sm text-gray-500">Occasional delays</div>
+                            </div>
                         </div>
-                    </div>
-                </button>
+                    </button>
+                    
+                    <button onclick="selectOption('utility_bill_consistency', 'rarely', this)" 
+                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                        <div class="flex items-center">
+                            <i class="fas fa-times-circle text-red-500 mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Rarely on time</div>
+                                <div class="text-sm text-gray-500">Often pay late</div>
+                            </div>
+                        </div>
+                    </button>
+                </div>
             </div>
         </div>
     </main>
@@ -395,15 +402,20 @@
             <p class="text-gray-600 mb-8">Based on Cameroon financial standards</p>
             
             <div class="space-y-4">
-                <button onclick="viewDetails()" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-6 rounded-xl font-semibold">
+                <button onclick="showDetailedBreakdown()" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-6 rounded-xl font-semibold hover:from-blue-700 hover:to-purple-700 transition-all">
                     <i class="fas fa-chart-pie mr-2"></i>
                     View Detailed Breakdown
                 </button>
                 
-                <a href="/static/modern_scorecard.html?port=8001" target="_blank" class="block w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 px-6 rounded-xl font-semibold text-center hover:from-orange-600 hover:to-red-600 transition-all">
+                <button onclick="openEnhancedVersion()" class="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 px-6 rounded-xl font-semibold hover:from-orange-600 hover:to-red-600 transition-all">
                     <i class="fas fa-rocket mr-2"></i>
                     Try Enhanced Version with AI Mascot
-                </a>
+                </button>
+                
+                <button onclick="startOver()" class="w-full bg-gradient-to-r from-gray-500 to-gray-600 text-white py-3 px-6 rounded-xl font-semibold hover:from-gray-600 hover:to-gray-700 transition-all">
+                    <i class="fas fa-redo mr-2"></i>
+                    Calculate Again
+                </button>
             </div>
         </div>
     </div>
@@ -467,6 +479,8 @@
                 const card = document.getElementById(`card${step}`);
                 const indicator = document.getElementById(`step${step}`);
                 
+                // Animate card sliding to back
+                card.style.zIndex = '1';
                 card.classList.remove('active');
                 card.classList.add('completed');
                 
@@ -482,6 +496,7 @@
                 const indicator = document.getElementById(`step${step}`);
                 
                 setTimeout(() => {
+                    card.style.zIndex = '10';
                     card.classList.add('active');
                     indicator.classList.add('active');
                 }, 300);
@@ -578,7 +593,7 @@
                 }, 500);
             }
 
-            viewDetails() {
+            showDetailedBreakdown() {
                 // Hide explosion overlay and score reveal
                 document.getElementById('explosionOverlay').classList.remove('active');
                 document.getElementById('scoreReveal').classList.remove('show');
@@ -592,6 +607,48 @@
                 });
                 
                 window.location.href = `/static/modern_scorecard.html?${params.toString()}`;
+            }
+
+            startOver() {
+                // Reset form data
+                this.formData = {};
+                this.currentStep = 1;
+                
+                // Hide explosion overlay and score reveal
+                document.getElementById('explosionOverlay').classList.remove('active');
+                document.getElementById('scoreReveal').classList.remove('show');
+                document.getElementById('calculateBtn').classList.remove('show');
+                
+                // Reset all cards
+                for (let i = 1; i <= this.totalSteps; i++) {
+                    const card = document.getElementById(`card${i}`);
+                    const indicator = document.getElementById(`step${i}`);
+                    
+                    card.classList.remove('active', 'completed');
+                    card.style.zIndex = '1';
+                    
+                    indicator.classList.remove('active', 'completed');
+                    indicator.innerHTML = i;
+                }
+                
+                // Show first card
+                const firstCard = document.getElementById('card1');
+                const firstIndicator = document.getElementById('step1');
+                firstCard.style.zIndex = '10';
+                firstCard.classList.add('active');
+                firstIndicator.classList.add('active');
+                
+                // Reset progress bar
+                document.getElementById('progressBar').style.width = '25%';
+                
+                // Clear income input
+                document.getElementById('monthly_income').value = '';
+                
+                // Reset all option buttons
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.classList.remove('border-blue-500', 'bg-blue-50');
+                    btn.classList.add('border-gray-200');
+                });
             }
         }
 
@@ -608,8 +665,16 @@
             window.creditForm.explodeAndCalculate();
         }
 
-        function viewDetails() {
-            window.creditForm.viewDetails();
+        function showDetailedBreakdown() {
+            window.creditForm.showDetailedBreakdown();
+        }
+
+        function openEnhancedVersion() {
+            window.open('http://localhost:8001', '_blank');
+        }
+
+        function startOver() {
+            window.creditForm.startOver();
         }
 
         // Initialize the form
