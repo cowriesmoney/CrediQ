@@ -623,6 +623,27 @@
                 });
             }
 
+            updateRecommendationsFromServer(serverRecommendations) {
+                const container = document.getElementById('recommendations');
+                container.innerHTML = '';
+                
+                serverRecommendations.forEach(rec => {
+                    const recEl = document.createElement('div');
+                    recEl.className = 'p-3 bg-white/10 rounded-lg';
+                    recEl.innerHTML = `
+                        <div class="flex items-start space-x-3">
+                            <i class="${rec.icon} text-yellow-400 mt-1"></i>
+                            <div>
+                                <div class="font-medium">${rec.title}</div>
+                                <div class="text-sm opacity-80">${rec.description}</div>
+                                <div class="text-xs text-green-400 mt-1">Potential impact: ${rec.impact}</div>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(recEl);
+                });
+            }
+
             getScenarioDefinitions() {
                 return [
                     { id: 'perfect-payments', impact: { payment_history: 30 } },
