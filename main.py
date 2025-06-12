@@ -445,6 +445,9 @@ async def delete_user(
     if user.is_admin:
         raise HTTPException(status_code=400, detail="Cannot delete admin user")
     
+    # Log admin action
+    log_admin_action(db, current_admin.id, "DELETE_USER", user_id, {"username": user.username})
+    
     # Delete user's scores first
     db.query(CreditScore).filter(CreditScore.user_id == user_id).delete()
     
@@ -453,6 +456,85 @@ async def delete_user(
     db.commit()
     
     return {"message": "User deleted successfully"}
+
+@app.put("/api/admin/users/{user_id}/toggle-admin")
+async def toggle_admin_status(
+    user_id: int,
+    current_admin: User = Depends(get_current_admin_user),
+    db: Session = Depends(get_db)
+):
+    """Toggle admin status for a user (admin only)"""
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    if user.id == current_admin.id:
+        raise HTTPException(status_code=400, detail="Cannot modify your own admin status")
+    
+    # Toggle admin status
+    user.is_admin = not user.is_admin
+    action = "GRANT_ADMIN" if user.is_admin else "REVOKE_ADMIN"
+    
+    # Log admin action
+    log_admin_action(db, current_admin.id, action, user_id, {"username": user.username})
+    
+    db.commit()
+    db.refresh(user)
+    
+    return {"message": f"User {'granted' if user.is_admin else 'revoked'} admin privileges"}
+
+@app.get("/api/admin/search-users")
+async def search_users(
+    query: str = "",
+    score_min: int = None,
+    score_max: int = None,
+    current_admin: User = Depends(get_current_admin_user),
+    db: Session = Depends(get_db)
+):
+    """Search users with filters (admin only)"""
+    from sqlalchemy import or_, and_
+    
+    # Base query
+    query_filter = db.query(User)
+    
+    # Apply text search
+    if query:
+        query_filter = query_filter.filter(
+            or_(
+                User.username.ilike(f"%{query}%"),
+                User.email.ilike(f"%{query}%")
+            )
+        )
+    
+    # Apply score filters if provided
+    if score_min is not None or score_max is not None:
+        # Join with credit scores and filter
+        query_filter = query_filter.join(CreditScore)
+        if score_min is not None:
+            query_filter = query_filter.filter(CreditScore.score >= score_min)
+        if score_max is not None:
+            query_filter = query_filter.filter(CreditScore.score <= score_max)
+    
+    users = query_filter.all()
+    
+    # Format response
+    user_data = []
+    for user in users:
+        latest_score = db.query(CreditScore).filter(CreditScore.user_id == user.id).order_by(CreditScore.created_at.desc()).first()
+        score_count = db.query(CreditScore).filter(CreditScore.user_id == user.id).count()
+        
+        user_data.append({
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "is_admin": user.is_admin,
+            "created_at": user.created_at,
+            "score_count": score_count,
+            "latest_score": latest_score.score if latest_score else None,
+            "latest_category": latest_score.category if latest_score else None
+        })
+    
+    return user_data
 
 class SimulatorRequest(BaseModel):
     current_factors: Dict[str, Dict[str, float]]
@@ -580,6 +662,16 @@ async def simulate_credit_score(request: SimulatorRequest):
 async def read_index():
     """Serve the animated scorecard application"""
     return FileResponse('static/animated_scorecard.html')
+
+@app.get("/app")
+async def read_app():
+    """Serve the full CrediQ application"""
+    return FileResponse('static/crediq_app.html')
+
+@app.get("/admin")
+async def read_admin():
+    """Serve the admin dashboard"""
+    return FileResponse('static/admin_dashboard.html')
 
 @app.get("/classic")
 async def read_classic():
@@ -806,7 +898,88 @@ async def create_demo_user_endpoint(db: Session = Depends(get_db)):
 @app.get("/health")
 async def health_check():
     """Health check endpoint"""
-    return {"status": "healthy", "message": "CrediQ API is running"}
+    return {"status": "healthy", "service": "CrediQ API"}
+
+# Initialize demo data on startup
+@app.post("/api/initialize-demo")
+async def initialize_demo_data(db: Session = Depends(get_db)):
+    """Initialize demo data including admin user"""
+    from auth import get_password_hash
+    
+    # Create admin user if doesn't exist
+    admin_user = db.query(User).filter(User.username == "admin").first()
+    if not admin_user:
+        admin_user = User(
+            username="admin",
+            email="admin@crediq.cm",
+            hashed_password=get_password_hash("admin123"),
+            is_admin=True
+        )
+        db.add(admin_user)
+        db.commit()
+        db.refresh(admin_user)
+    
+    # Create demo user if doesn't exist
+    demo_user = db.query(User).filter(User.username == "demo_user").first()
+    if not demo_user:
+        demo_user = User(
+            username="demo_user",
+            email="demo@crediq.cm",
+            hashed_password=get_password_hash("demo123"),
+            is_admin=False
+        )
+        db.add(demo_user)
+        db.commit()
+        db.refresh(demo_user)
+        
+        # Create sample scores for demo user
+        sample_data = [
+            {
+                "monthly_income": 350000.0,
+                "loan_repayment_history": "always_on_time",
+                "mobile_money_usage": "high",
+                "utility_bill_consistency": "always",
+                "rent_payment_consistency": "always_on_time",
+                "current_loans": "one_loan",
+                "crtv_payment_consistency": "always_current",
+                "savings_frequency": "monthly"
+            },
+            {
+                "monthly_income": 280000.0,
+                "loan_repayment_history": "occasionally_late",
+                "mobile_money_usage": "medium",
+                "utility_bill_consistency": "sometimes",
+                "rent_payment_consistency": "occasionally_late",
+                "current_loans": "multiple_loans",
+                "crtv_payment_consistency": "usually_paid",
+                "savings_frequency": "occasionally"
+            }
+        ]
+        
+        for data in sample_data:
+            request = CreditScoreRequest(**data)
+            result = calculate_credit_score(request)
+            
+            credit_score = CreditScore(
+                user_id=demo_user.id,
+                monthly_income=request.monthly_income,
+                loan_repayment_history=request.loan_repayment_history,
+                mobile_money_usage=request.mobile_money_usage,
+                utility_bill_consistency=request.utility_bill_consistency,
+                rent_payment_consistency=request.rent_payment_consistency,
+                current_loans=request.current_loans,
+                crtv_payment_consistency=request.crtv_payment_consistency,
+                savings_frequency=request.savings_frequency,
+                score=result["score"],
+                category=result["category"],
+                breakdown=json.dumps(result["breakdown"]),
+                recommendations=json.dumps(result["recommendations"])
+            )
+            db.add(credit_score)
+        
+        db.commit()
+    
+    return {"message": "Demo data initialized successfully"}
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
