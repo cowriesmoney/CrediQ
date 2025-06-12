@@ -823,34 +823,33 @@
                     
                     <button onclick="selectOption('loan_repayment_history', 'occasionally_late', this)" 
                             class="option-btn w-full max-w-full p-3 sm:p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white">
-                        <div class="flex items-center">
-                            <i class="fas fa-clock text-yellow-500 mr-3 text-lg"></i>
-                            <div>
-                                <div class="font-semibold text-gray-800">Occasionally late</div>
-                                <div class="text-sm text-gray-500">Sometimes I'm a few days late</div>
+                        <div class="flex items-center flex-wrap">
+                            <i class="fas fa-clock text-yellow-500 mr-3 text-base sm:text-lg flex-shrink-0"></i>
+                            <div class="flex-1 min-w-0">
+                                <div class="font-semibold text-gray-800 text-sm sm:text-base break-words">Occasionally late</div>
+                                <div class="text-xs sm:text-sm text-gray-500 break-words">Sometimes I'm a few days late</div>
                             </div>
                         </div>
                     </button>
                     
                     <button onclick="selectOption('loan_repayment_history', 'often_late', this)" 
-                            class="option-btn p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white">
-                        <div class="flex items-center">
-                            <i class="fas fa-exclamation-triangle text-red-500 mr-3 text-lg"></i>
-                            <div>
-                                <div class="font-semibold text-gray-800">Often late</div>
-                                <div class="text-sm text-gray-500">I frequently miss payment dates</div>
+                            class="option-btn w-full max-w-full p-3 sm:p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white">
+                        <div class="flex items-center flex-wrap">
+                            <i class="fas fa-exclamation-triangle text-red-500 mr-3 text-base sm:text-lg flex-shrink-0"></i>
+                            <div class="flex-1 min-w-0">
+                                <div class="font-semibold text-gray-800 text-sm sm:text-base break-words">Often late</div>
+                                <div class="text-xs sm:text-sm text-gray-500 break-words">I frequently miss payment dates</div>
                             </div>
                         </div>
                     </button>
                 </div>
                 
                 <!-- Navigation Controls -->
-                <div class="flex gap-3 mt-6">
-                    <button onclick="previousStep(2)" class="back-btn flex-1 py-3 px-4 border-2 border-gray-300 text-gray-700 font-semibold rounded-2xl hover:bg-gray-50 transition-all">
-                        <i class="fas fa-arrow-left mr-2"></i>
-                        Back
+                <div class="flex gap-3 mt-6 w-full max-w-full">
+                    <button onclick="previousStep(2)" class="back-btn flex-shrink-0 py-3 px-4 sm:py-4 sm:px-6 bg-gray-200 text-gray-700 font-semibold rounded-2xl hover:bg-gray-300 transition-colors">
+                        <i class="fas fa-arrow-left text-sm sm:text-base"></i>
                     </button>
-                    <button onclick="nextStepWithValidation(2)" class="next-btn flex-2 py-3 px-6 text-white font-semibold rounded-2xl">
+                    <button onclick="nextStepWithValidation(2)" class="next-btn flex-1 py-3 px-4 sm:py-4 sm:px-6 text-white font-semibold rounded-2xl text-sm sm:text-base">
                         <i class="fas fa-arrow-right mr-2"></i>
                         Continue
                     </button>
@@ -858,45 +857,45 @@
             </div>
 
             <!-- Step 3: Mobile Money -->
-            <div class="card-step card-glass rounded-2xl p-4 sm:p-6 lg:p-8 w-full transition-all duration-300 hover:scale-105" id="card3">
+            <div class="card-step card-glass rounded-2xl p-4 sm:p-6 w-full max-w-full transition-all duration-300" id="card3">
                 <div class="text-center mb-6">
-                    <div class="w-20 h-20 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-mobile-alt text-white text-xl sm:text-2xl"></i>
                     </div>
-                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Mobile Money Usage</h2>
-                    <p class="text-gray-600">How often do you use MTN/Orange Money?</p>
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2 break-words">Mobile Money Usage</h2>
+                    <p class="text-sm sm:text-base text-gray-600 break-words">How often do you use MTN/Orange Money?</p>
                 </div>
                 
-                <div class="space-y-4">
+                <div class="space-y-3 w-full max-w-full">
                     <button onclick="selectOption('mobile_money_usage', 'high', this)" 
-                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
-                        <div class="flex items-center">
-                            <i class="fas fa-signal text-green-500 mr-3"></i>
-                            <div>
-                                <div class="font-semibold">High usage</div>
-                                <div class="text-sm text-gray-500">Daily transactions</div>
+                            class="option-btn w-full max-w-full p-3 sm:p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white">
+                        <div class="flex items-center flex-wrap">
+                            <i class="fas fa-signal text-green-500 mr-3 text-base sm:text-lg flex-shrink-0"></i>
+                            <div class="flex-1 min-w-0">
+                                <div class="font-semibold text-gray-800 text-sm sm:text-base break-words">High usage</div>
+                                <div class="text-xs sm:text-sm text-gray-500 break-words">Daily transactions</div>
                             </div>
                         </div>
                     </button>
                     
                     <button onclick="selectOption('mobile_money_usage', 'medium', this)" 
-                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
-                        <div class="flex items-center">
-                            <i class="fas fa-chart-bar text-yellow-500 mr-3"></i>
-                            <div>
-                                <div class="font-semibold">Medium usage</div>
-                                <div class="text-sm text-gray-500">Weekly transactions</div>
+                            class="option-btn w-full max-w-full p-3 sm:p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white">
+                        <div class="flex items-center flex-wrap">
+                            <i class="fas fa-chart-bar text-yellow-500 mr-3 text-base sm:text-lg flex-shrink-0"></i>
+                            <div class="flex-1 min-w-0">
+                                <div class="font-semibold text-gray-800 text-sm sm:text-base break-words">Medium usage</div>
+                                <div class="text-xs sm:text-sm text-gray-500 break-words">Weekly transactions</div>
                             </div>
                         </div>
                     </button>
                     
                     <button onclick="selectOption('mobile_money_usage', 'low', this)" 
-                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
-                        <div class="flex items-center">
-                            <i class="fas fa-chart-line text-red-500 mr-3"></i>
-                            <div>
-                                <div class="font-semibold">Low usage</div>
-                                <div class="text-sm text-gray-500">Monthly or less</div>
+                            class="option-btn w-full max-w-full p-3 sm:p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white">
+                        <div class="flex items-center flex-wrap">
+                            <i class="fas fa-chart-line text-red-500 mr-3 text-base sm:text-lg flex-shrink-0"></i>
+                            <div class="flex-1 min-w-0">
+                                <div class="font-semibold text-gray-800 text-sm sm:text-base break-words">Low usage</div>
+                                <div class="text-xs sm:text-sm text-gray-500 break-words">Monthly or less</div>
                             </div>
                         </div>
                     </button>
@@ -904,23 +903,23 @@
             </div>
 
             <!-- Step 4: Utility Bills -->
-            <div class="card-step card-glass rounded-3xl p-8 w-full" id="card4">
+            <div class="card-step card-glass rounded-2xl p-4 sm:p-6 w-full max-w-full transition-all duration-300" id="card4">
                 <div class="text-center mb-6">
-                    <div class="w-20 h-20 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i class="fas fa-bolt text-white text-2xl"></i>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-bolt text-white text-xl sm:text-2xl"></i>
                     </div>
-                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Utility Bills</h2>
-                    <p class="text-gray-600">How consistent are you with ENEO/CAMWATER payments?</p>
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2 break-words">Utility Bills</h2>
+                    <p class="text-sm sm:text-base text-gray-600 break-words">How consistent are you with ENEO/CAMWATER payments?</p>
                 </div>
                 
-                <div class="space-y-4">
+                <div class="space-y-3 w-full max-w-full">
                     <button onclick="selectOption('utility_bill_consistency', 'always', this)" 
-                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
-                        <div class="flex items-center">
-                            <i class="fas fa-check-double text-green-500 mr-3"></i>
-                            <div>
-                                <div class="font-semibold">Always on time</div>
-                                <div class="text-sm text-gray-500">I pay all bills promptly</div>
+                            class="option-btn w-full max-w-full p-3 sm:p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white">
+                        <div class="flex items-center flex-wrap">
+                            <i class="fas fa-check-double text-green-500 mr-3 text-base sm:text-lg flex-shrink-0"></i>
+                            <div class="flex-1 min-w-0">
+                                <div class="font-semibold text-gray-800 text-sm sm:text-base break-words">Always on time</div>
+                                <div class="text-xs sm:text-sm text-gray-500 break-words">I pay all bills promptly</div>
                             </div>
                         </div>
                     </button>
@@ -950,13 +949,13 @@
             </div>
 
             <!-- Step 5: Rent -->
-            <div class="card-step card-glass rounded-3xl p-8 w-full" id="card5">
+            <div class="card-step card-glass rounded-2xl p-4 sm:p-6 w-full max-w-full transition-all duration-300" id="card5">
                 <div class="text-center mb-6">
-                    <div class="w-20 h-20 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i class="fas fa-home text-white text-2xl"></i>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-home text-white text-xl sm:text-2xl"></i>
                     </div>
-                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Rent Payments</h2>
-                    <p class="text-gray-600">How consistent are you with your monthly rent payments?</p>
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2 break-words">Rent Payments</h2>
+                    <p class="text-sm sm:text-base text-gray-600 break-words">How consistent are you with your monthly rent payments?</p>
                 </div>
                 
                 <div class="space-y-4">
@@ -1121,13 +1120,13 @@
             </div>
 
             <!-- Step 8: Savings -->
-            <div class="card-step card-glass rounded-3xl p-8 w-full" id="card8">
+            <div class="card-step card-glass rounded-2xl p-4 sm:p-6 w-full max-w-full transition-all duration-300" id="card8">
                 <div class="text-center mb-6">
-                    <div class="w-20 h-20 bg-gradient-to-br from-teal-400 to-teal-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i class="fas fa-piggy-bank text-white text-2xl"></i>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-teal-400 to-teal-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-piggy-bank text-white text-xl sm:text-2xl"></i>
                     </div>
-                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Savings Habit</h2>
-                    <p class="text-gray-600">How regularly do you save money?</p>
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2 break-words">Savings Habit</h2>
+                    <p class="text-sm sm:text-base text-gray-600 break-words">How regularly do you save money?</p>
                 </div>
                 
                 <div class="space-y-4">
