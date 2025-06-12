@@ -13,11 +13,15 @@
         .form-section {
             transition: all 0.3s ease;
             border-left: 4px solid transparent;
+            background: white;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
         
         .form-section.active {
             border-left-color: #4f46e5;
-            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(147, 51, 234, 0.05));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
         }
         
         .verification-badge {
@@ -48,11 +52,14 @@
         .data-source-card {
             transition: all 0.3s ease;
             cursor: pointer;
+            background: white;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 1rem;
         }
         
         .data-source-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
         }
         
         .progress-step {
@@ -124,13 +131,13 @@
 
         <!-- Main Form -->
         <div class="max-w-4xl mx-auto">
-            <form id="comprehensiveForm" class="space-y-8">
+            <form id="comprehensiveForm" class="space-y-6">
                 
                 <!-- Section 1: Mobile Money -->
-                <div id="section1" class="form-section active bg-white/10 backdrop-blur-lg rounded-xl p-6">
+                <div id="section1" class="form-section active rounded-xl p-6">
                     <div class="flex items-center justify-between mb-6">
-                        <h2 class="text-2xl font-semibold text-white flex items-center">
-                            <i class="fas fa-mobile-alt text-green-400 mr-3"></i>
+                        <h2 class="text-2xl font-semibold text-gray-800 flex items-center">
+                            <i class="fas fa-mobile-alt text-green-500 mr-3"></i>
                             Mobile Money Accounts
                         </h2>
                         <div id="mobilemoneyStatus" class="verification-badge pending">
@@ -139,26 +146,26 @@
                         </div>
                     </div>
 
-                    <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
                         <!-- MTN MoMo -->
-                        <div class="data-source-card bg-white/5 rounded-lg p-4 border border-gray-600">
+                        <div class="data-source-card rounded-lg p-4">
                             <div class="flex items-center mb-4">
                                 <div class="w-12 h-12 bg-yellow-500 rounded-lg flex items-center justify-center mr-3">
                                     <i class="fas fa-sim-card text-white"></i>
                                 </div>
                                 <div>
-                                    <h3 class="text-white font-semibold">MTN Mobile Money</h3>
-                                    <p class="text-gray-400 text-sm">Connect your MTN MoMo account</p>
+                                    <h3 class="text-gray-800 font-semibold">MTN Mobile Money</h3>
+                                    <p class="text-gray-600 text-sm">Connect your MTN MoMo account</p>
                                 </div>
                             </div>
                             
                             <div class="space-y-4">
                                 <div class="input-group">
-                                    <input type="tel" id="mtnPhone" name="mtnPhone" placeholder=" " class="w-full bg-white/10 border border-gray-600 rounded-lg px-3 py-2 text-white focus:border-indigo-500 focus:outline-none">
-                                    <label for="mtnPhone">MTN Phone Number</label>
+                                    <input type="tel" id="mtnPhone" name="mtnPhone" placeholder=" " class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:border-indigo-500 focus:outline-none">
+                                    <label for="mtnPhone" class="text-gray-600">MTN Phone Number</label>
                                 </div>
                                 
-                                <select id="mtnVerification" name="mtnVerification" class="w-full bg-white/10 border border-gray-600 rounded-lg px-3 py-2 text-white focus:border-indigo-500 focus:outline-none">
+                                <select id="mtnVerification" name="mtnVerification" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:border-indigo-500 focus:outline-none">
                                     <option value="">Select Verification Method</option>
                                     <option value="SMS_VERIFICATION">SMS Verification</option>
                                     <option value="API_INTEGRATION">API Integration</option>
@@ -173,24 +180,24 @@
                         </div>
 
                         <!-- Orange Money -->
-                        <div class="data-source-card bg-white/5 rounded-lg p-4 border border-gray-600">
+                        <div class="data-source-card rounded-lg p-4">
                             <div class="flex items-center mb-4">
                                 <div class="w-12 h-12 bg-orange-500 rounded-lg flex items-center justify-center mr-3">
                                     <i class="fas fa-mobile text-white"></i>
                                 </div>
                                 <div>
-                                    <h3 class="text-white font-semibold">Orange Money</h3>
-                                    <p class="text-gray-400 text-sm">Connect your Orange Money account</p>
+                                    <h3 class="text-gray-800 font-semibold">Orange Money</h3>
+                                    <p class="text-gray-600 text-sm">Connect your Orange Money account</p>
                                 </div>
                             </div>
                             
                             <div class="space-y-4">
                                 <div class="input-group">
-                                    <input type="tel" id="orangePhone" name="orangePhone" placeholder=" " class="w-full bg-white/10 border border-gray-600 rounded-lg px-3 py-2 text-white focus:border-indigo-500 focus:outline-none">
-                                    <label for="orangePhone">Orange Phone Number</label>
+                                    <input type="tel" id="orangePhone" name="orangePhone" placeholder=" " class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:border-indigo-500 focus:outline-none">
+                                    <label for="orangePhone" class="text-gray-600">Orange Phone Number</label>
                                 </div>
                                 
-                                <select id="orangeVerification" name="orangeVerification" class="w-full bg-white/10 border border-gray-600 rounded-lg px-3 py-2 text-white focus:border-indigo-500 focus:outline-none">
+                                <select id="orangeVerification" name="orangeVerification" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:border-indigo-500 focus:outline-none">
                                     <option value="">Select Verification Method</option>
                                     <option value="SMS_VERIFICATION">SMS Verification</option>
                                     <option value="API_INTEGRATION">API Integration</option>
@@ -214,10 +221,10 @@
                 </div>
 
                 <!-- Section 2: Utility Payments -->
-                <div id="section2" class="form-section bg-white/10 backdrop-blur-lg rounded-xl p-6 hidden">
+                <div id="section2" class="form-section rounded-xl p-6 hidden">
                     <div class="flex items-center justify-between mb-6">
-                        <h2 class="text-2xl font-semibold text-white flex items-center">
-                            <i class="fas fa-bolt text-blue-400 mr-3"></i>
+                        <h2 class="text-2xl font-semibold text-gray-800 flex items-center">
+                            <i class="fas fa-bolt text-blue-500 mr-3"></i>
                             Utility Payment History
                         </h2>
                         <div id="utilityStatus" class="verification-badge pending">
@@ -226,23 +233,23 @@
                         </div>
                     </div>
 
-                    <div class="grid md:grid-cols-3 gap-6">
+                    <div class="space-y-4">
                         <!-- ENEO -->
-                        <div class="data-source-card bg-white/5 rounded-lg p-4 border border-gray-600">
+                        <div class="data-source-card rounded-lg p-4">
                             <div class="flex items-center mb-4">
                                 <div class="w-12 h-12 bg-red-500 rounded-lg flex items-center justify-center mr-3">
                                     <i class="fas fa-zap text-white"></i>
                                 </div>
                                 <div>
-                                    <h3 class="text-white font-semibold">ENEO</h3>
-                                    <p class="text-gray-400 text-sm">Electricity bills</p>
+                                    <h3 class="text-gray-800 font-semibold">ENEO</h3>
+                                    <p class="text-gray-600 text-sm">Electricity bills</p>
                                 </div>
                             </div>
                             
                             <div class="space-y-4">
                                 <div class="input-group">
-                                    <input type="text" id="eneoAccount" name="eneoAccount" placeholder=" " class="w-full bg-white/10 border border-gray-600 rounded-lg px-3 py-2 text-white focus:border-indigo-500 focus:outline-none">
-                                    <label for="eneoAccount">ENEO Account Number</label>
+                                    <input type="text" id="eneoAccount" name="eneoAccount" placeholder=" " class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:border-indigo-500 focus:outline-none">
+                                    <label for="eneoAccount" class="text-gray-600">ENEO Account Number</label>
                                 </div>
                                 
                                 <button type="button" onclick="verifyUtility('ENEO')" class="w-full bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors">
@@ -253,21 +260,21 @@
                         </div>
 
                         <!-- CAMWATER -->
-                        <div class="data-source-card bg-white/5 rounded-lg p-4 border border-gray-600">
+                        <div class="data-source-card rounded-lg p-4">
                             <div class="flex items-center mb-4">
                                 <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
                                     <i class="fas fa-tint text-white"></i>
                                 </div>
                                 <div>
-                                    <h3 class="text-white font-semibold">CAMWATER</h3>
-                                    <p class="text-gray-400 text-sm">Water bills</p>
+                                    <h3 class="text-gray-800 font-semibold">CAMWATER</h3>
+                                    <p class="text-gray-600 text-sm">Water bills</p>
                                 </div>
                             </div>
                             
                             <div class="space-y-4">
                                 <div class="input-group">
-                                    <input type="text" id="camwaterAccount" name="camwaterAccount" placeholder=" " class="w-full bg-white/10 border border-gray-600 rounded-lg px-3 py-2 text-white focus:border-indigo-500 focus:outline-none">
-                                    <label for="camwaterAccount">CAMWATER Account Number</label>
+                                    <input type="text" id="camwaterAccount" name="camwaterAccount" placeholder=" " class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:border-indigo-500 focus:outline-none">
+                                    <label for="camwaterAccount" class="text-gray-600">CAMWATER Account Number</label>
                                 </div>
                                 
                                 <button type="button" onclick="verifyUtility('CAMWATER')" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors">
