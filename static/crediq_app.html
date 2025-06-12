@@ -1795,20 +1795,263 @@
         }
 
         // Additional utility functions for tips
-        function openMobileMoneyGuide() {
-            showToast('Mobile Money guide feature coming soon', 'info');
+        async function openMobileMoneyGuide() {
+            if (!currentUser) {
+                showToast('Please login to access the Mobile Money guide', 'warning');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/tools/mobile-money-guide', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    displayMobileMoneyGuide(data);
+                } else {
+                    showToast('Failed to load Mobile Money guide', 'error');
+                }
+            } catch (error) {
+                showToast('Unable to load guide. Please try again.', 'error');
+            }
         }
 
-        function openSavingsCalculator() {
-            showToast('Savings calculator feature coming soon', 'info');
+        async function openSavingsCalculator() {
+            if (!currentUser) {
+                showToast('Please login to access the Savings calculator', 'warning');
+                return;
+            }
+            
+            const monthlyAmount = prompt('Enter monthly savings amount (XAF):');
+            const duration = prompt('Enter savings duration in months (e.g., 12):');
+            
+            if (!monthlyAmount || !duration) return;
+            
+            try {
+                const response = await fetch('/api/tools/savings-calculator', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        monthly_amount: parseFloat(monthlyAmount),
+                        duration_months: parseInt(duration),
+                        interest_rate: 2.5
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    displaySavingsResults(data);
+                } else {
+                    const error = await response.json();
+                    showToast(error.detail || 'Invalid input values', 'error');
+                }
+            } catch (error) {
+                showToast('Calculation failed. Please try again.', 'error');
+            }
         }
 
-        function openInvestmentGuide() {
-            showToast('Investment guide feature coming soon', 'info');
+        async function openInvestmentGuide() {
+            if (!currentUser) {
+                showToast('Please login to access the Investment guide', 'warning');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/tools/investment-guide', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    displayInvestmentGuide(data);
+                } else {
+                    showToast('Failed to load Investment guide', 'error');
+                }
+            } catch (error) {
+                showToast('Unable to load guide. Please try again.', 'error');
+            }
         }
 
-        function exportCertificate() {
-            showToast('Score certificate feature coming soon', 'info');
+        async function exportCertificate() {
+            if (!currentUser) {
+                showToast('Please login to export certificate', 'warning');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/user/credit-report', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `crediq_certificate_${new Date().toISOString().split('T')[0]}.txt`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    showToast('Credit certificate downloaded successfully', 'success');
+                } else {
+                    showToast('Failed to generate certificate', 'error');
+                }
+            } catch (error) {
+                showToast('Certificate generation failed', 'error');
+            }
+        }
+
+        // Display functions for guides and results
+        function displayMobileMoneyGuide(data) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-4xl max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold">Mobile Money Guide for Cameroon</h2>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        ${data.providers.map(provider => `
+                            <div class="border rounded-lg p-4">
+                                <h3 class="text-lg font-semibold mb-2">${provider.name}</h3>
+                                <p class="text-sm text-gray-600 mb-2">Market Share: ${provider.market_share}</p>
+                                <div class="mb-3">
+                                    <h4 class="font-medium">Features:</h4>
+                                    <ul class="text-sm list-disc list-inside">
+                                        ${provider.features.map(feature => `<li>${feature}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium">Daily Limits:</h4>
+                                    <ul class="text-sm">
+                                        ${Object.entries(provider.daily_limits).map(([level, limit]) => 
+                                            `<li>${level}: ${limit}</li>`
+                                        ).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="bg-green-50 rounded-lg p-4 mb-4">
+                        <h3 class="text-lg font-semibold text-green-800 mb-2">Credit Score Impact</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-medium text-green-700">Positive Behaviors:</h4>
+                                <ul class="text-sm list-disc list-inside text-green-600">
+                                    ${data.credit_score_impact.positive_behaviors.map(behavior => `<li>${behavior}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-red-700">Avoid These:</h4>
+                                <ul class="text-sm list-disc list-inside text-red-600">
+                                    ${data.credit_score_impact.negative_behaviors.map(behavior => `<li>${behavior}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function displaySavingsResults(data) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold">Savings Calculation Results</h2>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold mb-4">Summary</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm text-gray-600">Monthly Deposit</p>
+                                <p class="text-lg font-bold">${data.calculation.monthly_deposit.toLocaleString()} XAF</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Duration</p>
+                                <p class="text-lg font-bold">${data.calculation.duration_months} months</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Total Deposits</p>
+                                <p class="text-lg font-bold">${data.calculation.total_deposits.toLocaleString()} XAF</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Interest Earned</p>
+                                <p class="text-lg font-bold text-green-600">${data.calculation.interest_earned.toLocaleString()} XAF</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-white rounded-lg">
+                            <p class="text-sm text-gray-600">Final Amount</p>
+                            <p class="text-2xl font-bold text-blue-600">${data.calculation.final_amount.toLocaleString()} XAF</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold mb-3">Recommendations</h3>
+                        <ul class="space-y-2">
+                            ${data.recommendations.map(rec => `<li class="flex items-start"><i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i><span>${rec}</span></li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function displayInvestmentGuide(data) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-6xl max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold">Investment Guide for Cameroon</h2>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                        ${data.investment_options.map(option => `
+                            <div class="border rounded-lg p-4">
+                                <h3 class="text-lg font-semibold mb-2">${option.type}</h3>
+                                <div class="space-y-2 mb-4">
+                                    <p><span class="font-medium">Risk:</span> ${option.risk_level}</p>
+                                    <p><span class="font-medium">Returns:</span> ${option.expected_return}</p>
+                                    <p><span class="font-medium">Min Investment:</span> ${option.minimum_investment.toLocaleString()} ${option.currency}</p>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-3">${option.description}</p>
+                                <div class="text-xs">
+                                    <p class="font-medium text-green-700">Pros:</p>
+                                    <ul class="list-disc list-inside text-green-600 mb-2">
+                                        ${option.pros.map(pro => `<li>${pro}</li>`).join('')}
+                                    </ul>
+                                    <p class="font-medium text-red-700">Cons:</p>
+                                    <ul class="list-disc list-inside text-red-600">
+                                        ${option.cons.map(con => `<li>${con}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-blue-800 mb-3">Getting Started</h3>
+                        <ul class="space-y-1">
+                            ${data.getting_started.map(step => `<li class="flex items-center"><i class="fas fa-arrow-right text-blue-600 mr-2"></i>${step}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
         }
 
         // Profile page functionality
@@ -1987,12 +2230,58 @@
         }
 
         // Mobile Money Integration Functions
-        function connectMTN() {
-            showToast('MTN Mobile Money integration will be available soon', 'info');
+        async function connectMTN() {
+            const phoneNumber = prompt('Enter your MTN Mobile Money phone number (e.g., +237 6XX XXX XXX):');
+            if (!phoneNumber) return;
+            
+            try {
+                const response = await fetch('/api/mobile-money/mtn/connect', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ phone_number: phoneNumber })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showToast(`${data.message} - ${data.transaction_count} transactions found`, 'success');
+                    loadProfile(); // Refresh profile data
+                } else {
+                    const error = await response.json();
+                    showToast(error.detail || 'Failed to connect MTN Mobile Money', 'error');
+                }
+            } catch (error) {
+                showToast('Connection failed. Please try again.', 'error');
+            }
         }
 
-        function connectOrange() {
-            showToast('Orange Money integration will be available soon', 'info');
+        async function connectOrange() {
+            const phoneNumber = prompt('Enter your Orange Money phone number (e.g., +237 69X XXX XXX):');
+            if (!phoneNumber) return;
+            
+            try {
+                const response = await fetch('/api/mobile-money/orange/connect', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ phone_number: phoneNumber })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showToast(`${data.message} - ${data.transaction_count} transactions found`, 'success');
+                    loadProfile(); // Refresh profile data
+                } else {
+                    const error = await response.json();
+                    showToast(error.detail || 'Failed to connect Orange Money', 'error');
+                }
+            } catch (error) {
+                showToast('Connection failed. Please try again.', 'error');
+            }
         }
 
         // Data Management Functions
