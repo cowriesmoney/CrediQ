@@ -125,6 +125,48 @@
             }
         }
 
+        /* Safe area padding for bottom navigation */
+        .safe-area-padding-bottom {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        /* Additional responsive enhancements */
+        @media (max-width: 320px) {
+            .card-glass {
+                margin: 0.25rem;
+                padding: 0.75rem;
+            }
+            
+            .option-btn {
+                padding: 0.75rem;
+                font-size: 0.8rem;
+            }
+            
+            .text-xl {
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Tablet and desktop enhancements */
+        @media (min-width: 768px) {
+            .card-container {
+                max-width: 28rem;
+                margin: 0 auto;
+            }
+            
+            .card-glass:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12);
+            }
+        }
+
+        /* Large desktop optimizations */
+        @media (min-width: 1024px) {
+            .card-container {
+                max-width: 32rem;
+            }
+        }
+
         /* Options grid responsive layout */
         .options-grid {
             display: grid;
@@ -741,12 +783,15 @@
                     <p class="text-gray-600">What's your monthly income in XAF?</p>
                 </div>
                 
-                <div class="space-y-6">
+                <div class="space-y-6 w-full max-w-full">
                     <input type="number" id="monthly_income" placeholder="500,000" 
-                           class="input-field w-full px-6 py-4 text-xl text-center border border-gray-200 rounded-2xl focus:outline-none">
+                           class="input-field w-full max-w-full px-4 py-4 text-lg sm:text-xl text-center border border-gray-200 rounded-2xl focus:outline-none box-border">
                     
-                    <div class="flex gap-3">
-                        <button onclick="nextStep(1)" class="next-btn flex-1 py-4 px-6 text-white font-semibold rounded-2xl">
+                    <div class="flex gap-3 w-full max-w-full">
+                        <button onclick="previousStep(1)" class="back-btn flex-shrink-0 py-3 px-4 sm:py-4 sm:px-6 bg-gray-200 text-gray-700 font-semibold rounded-2xl hover:bg-gray-300 transition-colors">
+                            <i class="fas fa-arrow-left text-sm sm:text-base"></i>
+                        </button>
+                        <button onclick="nextStep(1)" class="next-btn flex-1 py-3 px-4 sm:py-4 sm:px-6 text-white font-semibold rounded-2xl text-sm sm:text-base">
                             <i class="fas fa-arrow-right mr-2"></i>
                             Continue
                         </button>
@@ -755,29 +800,29 @@
             </div>
 
             <!-- Step 2: Loan History -->
-            <div class="card-step card-glass rounded-2xl p-4 sm:p-6 lg:p-8 w-full transition-all duration-300 hover:scale-105" id="card2">
+            <div class="card-step card-glass rounded-2xl p-4 sm:p-6 w-full max-w-full transition-all duration-300" id="card2">
                 <div class="text-center mb-6">
-                    <div class="w-20 h-20 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i class="fas fa-credit-card text-white text-2xl"></i>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-credit-card text-white text-xl sm:text-2xl"></i>
                     </div>
-                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Loan Repayment</h2>
-                    <p class="text-gray-600">How would you describe your loan repayment history?</p>
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2 break-words">Loan Repayment</h2>
+                    <p class="text-sm sm:text-base text-gray-600 break-words">How would you describe your loan repayment history?</p>
                 </div>
                 
-                <div class="options-grid">
+                <div class="space-y-3 w-full max-w-full">
                     <button onclick="selectOption('loan_repayment_history', 'always_on_time', this)" 
-                            class="option-btn p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white">
-                        <div class="flex items-center">
-                            <i class="fas fa-check-circle text-green-500 mr-3 text-lg"></i>
-                            <div>
-                                <div class="font-semibold text-gray-800">Always on time</div>
-                                <div class="text-sm text-gray-500">I never miss payments</div>
+                            class="option-btn w-full max-w-full p-3 sm:p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white">
+                        <div class="flex items-center flex-wrap">
+                            <i class="fas fa-check-circle text-green-500 mr-3 text-base sm:text-lg flex-shrink-0"></i>
+                            <div class="flex-1 min-w-0">
+                                <div class="font-semibold text-gray-800 text-sm sm:text-base break-words">Always on time</div>
+                                <div class="text-xs sm:text-sm text-gray-500 break-words">I never miss payments</div>
                             </div>
                         </div>
                     </button>
                     
                     <button onclick="selectOption('loan_repayment_history', 'occasionally_late', this)" 
-                            class="option-btn p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white">
+                            class="option-btn w-full max-w-full p-3 sm:p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white">
                         <div class="flex items-center">
                             <i class="fas fa-clock text-yellow-500 mr-3 text-lg"></i>
                             <div>
@@ -1936,28 +1981,28 @@
     </script>
 
     <!-- Bottom Navigation Menu -->
-    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40">
-        <div class="max-w-md mx-auto">
-            <div class="flex justify-around py-2">
-                <button onclick="navigateToHome()" class="flex flex-col items-center py-2 px-4 text-gray-600 hover:text-indigo-600 transition-colors">
-                    <i class="fas fa-home text-xl mb-1"></i>
-                    <span class="text-xs">Home</span>
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t border-gray-200 z-40 safe-area-padding-bottom">
+        <div class="w-full max-w-md mx-auto">
+            <div class="flex justify-around py-2 sm:py-3 px-2">
+                <button onclick="navigateToHome()" class="mobile-action-btn flex flex-col items-center py-2 px-2 sm:px-3 text-gray-600 hover:text-indigo-600 transition-colors min-w-0 flex-1">
+                    <i class="fas fa-home text-lg sm:text-xl mb-1"></i>
+                    <span class="text-xs break-words">Home</span>
                 </button>
-                <button onclick="navigateToScore()" class="flex flex-col items-center py-2 px-4 text-indigo-600">
-                    <i class="fas fa-chart-line text-xl mb-1"></i>
-                    <span class="text-xs">Score</span>
+                <button onclick="navigateToScore()" class="mobile-action-btn flex flex-col items-center py-2 px-2 sm:px-3 text-indigo-600 min-w-0 flex-1">
+                    <i class="fas fa-chart-line text-lg sm:text-xl mb-1"></i>
+                    <span class="text-xs break-words">Score</span>
                 </button>
-                <button onclick="navigateToHistory()" class="flex flex-col items-center py-2 px-4 text-gray-600 hover:text-indigo-600 transition-colors">
-                    <i class="fas fa-history text-xl mb-1"></i>
-                    <span class="text-xs">History</span>
+                <button onclick="navigateToHistory()" class="mobile-action-btn flex flex-col items-center py-2 px-2 sm:px-3 text-gray-600 hover:text-indigo-600 transition-colors min-w-0 flex-1">
+                    <i class="fas fa-history text-lg sm:text-xl mb-1"></i>
+                    <span class="text-xs break-words">History</span>
                 </button>
-                <button onclick="navigateToTips()" class="flex flex-col items-center py-2 px-4 text-gray-600 hover:text-indigo-600 transition-colors">
-                    <i class="fas fa-lightbulb text-xl mb-1"></i>
-                    <span class="text-xs">Tips</span>
+                <button onclick="navigateToTips()" class="mobile-action-btn flex flex-col items-center py-2 px-2 sm:px-3 text-gray-600 hover:text-indigo-600 transition-colors min-w-0 flex-1">
+                    <i class="fas fa-lightbulb text-lg sm:text-xl mb-1"></i>
+                    <span class="text-xs break-words">Tips</span>
                 </button>
-                <button onclick="showProfile()" class="flex flex-col items-center py-2 px-4 text-gray-600 hover:text-indigo-600 transition-colors">
-                    <i class="fas fa-user text-xl mb-1"></i>
-                    <span class="text-xs">Profile</span>
+                <button onclick="showProfile()" class="mobile-action-btn flex flex-col items-center py-2 px-2 sm:px-3 text-gray-600 hover:text-indigo-600 transition-colors min-w-0 flex-1">
+                    <i class="fas fa-user text-lg sm:text-xl mb-1"></i>
+                    <span class="text-xs break-words">Profile</span>
                 </button>
             </div>
         </div>
