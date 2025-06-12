@@ -1,29 +1,11 @@
-modules = ["python-3.11", "postgresql-16", "nodejs-20"]
+modules = ["python-3.11", "postgresql-16", "nodejs-20", "python3"]
 
 [nix]
 channel = "stable-24_05"
-packages = ["glibcLocales", "libxcrypt", "nodejs"]
+packages = ["cargo", "glibcLocales", "libiconv", "libxcrypt", "nodejs", "rustc"]
 
 [workflows]
 runButton = "Project"
-
-[[workflows.workflow]]
-name = "Project"
-mode = "parallel"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "CrediQ Full Stack"
-
-[[workflows.workflow]]
-name = "CrediQ Full Stack"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python main.py"
-waitForPort = 8000
 
 [[workflows.workflow]]
 name = "CrediQ Main App"
@@ -34,8 +16,30 @@ mode = "sequential"
 task = "shell.exec"
 args = "python main.py"
 
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "CrediQ Flask App"
+
+[[workflows.workflow]]
+name = "CrediQ Flask App"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python run.py"
+waitForPort = 5000
+
 [deployment]
 run = ["sh", "-c", "python -m pip install fastapi uvicorn python-multipart && python main.py"]
+
+[[ports]]
+localPort = 5000
+externalPort = 5000
 
 [[ports]]
 localPort = 8000
