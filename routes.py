@@ -24,7 +24,7 @@ def index():
 @app.route('/app')
 def main_app():
     """Serve main application"""
-    return send_from_directory('static', 'crediq_app.html')
+    return send_from_directory('static', 'app_fixed.html')
 
 @app.route('/admin')
 def admin_dashboard():
