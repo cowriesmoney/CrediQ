@@ -2646,6 +2646,45 @@
             }, 5000);
         }
 
+        // Load notification settings
+        async function loadNotificationSettings() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch('/api/user/settings', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const settings = await response.json();
+                    document.getElementById('score-notifications').checked = settings.email_notifications || true;
+                    document.getElementById('payment-notifications').checked = settings.notifications_enabled || true;
+                    document.getElementById('tips-notifications').checked = settings.email_notifications || true;
+                    document.getElementById('security-notifications').checked = true;
+                }
+            } catch (error) {
+                console.log('Failed to load notification settings');
+            }
+        }
+
+        // Load privacy settings
+        async function loadPrivacySettings() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch('/api/user/settings', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const settings = await response.json();
+                    // Privacy settings are already displayed in the UI
+                }
+            } catch (error) {
+                console.log('Failed to load privacy settings');
+            }
+        }
+
         // Notification settings function
         async function saveNotificationSettings() {
             if (!currentUser) {
