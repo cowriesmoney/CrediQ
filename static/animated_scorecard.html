@@ -103,6 +103,55 @@
                 padding-top: env(safe-area-inset-top);
             }
         }
+
+        /* Options grid responsive layout */
+        .options-grid {
+            display: grid;
+            gap: 0.75rem;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 640px) {
+            .options-grid {
+                gap: 1rem;
+            }
+        }
+
+        .option-btn {
+            width: 100%;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(0);
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .option-btn.selected {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            border-color: #3b82f6;
+            color: white;
+        }
+
+        .option-btn.selected i {
+            color: white !important;
+        }
+
+        .option-btn.selected .text-gray-500 {
+            color: rgba(255, 255, 255, 0.8) !important;
+        }
+
+        .option-btn.selected .font-semibold {
+            color: white !important;
+        }
+
+        .card-glass {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
         
         .card-step {
             position: absolute;
@@ -664,7 +713,7 @@
             </div>
 
             <!-- Step 2: Loan History -->
-            <div class="card-step card-glass rounded-3xl p-8 w-full" id="card2">
+            <div class="card-step card-glass rounded-2xl p-4 sm:p-6 lg:p-8 w-full transition-all duration-300 hover:scale-105" id="card2">
                 <div class="text-center mb-6">
                     <div class="w-20 h-20 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
                         <i class="fas fa-credit-card text-white text-2xl"></i>
@@ -673,35 +722,35 @@
                     <p class="text-gray-600">How would you describe your loan repayment history?</p>
                 </div>
                 
-                <div class="space-y-4">
+                <div class="options-grid">
                     <button onclick="selectOption('loan_repayment_history', 'always_on_time', this)" 
-                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                            class="option-btn p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white">
                         <div class="flex items-center">
-                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <i class="fas fa-check-circle text-green-500 mr-3 text-lg"></i>
                             <div>
-                                <div class="font-semibold">Always on time</div>
+                                <div class="font-semibold text-gray-800">Always on time</div>
                                 <div class="text-sm text-gray-500">I never miss payments</div>
                             </div>
                         </div>
                     </button>
                     
                     <button onclick="selectOption('loan_repayment_history', 'occasionally_late', this)" 
-                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                            class="option-btn p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white">
                         <div class="flex items-center">
-                            <i class="fas fa-clock text-yellow-500 mr-3"></i>
+                            <i class="fas fa-clock text-yellow-500 mr-3 text-lg"></i>
                             <div>
-                                <div class="font-semibold">Occasionally late</div>
+                                <div class="font-semibold text-gray-800">Occasionally late</div>
                                 <div class="text-sm text-gray-500">Sometimes I'm a few days late</div>
                             </div>
                         </div>
                     </button>
                     
                     <button onclick="selectOption('loan_repayment_history', 'often_late', this)" 
-                            class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                            class="option-btn p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white">
                         <div class="flex items-center">
-                            <i class="fas fa-exclamation-triangle text-red-500 mr-3"></i>
+                            <i class="fas fa-exclamation-triangle text-red-500 mr-3 text-lg"></i>
                             <div>
-                                <div class="font-semibold">Often late</div>
+                                <div class="font-semibold text-gray-800">Often late</div>
                                 <div class="text-sm text-gray-500">I frequently miss payment dates</div>
                             </div>
                         </div>
