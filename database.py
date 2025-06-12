@@ -4,9 +4,21 @@ from sqlalchemy.orm import sessionmaker, relationship
 from datetime import datetime
 import os
 
-# Database setup
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./crediq.db")
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False} if "sqlite" in DATABASE_URL else {})
+# Database setup - PostgreSQL configuration
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://user:password@localhost/crediq")
+
+# Configure engine for PostgreSQL
+if "postgresql" in DATABASE_URL:
+    engine = create_engine(
+        DATABASE_URL,
+        pool_size=20,
+        max_overflow=0,
+        pool_pre_ping=True,
+        pool_recycle=300
+    )
+else:
+    # Fallback for SQLite in development
+    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
