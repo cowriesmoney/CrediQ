@@ -129,8 +129,8 @@ def enhanced_calculate_credit_score(data: EnhancedCreditScoreRequest) -> dict:
     logger.info(f"Debug: base_score={base_score:.2f}, enhanced_score={enhanced_score:.2f}, combined={combined_score:.2f}, adjusted={adjusted_score:.2f}")
     
     # Scale to realistic credit score range (300-850)
-    # Convert percentage score to credit score range
-    final_score = int(300 + (adjusted_score * 5.5))
+    # Convert percentage score to credit score range properly
+    final_score = int(300 + (adjusted_score / 100) * 550)
     final_score = max(300, min(850, final_score))
     
     # Determine category
