@@ -937,39 +937,223 @@
             const historyContent = document.getElementById('history-content');
             
             if (data.scores.length === 0) {
-                historyContent.innerHTML = '<div class="text-center py-8 text-gray-500">No history available</div>';
-                return;
-            }
-            
-            historyContent.innerHTML = '';
-            data.scores.forEach((score, index) => {
-                const item = document.createElement('div');
-                item.className = 'border-l-4 border-green-500 bg-white p-6 mb-4 rounded-r-lg shadow';
-                
-                const date = new Date(score.created_at).toLocaleDateString();
-                const categoryClass = `score-${score.category.toLowerCase()}`;
-                
-                item.innerHTML = `
-                    <div class="flex justify-between items-start">
-                        <div class="flex-1">
-                            <div class="flex items-center mb-2">
-                                <div class="w-16 h-16 ${categoryClass} rounded-full flex items-center justify-center text-white font-bold mr-4">
-                                    ${score.score}
-                                </div>
-                                <div>
-                                    <h3 class="text-xl font-semibold">${score.category} Credit Score</h3>
-                                    <p class="text-gray-600">${date}</p>
-                                </div>
-                            </div>
-                        </div>
-                        <button onclick="viewScoreDetails(${index})" class="text-green-600 hover:text-green-800">
-                            <i class="fas fa-eye"></i> View Details
+                historyContent.innerHTML = `
+                    <div class="text-center py-12 text-gray-500">
+                        <i class="fas fa-chart-line text-6xl mb-4 text-gray-300"></i>
+                        <h3 class="text-xl font-semibold mb-2">No Score History Yet</h3>
+                        <p class="mb-6">Start building your credit history by calculating your first score</p>
+                        <button onclick="showPage('score')" class="gradient-bg text-white px-6 py-3 rounded-lg font-semibold hover:shadow-lg transition-all">
+                            Calculate Your First Score
                         </button>
                     </div>
                 `;
+                return;
+            }
+            
+            // Sort scores by date (most recent first)
+            const sortedScores = [...data.scores].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            
+            // Calculate summary statistics
+            const latestScore = sortedScores[0];
+            const oldestScore = sortedScores[sortedScores.length - 1];
+            const averageScore = Math.round(sortedScores.reduce((sum, score) => sum + score.score, 0) / sortedScores.length);
+            const totalChange = sortedScores.length > 1 ? latestScore.score - oldestScore.score : 0;
+            
+            historyContent.innerHTML = `
+                <!-- Summary Statistics -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-white rounded-lg shadow-lg p-6 text-center border-l-4 border-green-500">
+                        <div class="text-3xl font-bold text-green-600 mb-1">${latestScore.score}</div>
+                        <div class="text-sm text-gray-600 uppercase tracking-wide">Current Score</div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 text-center border-l-4 border-blue-500">
+                        <div class="text-3xl font-bold text-blue-600 mb-1">${averageScore}</div>
+                        <div class="text-sm text-gray-600 uppercase tracking-wide">Average Score</div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 text-center border-l-4 ${totalChange >= 0 ? 'border-green-500' : 'border-red-500'}">
+                        <div class="text-3xl font-bold ${totalChange >= 0 ? 'text-green-600' : 'text-red-600'} mb-1">
+                            ${totalChange >= 0 ? '+' : ''}${totalChange}
+                        </div>
+                        <div class="text-sm text-gray-600 uppercase tracking-wide">Total Change</div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 text-center border-l-4 border-purple-500">
+                        <div class="text-3xl font-bold text-purple-600 mb-1">${sortedScores.length}</div>
+                        <div class="text-sm text-gray-600 uppercase tracking-wide">Assessments</div>
+                    </div>
+                </div>
                 
-                historyContent.appendChild(item);
-            });
+                <!-- Score Timeline -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold text-gray-900">Score Timeline</h3>
+                        <div class="flex space-x-2">
+                            <button onclick="exportHistory()" class="text-blue-600 hover:text-blue-800 px-3 py-1 border border-blue-600 rounded-md text-sm">
+                                <i class="fas fa-download mr-1"></i>Export
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4" id="score-timeline">
+                        ${generateScoreTimeline(sortedScores)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateScoreTimeline(scores) {
+            return scores.map((score, index) => {
+                const previousScore = scores[index + 1];
+                let trendIcon = '';
+                let trendColor = 'text-gray-500';
+                let trendText = '';
+                
+                if (previousScore) {
+                    const difference = score.score - previousScore.score;
+                    if (difference > 0) {
+                        trendIcon = 'fa-arrow-up';
+                        trendColor = 'text-green-600';
+                        trendText = `+${difference} points`;
+                    } else if (difference < 0) {
+                        trendIcon = 'fa-arrow-down';
+                        trendColor = 'text-red-600';
+                        trendText = `${difference} points`;
+                    } else {
+                        trendIcon = 'fa-minus';
+                        trendColor = 'text-gray-500';
+                        trendText = 'No change';
+                    }
+                }
+                
+                const scoreClass = getScoreClassByValue(score.score);
+                const date = new Date(score.created_at);
+                const formattedDate = date.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                const breakdown = typeof score.breakdown === 'string' ? JSON.parse(score.breakdown) : score.breakdown;
+                const recommendations = typeof score.recommendations === 'string' ? JSON.parse(score.recommendations) : score.recommendations;
+                
+                return `
+                    <div class="relative bg-gray-50 rounded-lg p-6 border-l-4 ${scoreClass.border} hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-4 mb-3">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-3xl font-bold ${scoreClass.text}">${score.score}</span>
+                                        <span class="px-3 py-1 rounded-full text-sm font-medium ${scoreClass.bg} ${scoreClass.text}">${score.category}</span>
+                                    </div>
+                                    ${trendIcon ? `
+                                        <div class="flex items-center space-x-1 ${trendColor}">
+                                            <i class="fas ${trendIcon} text-sm"></i>
+                                            <span class="text-sm font-medium">${trendText}</span>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                                
+                                <p class="text-sm text-gray-500 mb-3">
+                                    <i class="fas fa-calendar mr-1"></i>
+                                    ${formattedDate}
+                                </p>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                                    <div>
+                                        <span class="font-medium text-gray-700">Monthly Income:</span>
+                                        <span class="text-gray-600">${score.monthly_income ? parseInt(score.monthly_income).toLocaleString() + ' XAF' : 'Not specified'}</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-medium text-gray-700">Loan History:</span>
+                                        <span class="text-gray-600">${score.loan_repayment_history || 'Not specified'}</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-medium text-gray-700">Mobile Money:</span>
+                                        <span class="text-gray-600">${score.mobile_money_usage || 'Not specified'}</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <button onclick="toggleScoreDetails(${index})" class="text-green-600 hover:text-green-800 text-sm font-medium">
+                                        <span id="toggle-text-${index}">Show Details</span> 
+                                        <i class="fas fa-chevron-down ml-1" id="toggle-icon-${index}"></i>
+                                    </button>
+                                </div>
+                                
+                                <div id="score-details-${index}" class="hidden mt-4 bg-white rounded-lg p-4 border">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <h4 class="font-semibold text-gray-900 mb-3">Score Breakdown</h4>
+                                            <div class="space-y-2 text-sm">
+                                                ${breakdown ? Object.entries(breakdown).map(([key, value]) => `
+                                                    <div class="flex justify-between">
+                                                        <span class="text-gray-600">${key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}:</span>
+                                                        <span class="font-medium">${value.score || value}/100</span>
+                                                    </div>
+                                                `).join('') : '<p class="text-gray-500">No breakdown available</p>'}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-semibold text-gray-900 mb-3">Recommendations</h4>
+                                            <div class="space-y-1 text-sm">
+                                                ${recommendations && recommendations.length > 0 ? 
+                                                    recommendations.slice(0, 3).map(rec => `
+                                                        <div class="flex items-start space-x-2">
+                                                            <i class="fas fa-lightbulb text-yellow-500 mt-0.5"></i>
+                                                            <span class="text-gray-600">${rec}</span>
+                                                        </div>
+                                                    `).join('') : 
+                                                    '<p class="text-gray-500">No recommendations available</p>'
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex flex-col space-y-2 ml-4">
+                                <button onclick="downloadScoreReport(${score.id})" class="text-blue-600 hover:text-blue-800 p-2 rounded-lg hover:bg-blue-50 transition-colors" title="Download Report">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                                <button onclick="shareScore(${score.id})" class="text-green-600 hover:text-green-800 p-2 rounded-lg hover:bg-green-50 transition-colors" title="Share Score">
+                                    <i class="fas fa-share-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getScoreClassByValue(score) {
+            if (score >= 750) {
+                return { text: 'text-green-600', bg: 'bg-green-100', border: 'border-green-500' };
+            } else if (score >= 650) {
+                return { text: 'text-blue-600', bg: 'bg-blue-100', border: 'border-blue-500' };
+            } else if (score >= 550) {
+                return { text: 'text-yellow-600', bg: 'bg-yellow-100', border: 'border-yellow-500' };
+            } else {
+                return { text: 'text-red-600', bg: 'bg-red-100', border: 'border-red-500' };
+            }
+        }
+
+        function toggleScoreDetails(index) {
+            const details = document.getElementById(`score-details-${index}`);
+            const text = document.getElementById(`toggle-text-${index}`);
+            const icon = document.getElementById(`toggle-icon-${index}`);
+            
+            if (details.classList.contains('hidden')) {
+                details.classList.remove('hidden');
+                text.textContent = 'Hide Details';
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            } else {
+                details.classList.add('hidden');
+                text.textContent = 'Show Details';
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            }
         }
 
         // Profile functions
@@ -1082,10 +1266,8 @@
     </script>
 
     <!-- Credit Footer -->
-    <footer class="bg-gray-800 text-white py-4 mt-8">
-        <div class="max-w-7xl mx-auto px-4 text-center">
-            <p class="text-sm">From Kang FS & Cowries Money</p>
-        </div>
-    </footer>
+    <div class="w-full text-center py-2 mt-auto">
+        <p class="text-xs text-gray-500">From Kang FS & Cowries Money</p>
+    </div>
 </body>
 </html>
