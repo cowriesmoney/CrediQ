@@ -44,7 +44,14 @@ class CrediQ {
             }
 
             const result = await response.json();
-            this.displayResults(result);
+            console.log('Score calculation result:', result);
+            
+            // Ensure we have valid result data
+            if (result && typeof result.score !== 'undefined') {
+                this.displayResults(result);
+            } else {
+                throw new Error('Invalid score calculation result');
+            }
         } catch (error) {
             console.error('Error calculating score:', error);
             this.showError(error.message);
@@ -71,13 +78,22 @@ class CrediQ {
     displayResults(result) {
         this.hideAllSections();
         
-        // Animate score number counting up
-        this.animateScoreCount(result.score);
-        document.getElementById('scoreCategory').textContent = result.category;
+        // Ensure we have the score value
+        console.log('Displaying results:', result);
         
-        // Set category color with modern classes
+        // Set initial score value immediately
         const scoreElement = document.getElementById('scoreValue');
         const categoryElement = document.getElementById('scoreCategory');
+        
+        if (scoreElement && result.score) {
+            scoreElement.textContent = result.score;
+            // Then animate score number counting up
+            this.animateScoreCount(result.score);
+        }
+        
+        if (categoryElement && result.category) {
+            categoryElement.textContent = result.category;
+        }
         
         scoreElement.className = `text-5xl font-black score-display pulse-score ${this.getCategoryColor(result.category)}`;
         categoryElement.className = `text-lg font-semibold mt-2 bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent`;
