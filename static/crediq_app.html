@@ -1658,7 +1658,43 @@
 
         async function updateProfile(event) {
             event.preventDefault();
-            showToast('Profile update feature coming soon!', 'info');
+            
+            const email = document.getElementById('profile-email').value;
+            const currentPassword = document.getElementById('current-password').value;
+            const newPassword = document.getElementById('new-password').value;
+            
+            if (!currentPassword) {
+                showToast('Current password is required to make changes', 'warning');
+                return;
+            }
+
+            try {
+                const updateData = { email };
+                if (newPassword) {
+                    updateData.new_password = newPassword;
+                    updateData.current_password = currentPassword;
+                }
+
+                const response = await fetch('/api/user/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                if (response.ok) {
+                    showToast('Profile updated successfully', 'success');
+                    document.getElementById('current-password').value = '';
+                    document.getElementById('new-password').value = '';
+                } else {
+                    const error = await response.json();
+                    showToast(error.detail || 'Failed to update profile', 'error');
+                }
+            } catch (error) {
+                showToast('Update failed. Please try again.', 'error');
+            }
         }
 
         // History utility functions
@@ -1711,7 +1747,33 @@
         }
 
         async function downloadScoreReport(scoreId) {
-            showToast('Score report download feature coming soon', 'info');
+            if (!currentUser) {
+                showToast('Please login to download report', 'warning');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/user/credit-report', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `crediq_score_report_${scoreId || 'latest'}_${new Date().toISOString().split('T')[0]}.txt`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    showToast('Score report downloaded successfully', 'success');
+                } else {
+                    showToast('Failed to generate report', 'error');
+                }
+            } catch (error) {
+                showToast('Download failed. Please try again.', 'error');
+            }
         }
 
         async function shareScore(scoreId) {
