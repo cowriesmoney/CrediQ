@@ -379,7 +379,12 @@ async def delete_user(
 
 @app.get("/")
 async def read_index():
-    """Serve the main application"""
+    """Serve the modern scorecard application"""
+    return FileResponse('static/modern_scorecard.html')
+
+@app.get("/classic")
+async def read_classic():
+    """Serve the classic application"""
     return FileResponse('static/app_full.html')
 
 @app.post("/api/create-demo-user")
