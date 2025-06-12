@@ -63,6 +63,35 @@ class CreditScore(Base):
     # Relationship to user
     user = relationship("User", back_populates="scores")
 
+class AdminLog(Base):
+    __tablename__ = "admin_logs"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    action = Column(String, nullable=False)
+    admin_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    target_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    details = Column(String, nullable=True)  # JSON string for additional data
+    timestamp = Column(DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    admin = relationship("User", foreign_keys=[admin_id])
+    target_user = relationship("User", foreign_keys=[target_user_id])
+
+class UserSettings(Base):
+    __tablename__ = "user_settings"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    notifications_enabled = Column(Boolean, default=True)
+    email_notifications = Column(Boolean, default=True)
+    data_sharing_consent = Column(Boolean, default=False)
+    privacy_level = Column(String, default="standard")  # standard, strict, minimal
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow)
+    
+    # Relationship to user
+    user = relationship("User")
+
 # Create tables
 def create_tables():
     Base.metadata.create_all(bind=engine)

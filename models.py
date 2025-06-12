@@ -85,3 +85,65 @@ class AdminStats(BaseModel):
     average_score: float
     score_distribution: dict
     recent_registrations: int
+
+# Settings and Profile models
+class UserSettingsUpdate(BaseModel):
+    notifications_enabled: Optional[bool] = None
+    email_notifications: Optional[bool] = None
+    data_sharing_consent: Optional[bool] = None
+    privacy_level: Optional[Literal["standard", "strict", "minimal"]] = None
+
+class UserSettingsResponse(BaseModel):
+    id: int
+    user_id: int
+    notifications_enabled: bool
+    email_notifications: bool
+    data_sharing_consent: bool
+    privacy_level: str
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class UserProfileUpdate(BaseModel):
+    email: Optional[str] = None
+    current_password: Optional[str] = None
+    new_password: Optional[str] = None
+
+# Admin Log models
+class AdminLogResponse(BaseModel):
+    id: int
+    action: str
+    admin_username: str
+    target_username: Optional[str]
+    details: Optional[dict]
+    timestamp: datetime
+
+    class Config:
+        from_attributes = True
+
+# Export models
+class DataExportRequest(BaseModel):
+    include_scores: bool = True
+    include_history: bool = True
+    include_settings: bool = True
+    format: Literal["pdf", "json"] = "pdf"
+
+# Notification models
+class NotificationCreate(BaseModel):
+    title: str
+    message: str
+    type: Literal["info", "warning", "success", "error"] = "info"
+    user_id: Optional[int] = None  # None for system-wide notifications
+
+class NotificationResponse(BaseModel):
+    id: int
+    title: str
+    message: str
+    type: str
+    read: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True

@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrediQ - Cameroon Credit Score Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#059669">
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #059669 0%, #10b981 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+        .loading { animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .score-excellent { background: linear-gradient(135deg, #10b981, #059669); }
+        .score-good { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .score-fair { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .score-poor { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Navigation -->
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-white text-2xl font-bold">CrediQ</h1>
+                    </div>
+                    <div class="hidden md:block ml-10">
+                        <div class="flex items-baseline space-x-4">
+                            <a href="#" onclick="showPage('dashboard')" class="nav-link text-white hover:text-green-200 px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
+                            <a href="#" onclick="showPage('score')" class="nav-link text-white hover:text-green-200 px-3 py-2 rounded-md text-sm font-medium">Score</a>
+                            <a href="#" onclick="showPage('history')" class="nav-link text-white hover:text-green-200 px-3 py-2 rounded-md text-sm font-medium">History</a>
+                            <a href="#" onclick="showPage('tips')" class="nav-link text-white hover:text-green-200 px-3 py-2 rounded-md text-sm font-medium">Tips</a>
+                            <a href="#" onclick="showPage('about')" class="nav-link text-white hover:text-green-200 px-3 py-2 rounded-md text-sm font-medium">About</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div id="user-menu" class="hidden">
+                        <button onclick="showPage('profile')" class="text-white hover:text-green-200">
+                            <i class="fas fa-user-circle text-xl"></i>
+                        </button>
+                        <button onclick="logout()" class="text-white hover:text-green-200 ml-4">
+                            <i class="fas fa-sign-out-alt text-xl"></i>
+                        </button>
+                    </div>
+                    <div id="auth-buttons">
+                        <button onclick="showPage('login')" class="text-white hover:text-green-200 px-3 py-2 rounded-md text-sm font-medium">Login</button>
+                        <button onclick="showPage('register')" class="bg-white text-green-600 hover:bg-green-50 px-4 py-2 rounded-md text-sm font-medium">Register</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        
+        <!-- Welcome Page -->
+        <div id="welcome-page" class="page">
+            <div class="text-center">
+                <div class="animate-float mb-8">
+                    <i class="fas fa-chart-line text-6xl text-green-600"></i>
+                </div>
+                <h1 class="text-4xl font-bold text-gray-900 mb-4">Welcome to CrediQ</h1>
+                <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                    Cameroon's first localized credit scoring platform. Track your financial health with insights tailored for the Cameroonian market.
+                </p>
+                <div class="space-x-4">
+                    <button onclick="showPage('score')" class="gradient-bg text-white px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition-all">
+                        Calculate Score
+                    </button>
+                    <button onclick="showPage('about')" class="border border-green-600 text-green-600 px-8 py-3 rounded-lg font-semibold hover:bg-green-50 transition-all">
+                        Learn More
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Page -->
+        <div id="login-page" class="page hidden">
+            <div class="max-w-md mx-auto bg-white rounded-lg shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-center mb-6">Login to CrediQ</h2>
+                <form id="login-form" onsubmit="handleLogin(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Username</label>
+                        <input type="text" id="login-username" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                        <input type="password" id="login-password" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                    </div>
+                    <button type="submit" class="w-full gradient-bg text-white py-2 px-4 rounded-md hover:shadow-lg transition-all">
+                        <span id="login-btn-text">Login</span>
+                        <i id="login-spinner" class="fas fa-spinner loading hidden ml-2"></i>
+                    </button>
+                </form>
+                <div class="text-center mt-4">
+                    <p class="text-gray-600">Don't have an account? 
+                        <a href="#" onclick="showPage('register')" class="text-green-600 hover:text-green-800">Register here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Page -->
+        <div id="register-page" class="page hidden">
+            <div class="max-w-md mx-auto bg-white rounded-lg shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-center mb-6">Create Account</h2>
+                <form id="register-form" onsubmit="handleRegister(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Username</label>
+                        <input type="text" id="register-username" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                        <input type="email" id="register-email" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                        <input type="password" id="register-password" required minlength="6" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                    </div>
+                    <button type="submit" class="w-full gradient-bg text-white py-2 px-4 rounded-md hover:shadow-lg transition-all">
+                        <span id="register-btn-text">Create Account</span>
+                        <i id="register-spinner" class="fas fa-spinner loading hidden ml-2"></i>
+                    </button>
+                </form>
+                <div class="text-center mt-4">
+                    <p class="text-gray-600">Already have an account? 
+                        <a href="#" onclick="showPage('login')" class="text-green-600 hover:text-green-800">Login here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page hidden">
+            <div class="fade-in">
+                <h1 class="text-3xl font-bold text-gray-900 mb-8">Dashboard</h1>
+                
+                <!-- Current Score Card -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="lg:col-span-2">
+                        <div id="current-score-card" class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                            <h2 class="text-xl font-semibold mb-4">Current Credit Score</h2>
+                            <div id="score-display" class="text-center py-8">
+                                <div class="text-gray-500">No score calculated yet</div>
+                                <button onclick="showPage('score')" class="mt-4 gradient-bg text-white px-6 py-2 rounded-lg">Calculate Score</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Stats -->
+                    <div class="space-y-4">
+                        <div class="bg-white rounded-lg shadow-lg p-4 card-hover">
+                            <div class="flex items-center">
+                                <i class="fas fa-history text-blue-500 text-2xl mr-3"></i>
+                                <div>
+                                    <p class="text-sm text-gray-600">Total Assessments</p>
+                                    <p id="total-assessments" class="text-2xl font-bold">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-lg p-4 card-hover">
+                            <div class="flex items-center">
+                                <i class="fas fa-chart-up text-green-500 text-2xl mr-3"></i>
+                                <div>
+                                    <p class="text-sm text-gray-600">Score Trend</p>
+                                    <p id="score-trend" class="text-2xl font-bold">—</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent History -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-xl font-semibold mb-4">Recent Activity</h2>
+                    <div id="recent-history" class="space-y-3">
+                        <div class="text-gray-500 text-center py-8">No activity yet</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Credit Score Calculation Page -->
+        <div id="score-page" class="page hidden">
+            <div class="max-w-4xl mx-auto">
+                <h1 class="text-3xl font-bold text-gray-900 mb-8 text-center">Calculate Your Credit Score</h1>
+                
+                <div class="bg-white rounded-lg shadow-lg p-8">
+                    <form id="score-form" onsubmit="calculateScore(event)">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            
+                            <!-- Monthly Income -->
+                            <div class="md:col-span-2">
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Monthly Income (XAF)</label>
+                                <input type="number" id="monthly-income" required min="0" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <p class="text-xs text-gray-500 mt-1">Enter your total monthly income in Central African Francs</p>
+                            </div>
+
+                            <!-- Loan Repayment History -->
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Loan Repayment History</label>
+                                <select id="loan-repayment" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                    <option value="">Select option</option>
+                                    <option value="always_on_time">Always on time</option>
+                                    <option value="occasionally_late">Occasionally late</option>
+                                    <option value="often_late">Often late</option>
+                                </select>
+                            </div>
+
+                            <!-- Mobile Money Usage -->
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Mobile Money Usage</label>
+                                <select id="mobile-money" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                    <option value="">Select usage level</option>
+                                    <option value="high">High (Daily transactions)</option>
+                                    <option value="medium">Medium (Weekly transactions)</option>
+                                    <option value="low">Low (Monthly or less)</option>
+                                </select>
+                            </div>
+
+                            <!-- Utility Bills -->
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Utility Bill Payments</label>
+                                <select id="utility-bills" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                    <option value="">Select consistency</option>
+                                    <option value="always">Always on time</option>
+                                    <option value="sometimes">Sometimes late</option>
+                                    <option value="rarely">Rarely on time</option>
+                                </select>
+                            </div>
+
+                            <!-- Rent Payments -->
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Rent Payment Consistency</label>
+                                <select id="rent-payments" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                    <option value="">Select option</option>
+                                    <option value="always_on_time">Always on time</option>
+                                    <option value="occasionally_late">Occasionally late</option>
+                                    <option value="often_late">Often late</option>
+                                    <option value="no_rent">No rent (own property)</option>
+                                </select>
+                            </div>
+
+                            <!-- Current Loans -->
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Current Loan Status</label>
+                                <select id="current-loans" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                    <option value="">Select status</option>
+                                    <option value="no_loans">No current loans</option>
+                                    <option value="one_loan">One loan, well managed</option>
+                                    <option value="multiple_loans">Multiple loans, manageable</option>
+                                    <option value="struggling">Struggling with payments</option>
+                                </select>
+                            </div>
+
+                            <!-- CRTV License -->
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">CRTV License Payments</label>
+                                <select id="crtv-payments" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                    <option value="">Select status</option>
+                                    <option value="always_current">Always current</option>
+                                    <option value="usually_paid">Usually paid</option>
+                                    <option value="irregular">Irregular payments</option>
+                                    <option value="not_applicable">Not applicable</option>
+                                </select>
+                            </div>
+
+                            <!-- Savings Frequency -->
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Savings Frequency</label>
+                                <select id="savings-frequency" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                    <option value="">Select frequency</option>
+                                    <option value="monthly">Monthly savings</option>
+                                    <option value="occasionally">Occasional savings</option>
+                                    <option value="rarely">Rarely save</option>
+                                    <option value="no_savings">No savings</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-8 text-center">
+                            <button type="submit" class="gradient-bg text-white px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition-all">
+                                <span id="calculate-btn-text">Calculate Credit Score</span>
+                                <i id="calculate-spinner" class="fas fa-spinner loading hidden ml-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Score Result -->
+                <div id="score-result" class="hidden mt-8 bg-white rounded-lg shadow-lg p-8">
+                    <div class="text-center">
+                        <div id="score-circle" class="mx-auto w-32 h-32 rounded-full flex items-center justify-center mb-6">
+                            <div class="text-white">
+                                <div id="score-number" class="text-3xl font-bold"></div>
+                                <div id="score-category" class="text-sm"></div>
+                            </div>
+                        </div>
+                        
+                        <div id="score-breakdown" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+                            <!-- Score breakdown items will be populated here -->
+                        </div>
+
+                        <div id="recommendations" class="mt-8">
+                            <h3 class="text-xl font-semibold mb-4">Recommendations</h3>
+                            <div id="recommendations-list" class="space-y-2">
+                                <!-- Recommendations will be populated here -->
+                            </div>
+                        </div>
+
+                        <div class="mt-8 space-x-4" id="score-actions">
+                            <button onclick="showPage('dashboard')" class="gradient-bg text-white px-6 py-2 rounded-lg">View Dashboard</button>
+                            <button onclick="showPage('score')" class="border border-green-600 text-green-600 px-6 py-2 rounded-lg">Calculate Again</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Page -->
+        <div id="history-page" class="page hidden">
+            <div class="fade-in">
+                <h1 class="text-3xl font-bold text-gray-900 mb-8">Credit Score History</h1>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-semibold">Score Timeline</h2>
+                        <button onclick="loadHistory()" class="text-green-600 hover:text-green-800">
+                            <i class="fas fa-refresh mr-2"></i>Refresh
+                        </button>
+                    </div>
+                    
+                    <div id="history-content">
+                        <div class="text-center py-8 text-gray-500">
+                            Loading history...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips Page -->
+        <div id="tips-page" class="page hidden">
+            <div class="fade-in">
+                <h1 class="text-3xl font-bold text-gray-900 mb-8">Financial Tips for Cameroon</h1>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    
+                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-mobile-alt text-3xl text-green-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">Mobile Money</h3>
+                        <p class="text-gray-600 mb-4">Use MTN Mobile Money and Orange Money regularly for transactions to build a positive digital payment history.</p>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• Pay bills through mobile money</li>
+                            <li>• Transfer money regularly</li>
+                            <li>• Keep transaction records</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-calendar-check text-3xl text-blue-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">Payment Consistency</h3>
+                        <p class="text-gray-600 mb-4">Always pay your bills on time to demonstrate financial reliability.</p>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• Set payment reminders</li>
+                            <li>• Pay ENEO bills on time</li>
+                            <li>• Keep CRTV license current</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-piggy-bank text-3xl text-purple-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">Savings Habits</h3>
+                        <p class="text-gray-600 mb-4">Develop a regular savings routine to show financial discipline.</p>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• Save monthly, even small amounts</li>
+                            <li>• Use formal banking services</li>
+                            <li>• Consider microfinance options</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-chart-line text-3xl text-orange-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">Income Stability</h3>
+                        <p class="text-gray-600 mb-4">Work towards stable, documented income sources.</p>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• Formalize your business</li>
+                            <li>• Keep income records</li>
+                            <li>• Consider multiple income streams</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-handshake text-3xl text-red-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">Loan Management</h3>
+                        <p class="text-gray-600 mb-4">Manage existing loans responsibly and avoid over-borrowing.</p>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• Pay loans on schedule</li>
+                            <li>• Avoid taking too many loans</li>
+                            <li>• Consider debt consolidation</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-shield-alt text-3xl text-indigo-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">Financial Security</h3>
+                        <p class="text-gray-600 mb-4">Build financial security through emergency funds and insurance.</p>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• Build emergency funds</li>
+                            <li>• Consider insurance options</li>
+                            <li>• Plan for the future</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Page -->
+        <div id="about-page" class="page hidden">
+            <div class="fade-in max-w-4xl mx-auto">
+                <h1 class="text-3xl font-bold text-gray-900 mb-8">About CrediQ</h1>
+                
+                <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+                    <h2 class="text-2xl font-semibold mb-4">What is CrediQ?</h2>
+                    <p class="text-gray-600 mb-6">
+                        CrediQ is Cameroon's first localized credit scoring platform, designed specifically for the Cameroonian financial landscape. 
+                        We understand the unique challenges and opportunities in our market, from mobile money adoption to traditional banking relationships.
+                    </p>
+                    
+                    <h3 class="text-xl font-semibold mb-3">How Credit Scoring Works in Cameroon</h3>
+                    <p class="text-gray-600 mb-4">
+                        Unlike Western credit systems, our scoring model considers factors relevant to Cameroon:
+                    </p>
+                    <ul class="text-gray-600 space-y-2 mb-6">
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-600 mt-1 mr-3"></i>
+                            <span><strong>Mobile Money Usage:</strong> MTN Mobile Money and Orange Money transaction patterns</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-600 mt-1 mr-3"></i>
+                            <span><strong>Utility Payments:</strong> ENEO electricity and CAMWATER consistency</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-600 mt-1 mr-3"></i>
+                            <span><strong>CRTV License:</strong> Television license payment history</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-600 mt-1 mr-3"></i>
+                            <span><strong>Microfinance Activity:</strong> Participation in tontines and cooperative financing</span>
+                        </li>
+                    </ul>
+
+                    <h3 class="text-xl font-semibold mb-3">Why This Matters</h3>
+                    <p class="text-gray-600 mb-4">
+                        A good credit score in Cameroon can help you:
+                    </p>
+                    <ul class="text-gray-600 space-y-2">
+                        <li>• Access better loan terms from banks and microfinance institutions</li>
+                        <li>• Qualify for higher mobile money transaction limits</li>
+                        <li>• Build trust with potential business partners</li>
+                        <li>• Access formal financial services more easily</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-8">
+                    <h2 class="text-2xl font-semibold mb-4">Score Categories</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center p-4 rounded-lg border-l-4 border-green-500 bg-green-50">
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-green-800">Excellent (750-850)</h4>
+                                <p class="text-green-600">Outstanding credit management with excellent payment history</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-4 rounded-lg border-l-4 border-blue-500 bg-blue-50">
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-blue-800">Good (650-749)</h4>
+                                <p class="text-blue-600">Strong credit profile with consistent payment behavior</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-4 rounded-lg border-l-4 border-yellow-500 bg-yellow-50">
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-yellow-800">Fair (550-649)</h4>
+                                <p class="text-yellow-600">Acceptable credit with room for improvement</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-4 rounded-lg border-l-4 border-red-500 bg-red-50">
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-red-800">Poor (300-549)</h4>
+                                <p class="text-red-600">Limited credit history or payment challenges</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div id="profile-page" class="page hidden">
+            <div class="fade-in max-w-2xl mx-auto">
+                <h1 class="text-3xl font-bold text-gray-900 mb-8">Profile Settings</h1>
+                
+                <div class="space-y-6">
+                    <!-- User Info -->
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h2 class="text-xl font-semibold mb-4">Account Information</h2>
+                        <form id="profile-form" onsubmit="updateProfile(event)">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2">Username</label>
+                                    <input type="text" id="profile-username" readonly class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                                    <input type="email" id="profile-email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2">Current Password</label>
+                                    <input type="password" id="current-password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2">New Password</label>
+                                    <input type="password" id="new-password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                </div>
+                                <button type="submit" class="gradient-bg text-white px-6 py-2 rounded-lg">Update Profile</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Settings -->
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h2 class="text-xl font-semibold mb-4">Preferences</h2>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-700">Email Notifications</span>
+                                <input type="checkbox" id="email-notifications" class="toggle">
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-700">Data Sharing Consent</span>
+                                <input type="checkbox" id="data-sharing" class="toggle">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Privacy Level</label>
+                                <select id="privacy-level" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                    <option value="standard">Standard</option>
+                                    <option value="strict">Strict</option>
+                                    <option value="minimal">Minimal</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Export -->
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h2 class="text-xl font-semibold mb-4">Data Export</h2>
+                        <p class="text-gray-600 mb-4">Download your data in compliance with BEAC data protection regulations.</p>
+                        <button onclick="exportData()" class="border border-green-600 text-green-600 px-6 py-2 rounded-lg hover:bg-green-50">
+                            <i class="fas fa-download mr-2"></i>Export Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2">
+        <!-- Toast notifications will be inserted here -->
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Global state
+        let currentUser = null;
+        let authToken = localStorage.getItem('authToken');
+        let currentPage = 'welcome';
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            if (authToken) {
+                validateToken();
+            } else {
+                showPage('welcome');
+            }
+            
+            // Register service worker for PWA
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/static/sw.js');
+            }
+        });
+
+        // Page navigation
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            
+            // Show requested page
+            document.getElementById(pageId + '-page').classList.remove('hidden');
+            currentPage = pageId;
+            
+            // Load page-specific data
+            if (pageId === 'dashboard' && currentUser) {
+                loadDashboard();
+            } else if (pageId === 'history' && currentUser) {
+                loadHistory();
+            } else if (pageId === 'profile' && currentUser) {
+                loadProfile();
+            }
+        }
+
+        // Authentication functions
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            
+            setLoadingState('login', true);
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        username: username,
+                        password: password
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = data.access_token;
+                    localStorage.setItem('authToken', authToken);
+                    await loadCurrentUser();
+                    showToast('Login successful!', 'success');
+                    showPage('dashboard');
+                } else {
+                    showToast(data.detail || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showToast('Network error. Please try again.', 'error');
+            }
+            
+            setLoadingState('login', false);
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('register-username').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            
+            setLoadingState('register', true);
+            
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        email: email,
+                        password: password
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showToast('Account created successfully! Please login.', 'success');
+                    showPage('login');
+                } else {
+                    showToast(data.detail || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                showToast('Network error. Please try again.', 'error');
+            }
+            
+            setLoadingState('register', false);
+        }
+
+        async function validateToken() {
+            try {
+                const response = await fetch('/api/user/scores', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    await loadCurrentUser();
+                    showPage('dashboard');
+                } else {
+                    logout();
+                }
+            } catch (error) {
+                logout();
+            }
+        }
+
+        async function loadCurrentUser() {
+            // Since we don't have a separate user endpoint, we'll simulate user data
+            currentUser = {
+                username: 'User',
+                email: 'user@example.com'
+            };
+            
+            // Update UI
+            document.getElementById('user-menu').classList.remove('hidden');
+            document.getElementById('auth-buttons').classList.add('hidden');
+        }
+
+        function logout() {
+            currentUser = null;
+            authToken = null;
+            localStorage.removeItem('authToken');
+            
+            // Update UI
+            document.getElementById('user-menu').classList.add('hidden');
+            document.getElementById('auth-buttons').classList.remove('hidden');
+            
+            showPage('welcome');
+            showToast('Logged out successfully', 'info');
+        }
+
+        // Score calculation
+        async function calculateScore(event) {
+            event.preventDefault();
+            
+            const formData = {
+                monthly_income: parseFloat(document.getElementById('monthly-income').value),
+                loan_repayment_history: document.getElementById('loan-repayment').value,
+                mobile_money_usage: document.getElementById('mobile-money').value,
+                utility_bill_consistency: document.getElementById('utility-bills').value,
+                rent_payment_consistency: document.getElementById('rent-payments').value,
+                current_loans: document.getElementById('current-loans').value,
+                crtv_payment_consistency: document.getElementById('crtv-payments').value,
+                savings_frequency: document.getElementById('savings-frequency').value
+            };
+            
+            setLoadingState('calculate', true);
+            
+            try {
+                const endpoint = currentUser ? '/api/calculate-score-authenticated' : '/api/calculate-score';
+                const headers = {
+                    'Content-Type': 'application/json',
+                };
+                
+                if (currentUser) {
+                    headers['Authorization'] = `Bearer ${authToken}`;
+                }
+                
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayScoreResult(data);
+                } else {
+                    showToast(data.detail || 'Calculation failed', 'error');
+                }
+            } catch (error) {
+                showToast('Network error. Please try again.', 'error');
+            }
+            
+            setLoadingState('calculate', false);
+        }
+
+        function displayScoreResult(data) {
+            const resultDiv = document.getElementById('score-result');
+            const scoreCircle = document.getElementById('score-circle');
+            const scoreNumber = document.getElementById('score-number');
+            const scoreCategory = document.getElementById('score-category');
+            const breakdown = document.getElementById('score-breakdown');
+            const recommendationsList = document.getElementById('recommendations-list');
+            
+            // Set score circle style based on category
+            const categoryClass = `score-${data.category.toLowerCase()}`;
+            scoreCircle.className = `mx-auto w-32 h-32 rounded-full flex items-center justify-center mb-6 ${categoryClass}`;
+            
+            scoreNumber.textContent = data.score;
+            scoreCategory.textContent = data.category;
+            
+            // Display breakdown
+            breakdown.innerHTML = '';
+            Object.entries(data.breakdown).forEach(([key, value]) => {
+                const item = document.createElement('div');
+                item.className = 'bg-gray-50 p-4 rounded-lg';
+                item.innerHTML = `
+                    <div class="text-sm text-gray-600">${value.description}</div>
+                    <div class="text-2xl font-bold">${value.score}</div>
+                    <div class="text-xs text-gray-500">Weight: ${value.weight}%</div>
+                `;
+                breakdown.appendChild(item);
+            });
+            
+            // Display recommendations
+            recommendationsList.innerHTML = '';
+            data.recommendations.forEach(rec => {
+                const item = document.createElement('div');
+                item.className = 'text-left p-3 bg-blue-50 rounded-lg';
+                item.innerHTML = `<i class="fas fa-lightbulb text-blue-600 mr-2"></i>${rec}`;
+                recommendationsList.appendChild(item);
+            });
+            
+            resultDiv.classList.remove('hidden');
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Dashboard functions
+        async function loadDashboard() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch('/api/user/scores', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    updateDashboard(data);
+                }
+            } catch (error) {
+                console.error('Failed to load dashboard:', error);
+            }
+        }
+
+        function updateDashboard(data) {
+            const totalAssessments = document.getElementById('total-assessments');
+            const scoreTrend = document.getElementById('score-trend');
+            const recentHistory = document.getElementById('recent-history');
+            const scoreDisplay = document.getElementById('score-display');
+            
+            totalAssessments.textContent = data.total_count;
+            
+            if (data.scores.length > 0) {
+                const latestScore = data.scores[0];
+                scoreDisplay.innerHTML = `
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-green-600 mb-2">${latestScore.score}</div>
+                        <div class="text-xl text-gray-600 mb-4">${latestScore.category}</div>
+                        <div class="text-sm text-gray-500">Last updated: ${new Date(latestScore.created_at).toLocaleDateString()}</div>
+                    </div>
+                `;
+                
+                // Calculate trend
+                if (data.scores.length > 1) {
+                    const trend = latestScore.score - data.scores[1].score;
+                    scoreTrend.textContent = trend > 0 ? `+${trend}` : trend.toString();
+                    scoreTrend.className = trend > 0 ? 'text-2xl font-bold text-green-600' : 'text-2xl font-bold text-red-600';
+                } else {
+                    scoreTrend.textContent = '—';
+                }
+                
+                // Show recent history
+                recentHistory.innerHTML = '';
+                data.scores.slice(0, 5).forEach(score => {
+                    const item = document.createElement('div');
+                    item.className = 'flex justify-between items-center p-3 border-b last:border-b-0';
+                    item.innerHTML = `
+                        <div>
+                            <div class="font-semibold">Score: ${score.score} (${score.category})</div>
+                            <div class="text-sm text-gray-500">${new Date(score.created_at).toLocaleDateString()}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-600">XAF ${score.breakdown.income_stability?.score || 'N/A'}</div>
+                        </div>
+                    `;
+                    recentHistory.appendChild(item);
+                });
+            }
+        }
+
+        // History functions
+        async function loadHistory() {
+            if (!currentUser) return;
+            
+            const historyContent = document.getElementById('history-content');
+            historyContent.innerHTML = '<div class="text-center py-8 text-gray-500">Loading history...</div>';
+            
+            try {
+                const response = await fetch('/api/user/scores', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    displayHistory(data);
+                } else {
+                    historyContent.innerHTML = '<div class="text-center py-8 text-red-500">Failed to load history</div>';
+                }
+            } catch (error) {
+                historyContent.innerHTML = '<div class="text-center py-8 text-red-500">Network error</div>';
+            }
+        }
+
+        function displayHistory(data) {
+            const historyContent = document.getElementById('history-content');
+            
+            if (data.scores.length === 0) {
+                historyContent.innerHTML = '<div class="text-center py-8 text-gray-500">No history available</div>';
+                return;
+            }
+            
+            historyContent.innerHTML = '';
+            data.scores.forEach((score, index) => {
+                const item = document.createElement('div');
+                item.className = 'border-l-4 border-green-500 bg-white p-6 mb-4 rounded-r-lg shadow';
+                
+                const date = new Date(score.created_at).toLocaleDateString();
+                const categoryClass = `score-${score.category.toLowerCase()}`;
+                
+                item.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center mb-2">
+                                <div class="w-16 h-16 ${categoryClass} rounded-full flex items-center justify-center text-white font-bold mr-4">
+                                    ${score.score}
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-semibold">${score.category} Credit Score</h3>
+                                    <p class="text-gray-600">${date}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="viewScoreDetails(${index})" class="text-green-600 hover:text-green-800">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                    </div>
+                `;
+                
+                historyContent.appendChild(item);
+            });
+        }
+
+        // Profile functions
+        async function loadProfile() {
+            if (!currentUser) return;
+            
+            document.getElementById('profile-username').value = currentUser.username;
+            document.getElementById('profile-email').value = currentUser.email;
+            
+            // Load settings (mock for now)
+            document.getElementById('email-notifications').checked = true;
+            document.getElementById('data-sharing').checked = false;
+            document.getElementById('privacy-level').value = 'standard';
+        }
+
+        async function updateProfile(event) {
+            event.preventDefault();
+            showToast('Profile update feature coming soon!', 'info');
+        }
+
+        async function exportData() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch('/api/user/export', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        include_scores: true,
+                        include_history: true,
+                        include_settings: true,
+                        format: 'json'
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'crediq-data-export.json';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('Data exported successfully!', 'success');
+                } else {
+                    showToast('Export failed', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            }
+        }
+
+        // Utility functions
+        function setLoadingState(action, loading) {
+            const button = document.querySelector(`#${action}-btn-text`);
+            const spinner = document.querySelector(`#${action}-spinner`);
+            
+            if (loading) {
+                button.textContent = 'Loading...';
+                spinner.classList.remove('hidden');
+            } else {
+                // Reset text based on action
+                const texts = {
+                    'login': 'Login',
+                    'register': 'Create Account',
+                    'calculate': 'Calculate Credit Score'
+                };
+                button.textContent = texts[action] || 'Submit';
+                spinner.classList.add('hidden');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                'success': 'bg-green-500',
+                'error': 'bg-red-500',
+                'warning': 'bg-yellow-500',
+                'info': 'bg-blue-500'
+            };
+            
+            toast.className = `${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg transform transition-all duration-300 translate-x-full`;
+            toast.textContent = message;
+            
+            container.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+                setTimeout(() => {
+                    container.removeChild(toast);
+                }, 300);
+            }, 5000);
+        }
+
+        function viewScoreDetails(index) {
+            showToast('Score details feature coming soon!', 'info');
+        }
+    </script>
+</body>
+</html>

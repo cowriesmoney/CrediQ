@@ -1,0 +1,107 @@
+Finalize and scale my credit scoring web application (CrediQ) by implementing the full set of frontend pages, backend API endpoints, database models, and admin management capabilities. Fix any placeholder messages like "Account creation coming soon!" by completing full functionality. Do not change or alter the design and style.
+
+📘 Required Pages (Frontend)
+Implement and fully connect the following pages in React (or chosen frontend framework):
+
+Register/Login Page – Fully working with backend integration
+
+User Dashboard – Show:
+
+Current credit score + category
+
+Credit history (graph + list)
+
+Financial inputs form (income, bill history, etc.)
+
+Admin Dashboard – Accessible only by admin users, with:
+
+View all users
+
+View all scores
+
+Delete, ban, or reset user accounts
+
+Filter/search by name or score range
+
+About Page – App purpose, how credit works in Cameroon
+
+Settings Page (optional) – User profile edit/password change
+
+🧩 Backend Tasks (FastAPI or other)
+✅ Database Schema (SQLAlchemy / ORM)
+Update or create tables:
+
+python
+
+# Users Table
+User: id, username, email, hashed_password, is_admin, created_at
+
+# Scores Table
+Score: id, user_id (FK), income, payment_history, mobile_money_usage,
+       utility_payment, score, category, timestamp
+
+# Admin Logs Table (optional)
+AdminLog: id, action, admin_id (FK), target_user_id (FK), timestamp
+✅ API Endpoints
+Create and connect RESTful API endpoints:
+
+Route	Method	Description
+/api/register	POST	Create a user account
+/api/login	POST	Authenticate & return session token
+/api/user/score	POST	Submit financial data + calc score
+/api/user/history	GET	Get credit score history
+/api/admin/users	GET	List all users (admin only)
+/api/admin/scores	GET	List all score submissions
+/api/admin/user/{id}	DELETE	Delete user
+/api/admin/ban/{id}	PUT	Flag user as banned (optional)
+
+Key pages
+- Credit History
+- Notifications
+- Score
+- History
+- Tips
+- Profile
+- Privacy & Data ( Based on BEAC and Cameroon Data protection Policy)
+- Export Data (PDF)
+
+✅ Include token-based auth (e.g., JWT) to secure user/admin endpoints.
+
+💾 Fix Placeholder Messages
+Replace:
+arduino
+
+"Account creation coming soon! This will allow you to save and track your credit score progress."
+With:
+
+Working registration form wired to /api/register
+
+A login form connected to /api/login
+
+Conditional rendering based on login state (if user.is_authenticated)
+
+Displaying real data from the database on the user dashboard
+
+🌐 Optional: Admin Panel Interface Suggestions
+Use tools like:
+
+React Admin, ShadCN, or Tailwind UI components
+
+Add filters (e.g., by score range, name, date)
+
+Table views for users and credit history
+
+Admin audit logs (bonus)
+
+🛠 Tech Stack Checklist
+Ensure you have:
+
+✅ FastAPI or Node.js backend
+
+✅ PostgreSQL
+
+✅ JWT auth or session tokens
+
+✅ TailwindCSS or similar UI framework
+
+✅ PWA settings with manifest and offline caching

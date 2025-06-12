@@ -10,7 +10,7 @@ import json
 import uvicorn
 import os
 
-from database import get_db, create_tables, User, CreditScore
+from database import get_db, create_tables, User, CreditScore, AdminLog, UserSettings
 from auth import (
     authenticate_user, create_access_token, get_current_user, 
     get_current_admin_user, get_password_hash, ACCESS_TOKEN_EXPIRE_MINUTES
@@ -18,7 +18,9 @@ from auth import (
 from models import (
     UserCreate, UserLogin, UserResponse, Token, CreditScoreRequest, 
     CreditScoreResponse, CreditScoreHistory, AdminUserResponse, 
-    AdminScoreResponse, AdminStats
+    AdminScoreResponse, AdminStats, UserSettingsUpdate, UserSettingsResponse,
+    UserProfileUpdate, AdminLogResponse, DataExportRequest, NotificationCreate,
+    NotificationResponse
 )
 
 app = FastAPI(title="CrediQ - Cameroon Credit Score Simulator")
@@ -589,6 +591,158 @@ async def read_enhanced():
     """Redirect to enhanced version on port 8001"""
     from fastapi.responses import RedirectResponse
     return RedirectResponse(url="http://localhost:8001", status_code=302)
+
+# User Settings and Profile Endpoints
+@app.get("/api/user/settings", response_model=UserSettingsResponse)
+async def get_user_settings(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Get user settings"""
+    settings = db.query(UserSettings).filter(UserSettings.user_id == current_user.id).first()
+    if not settings:
+        # Create default settings
+        settings = UserSettings(user_id=current_user.id)
+        db.add(settings)
+        db.commit()
+        db.refresh(settings)
+    return settings
+
+@app.put("/api/user/settings", response_model=UserSettingsResponse)
+async def update_user_settings(
+    settings_update: UserSettingsUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Update user settings"""
+    settings = db.query(UserSettings).filter(UserSettings.user_id == current_user.id).first()
+    if not settings:
+        settings = UserSettings(user_id=current_user.id)
+        db.add(settings)
+    
+    update_data = settings_update.dict(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(settings, field, value)
+    
+    settings.updated_at = datetime.utcnow()
+    db.commit()
+    db.refresh(settings)
+    return settings
+
+@app.put("/api/user/profile", response_model=UserResponse)
+async def update_user_profile(
+    profile_update: UserProfileUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Update user profile"""
+    from auth import verify_password, get_password_hash
+    
+    # If changing password, verify current password
+    if profile_update.new_password and profile_update.current_password:
+        if not verify_password(profile_update.current_password, current_user.hashed_password):
+            raise HTTPException(status_code=400, detail="Invalid current password")
+        current_user.hashed_password = get_password_hash(profile_update.new_password)
+    
+    # Update email if provided
+    if profile_update.email:
+        # Check if email already exists
+        existing_user = db.query(User).filter(User.email == profile_update.email, User.id != current_user.id).first()
+        if existing_user:
+            raise HTTPException(status_code=400, detail="Email already registered")
+        current_user.email = profile_update.email
+    
+    db.commit()
+    db.refresh(current_user)
+    return current_user
+
+# Data Export Endpoints
+@app.post("/api/user/export")
+async def export_user_data(
+    export_request: DataExportRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Export user data"""
+    from datetime import datetime
+    
+    export_data = {
+        "user_info": {
+            "username": current_user.username,
+            "email": current_user.email,
+            "created_at": current_user.created_at.isoformat(),
+            "export_date": datetime.utcnow().isoformat()
+        }
+    }
+    
+    if export_request.include_scores:
+        scores = db.query(CreditScore).filter(CreditScore.user_id == current_user.id).all()
+        export_data["credit_scores"] = []
+        for score in scores:
+            export_data["credit_scores"].append({
+                "score": score.score,
+                "category": score.category,
+                "monthly_income": score.monthly_income,
+                "created_at": score.created_at.isoformat(),
+                "breakdown": json.loads(score.breakdown) if score.breakdown else {},
+                "recommendations": json.loads(score.recommendations) if score.recommendations else []
+            })
+    
+    if export_request.include_settings:
+        settings = db.query(UserSettings).filter(UserSettings.user_id == current_user.id).first()
+        if settings:
+            export_data["settings"] = {
+                "notifications_enabled": settings.notifications_enabled,
+                "email_notifications": settings.email_notifications,
+                "data_sharing_consent": settings.data_sharing_consent,
+                "privacy_level": settings.privacy_level
+            }
+    
+    if export_request.format == "json":
+        from fastapi.responses import JSONResponse
+        return JSONResponse(content=export_data)
+    else:
+        # For PDF format, return JSON for now (PDF generation would require additional libraries)
+        return {"message": "PDF export not yet implemented", "data": export_data}
+
+# Admin Log Endpoints
+@app.get("/api/admin/logs")
+async def get_admin_logs(
+    current_admin: User = Depends(get_current_admin_user),
+    db: Session = Depends(get_db)
+):
+    """Get admin action logs"""
+    logs = db.query(AdminLog).join(User, AdminLog.admin_id == User.id).order_by(AdminLog.timestamp.desc()).limit(100).all()
+    
+    log_data = []
+    for log in logs:
+        target_username = None
+        if log.target_user_id:
+            target_user = db.query(User).filter(User.id == log.target_user_id).first()
+            if target_user:
+                target_username = target_user.username
+        
+        log_data.append({
+            "id": log.id,
+            "action": log.action,
+            "admin_username": log.admin.username,
+            "target_username": target_username,
+            "details": json.loads(log.details) if log.details else None,
+            "timestamp": log.timestamp
+        })
+    
+    return log_data
+
+def log_admin_action(db: Session, admin_id: int, action: str, target_user_id: int = None, details: dict = None):
+    """Helper function to log admin actions"""
+    admin_log = AdminLog(
+        admin_id=admin_id,
+        action=action,
+        target_user_id=target_user_id,
+        details=json.dumps(details) if details else None
+    )
+    db.add(admin_log)
+    db.commit()
 
 @app.post("/api/create-demo-user")
 async def create_demo_user_endpoint(db: Session = Depends(get_db)):
