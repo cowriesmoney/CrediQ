@@ -80,7 +80,7 @@ async def startup_event():
 # Root endpoint
 @app.get("/")
 async def root():
-    return FileResponse("static/comprehensive_data_form.html")
+    return FileResponse("static/comprehensive_data_form_stacked.html")
 
 @app.post("/api/collect-mobile-money")
 async def collect_mobile_money(request: MobileMoneyRequest):
