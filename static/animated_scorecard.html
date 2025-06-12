@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrediQ - Animated Credit Assessment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .card-step {
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        .card-step.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .card-step.completed {
+            transform: translateY(-20px);
+            opacity: 0.6;
+            scale: 0.95;
+        }
+        
+        .progress-bar {
+            transition: width 0.6s ease;
+        }
+        
+        .floating-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 50px;
+            padding: 15px 30px;
+            color: white;
+            font-weight: 600;
+            transform: scale(0);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+        }
+        
+        .floating-button.show {
+            transform: scale(1);
+        }
+        
+        .floating-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.6);
+        }
+        
+        .explosion-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,107,107,0.8) 0%, rgba(102,126,234,0.9) 100%);
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        
+        .explosion-overlay.active {
+            opacity: 1;
+        }
+        
+        .score-reveal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            z-index: 1001;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        .score-reveal.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .pulse-ring {
+            position: absolute;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.33);
+            }
+            80%, 100% {
+                opacity: 0;
+                transform: scale(1.2);
+            }
+        }
+        
+        .card-glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-field {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .input-field:focus {
+            border-color: #667eea;
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.15);
+        }
+        
+        .next-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transition: all 0.3s ease;
+        }
+        
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .step-indicator {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.5s ease;
+        }
+        
+        .step-indicator.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transform: scale(1.2);
+        }
+        
+        .step-indicator.completed {
+            background: #10b981;
+        }
+        
+        @keyframes confetti {
+            0% { transform: rotateZ(15deg) rotateY(0deg) translate(0,0); }
+            25% { transform: rotateZ(5deg) rotateY(1800deg) translate(-5px,0); }
+            50% { transform: rotateZ(15deg) rotateY(1800deg) translate(5px,0); }
+            75% { transform: rotateZ(5deg) rotateY(1800deg) translate(-3px,0); }
+            100% { transform: rotateZ(15deg) rotateY(1800deg) translate(0,0); }
+        }
+        
+        .confetti {
+            animation: confetti 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="gradient-bg">
+    <!-- Progress Bar -->
+    <div class="fixed top-0 left-0 right-0 z-50">
+        <div class="h-1 bg-white bg-opacity-20">
+            <div id="progressBar" class="h-full bg-white progress-bar" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="pt-8 pb-4">
+        <div class="max-w-2xl mx-auto px-6 text-center">
+            <div class="flex items-center justify-center space-x-3 mb-4">
+                <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center">
+                    <i class="fas fa-chart-line text-blue-600 text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-white">CrediQ</h1>
+                    <p class="text-blue-100 text-sm">Cameroon Credit Intelligence</p>
+                </div>
+            </div>
+            
+            <!-- Step Indicators -->
+            <div class="flex justify-center space-x-4 mb-8">
+                <div class="step-indicator active flex items-center justify-center" id="step1">
+                    <i class="fas fa-money-bill-wave text-white"></i>
+                </div>
+                <div class="step-indicator flex items-center justify-center" id="step2">
+                    <i class="fas fa-credit-card text-white"></i>
+                </div>
+                <div class="step-indicator flex items-center justify-center" id="step3">
+                    <i class="fas fa-mobile-alt text-white"></i>
+                </div>
+                <div class="step-indicator flex items-center justify-center" id="step4">
+                    <i class="fas fa-bolt text-white"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-2xl mx-auto px-6 pb-20">
+        <!-- Step 1: Income -->
+        <div class="card-step active card-glass rounded-3xl p-8 mb-8" id="card1">
+            <div class="text-center mb-6">
+                <div class="w-20 h-20 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-money-bill-wave text-white text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Monthly Income</h2>
+                <p class="text-gray-600">What's your monthly income in XAF?</p>
+            </div>
+            
+            <div class="space-y-6">
+                <input type="number" id="monthly_income" placeholder="500,000" 
+                       class="input-field w-full px-6 py-4 text-xl text-center border border-gray-200 rounded-2xl focus:outline-none">
+                
+                <button onclick="nextStep(1)" class="next-btn w-full py-4 px-6 text-white font-semibold rounded-2xl">
+                    <i class="fas fa-arrow-right mr-2"></i>
+                    Continue
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Loan History -->
+        <div class="card-step card-glass rounded-3xl p-8 mb-8" id="card2">
+            <div class="text-center mb-6">
+                <div class="w-20 h-20 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-credit-card text-white text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Loan Repayment</h2>
+                <p class="text-gray-600">How would you describe your loan repayment history?</p>
+            </div>
+            
+            <div class="space-y-4">
+                <button onclick="selectOption('loan_repayment_history', 'always_on_time', this)" 
+                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                        <div>
+                            <div class="font-semibold">Always on time</div>
+                            <div class="text-sm text-gray-500">I never miss payments</div>
+                        </div>
+                    </div>
+                </button>
+                
+                <button onclick="selectOption('loan_repayment_history', 'occasionally_late', this)" 
+                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                    <div class="flex items-center">
+                        <i class="fas fa-clock text-yellow-500 mr-3"></i>
+                        <div>
+                            <div class="font-semibold">Occasionally late</div>
+                            <div class="text-sm text-gray-500">Sometimes I'm a few days late</div>
+                        </div>
+                    </div>
+                </button>
+                
+                <button onclick="selectOption('loan_repayment_history', 'often_late', this)" 
+                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-triangle text-red-500 mr-3"></i>
+                        <div>
+                            <div class="font-semibold">Often late</div>
+                            <div class="text-sm text-gray-500">I frequently miss payment dates</div>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 3: Mobile Money -->
+        <div class="card-step card-glass rounded-3xl p-8 mb-8" id="card3">
+            <div class="text-center mb-6">
+                <div class="w-20 h-20 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Mobile Money Usage</h2>
+                <p class="text-gray-600">How often do you use MTN/Orange Money?</p>
+            </div>
+            
+            <div class="space-y-4">
+                <button onclick="selectOption('mobile_money_usage', 'high', this)" 
+                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                    <div class="flex items-center">
+                        <i class="fas fa-signal text-green-500 mr-3"></i>
+                        <div>
+                            <div class="font-semibold">High usage</div>
+                            <div class="text-sm text-gray-500">Daily transactions</div>
+                        </div>
+                    </div>
+                </button>
+                
+                <button onclick="selectOption('mobile_money_usage', 'medium', this)" 
+                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                    <div class="flex items-center">
+                        <i class="fas fa-chart-bar text-yellow-500 mr-3"></i>
+                        <div>
+                            <div class="font-semibold">Medium usage</div>
+                            <div class="text-sm text-gray-500">Weekly transactions</div>
+                        </div>
+                    </div>
+                </button>
+                
+                <button onclick="selectOption('mobile_money_usage', 'low', this)" 
+                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                    <div class="flex items-center">
+                        <i class="fas fa-chart-line text-red-500 mr-3"></i>
+                        <div>
+                            <div class="font-semibold">Low usage</div>
+                            <div class="text-sm text-gray-500">Monthly or less</div>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 4: Utility Bills -->
+        <div class="card-step card-glass rounded-3xl p-8 mb-8" id="card4">
+            <div class="text-center mb-6">
+                <div class="w-20 h-20 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-bolt text-white text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Utility Bills</h2>
+                <p class="text-gray-600">How consistent are you with ENEO/CAMWATER payments?</p>
+            </div>
+            
+            <div class="space-y-4">
+                <button onclick="selectOption('utility_bill_consistency', 'always', this)" 
+                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                    <div class="flex items-center">
+                        <i class="fas fa-check-double text-green-500 mr-3"></i>
+                        <div>
+                            <div class="font-semibold">Always on time</div>
+                            <div class="text-sm text-gray-500">I pay all bills promptly</div>
+                        </div>
+                    </div>
+                </button>
+                
+                <button onclick="selectOption('utility_bill_consistency', 'sometimes', this)" 
+                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                    <div class="flex items-center">
+                        <i class="fas fa-clock text-yellow-500 mr-3"></i>
+                        <div>
+                            <div class="font-semibold">Sometimes late</div>
+                            <div class="text-sm text-gray-500">Occasional delays</div>
+                        </div>
+                    </div>
+                </button>
+                
+                <button onclick="selectOption('utility_bill_consistency', 'rarely', this)" 
+                        class="option-btn w-full p-4 text-left border-2 border-gray-200 rounded-2xl hover:border-blue-400 transition-all">
+                    <div class="flex items-center">
+                        <i class="fas fa-times-circle text-red-500 mr-3"></i>
+                        <div>
+                            <div class="font-semibold">Rarely on time</div>
+                            <div class="text-sm text-gray-500">Often pay late</div>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Floating Calculate Button -->
+    <button id="calculateBtn" class="floating-button" onclick="explodeAndCalculate()">
+        <i class="fas fa-magic mr-2"></i>
+        Calculate My Score
+    </button>
+
+    <!-- Explosion Overlay -->
+    <div id="explosionOverlay" class="explosion-overlay"></div>
+
+    <!-- Score Reveal -->
+    <div id="scoreReveal" class="score-reveal">
+        <div class="card-glass rounded-3xl p-12 text-center max-w-md">
+            <div class="relative mb-8">
+                <div class="pulse-ring"></div>
+                <div class="pulse-ring" style="animation-delay: 0.5s;"></div>
+                <div class="w-32 h-32 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center mx-auto relative z-10">
+                    <div class="text-white">
+                        <div id="finalScore" class="text-4xl font-bold">---</div>
+                        <div id="finalCategory" class="text-sm">Loading...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <h3 class="text-2xl font-bold text-gray-800 mb-4">Your Credit Score</h3>
+            <p class="text-gray-600 mb-8">Based on Cameroon financial standards</p>
+            
+            <div class="space-y-4">
+                <button onclick="viewDetails()" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-6 rounded-xl font-semibold">
+                    <i class="fas fa-chart-pie mr-2"></i>
+                    View Detailed Breakdown
+                </button>
+                
+                <a href="/static/modern_scorecard.html?port=8001" target="_blank" class="block w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 px-6 rounded-xl font-semibold text-center hover:from-orange-600 hover:to-red-600 transition-all">
+                    <i class="fas fa-rocket mr-2"></i>
+                    Try Enhanced Version with AI Mascot
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class AnimatedCreditForm {
+            constructor() {
+                this.currentStep = 1;
+                this.totalSteps = 4;
+                this.formData = {};
+                this.initEventListeners();
+            }
+
+            initEventListeners() {
+                // Add enter key support for income input
+                document.getElementById('monthly_income').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.nextStep(1);
+                    }
+                });
+            }
+
+            nextStep(step) {
+                if (step === 1) {
+                    const income = document.getElementById('monthly_income').value;
+                    if (!income || income <= 0) {
+                        this.shakeInput('monthly_income');
+                        return;
+                    }
+                    this.formData.monthly_income = parseFloat(income);
+                }
+
+                this.completeStep(step);
+                
+                if (step < this.totalSteps) {
+                    this.showStep(step + 1);
+                    this.updateProgress();
+                }
+            }
+
+            selectOption(field, value, element) {
+                this.formData[field] = value;
+                
+                // Visual feedback
+                const parent = element.parentElement;
+                parent.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.classList.remove('border-blue-500', 'bg-blue-50');
+                    btn.classList.add('border-gray-200');
+                });
+                
+                element.classList.remove('border-gray-200');
+                element.classList.add('border-blue-500', 'bg-blue-50');
+                
+                // Auto advance after selection
+                setTimeout(() => {
+                    this.nextStep(this.currentStep);
+                }, 600);
+            }
+
+            completeStep(step) {
+                const card = document.getElementById(`card${step}`);
+                const indicator = document.getElementById(`step${step}`);
+                
+                card.classList.remove('active');
+                card.classList.add('completed');
+                
+                indicator.classList.remove('active');
+                indicator.classList.add('completed');
+                indicator.innerHTML = '<i class="fas fa-check text-white"></i>';
+            }
+
+            showStep(step) {
+                this.currentStep = step;
+                
+                const card = document.getElementById(`card${step}`);
+                const indicator = document.getElementById(`step${step}`);
+                
+                setTimeout(() => {
+                    card.classList.add('active');
+                    indicator.classList.add('active');
+                }, 300);
+
+                if (step === this.totalSteps) {
+                    setTimeout(() => {
+                        document.getElementById('calculateBtn').classList.add('show');
+                    }, 800);
+                }
+            }
+
+            updateProgress() {
+                const progress = (this.currentStep / this.totalSteps) * 100;
+                document.getElementById('progressBar').style.width = `${progress}%`;
+            }
+
+            shakeInput(id) {
+                const input = document.getElementById(id);
+                input.style.animation = 'shake 0.5s';
+                input.focus();
+                setTimeout(() => {
+                    input.style.animation = '';
+                }, 500);
+            }
+
+            async explodeAndCalculate() {
+                // Check if all data is collected
+                const required = ['monthly_income', 'loan_repayment_history', 'mobile_money_usage', 'utility_bill_consistency'];
+                const missing = required.filter(field => !this.formData[field]);
+                
+                if (missing.length > 0) {
+                    alert('Please complete all steps before calculating your score.');
+                    return;
+                }
+
+                // Explosion effect
+                const overlay = document.getElementById('explosionOverlay');
+                overlay.classList.add('active');
+                
+                // Hide calculate button
+                document.getElementById('calculateBtn').style.display = 'none';
+                
+                // Wait for explosion effect
+                setTimeout(async () => {
+                    await this.calculateScore();
+                }, 1000);
+            }
+
+            async calculateScore() {
+                try {
+                    const response = await fetch('/api/calculate-score', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(this.formData)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Failed to calculate score');
+                    }
+
+                    const result = await response.json();
+                    this.showScore(result);
+                    
+                } catch (error) {
+                    console.error('Error calculating score:', error);
+                    alert('Unable to calculate score. Please try again.');
+                }
+            }
+
+            showScore(result) {
+                // Update score display
+                document.getElementById('finalScore').textContent = result.score;
+                document.getElementById('finalCategory').textContent = result.category;
+                
+                // Update colors based on category
+                const scoreCircle = document.querySelector('.pulse-ring').parentElement.querySelector('.w-32');
+                const colors = {
+                    'Excellent': 'from-green-400 to-green-600',
+                    'Good': 'from-blue-400 to-blue-600', 
+                    'Fair': 'from-yellow-400 to-yellow-600',
+                    'Poor': 'from-red-400 to-red-600'
+                };
+                
+                scoreCircle.className = scoreCircle.className.replace(/from-\w+-\d+ to-\w+-\d+/, colors[result.category] || colors['Fair']);
+                
+                // Store result for detailed view
+                window.scoreResult = result;
+                
+                // Show score reveal
+                setTimeout(() => {
+                    document.getElementById('scoreReveal').classList.add('show');
+                }, 500);
+            }
+
+            viewDetails() {
+                // Hide explosion overlay and score reveal
+                document.getElementById('explosionOverlay').classList.remove('active');
+                document.getElementById('scoreReveal').classList.remove('show');
+                
+                // Redirect to detailed view with score data
+                const params = new URLSearchParams({
+                    score: window.scoreResult.score,
+                    category: window.scoreResult.category,
+                    breakdown: JSON.stringify(window.scoreResult.breakdown),
+                    recommendations: JSON.stringify(window.scoreResult.recommendations)
+                });
+                
+                window.location.href = `/static/modern_scorecard.html?${params.toString()}`;
+            }
+        }
+
+        // Global functions for HTML onclick handlers
+        function nextStep(step) {
+            window.creditForm.nextStep(step);
+        }
+
+        function selectOption(field, value, element) {
+            window.creditForm.selectOption(field, value, element);
+        }
+
+        function explodeAndCalculate() {
+            window.creditForm.explodeAndCalculate();
+        }
+
+        function viewDetails() {
+            window.creditForm.viewDetails();
+        }
+
+        // Initialize the form
+        document.addEventListener('DOMContentLoaded', () => {
+            window.creditForm = new AnimatedCreditForm();
+        });
+
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

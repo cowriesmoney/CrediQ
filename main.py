@@ -379,13 +379,19 @@ async def delete_user(
 
 @app.get("/")
 async def read_index():
-    """Serve the modern scorecard application"""
-    return FileResponse('static/modern_scorecard.html')
+    """Serve the animated scorecard application"""
+    return FileResponse('static/animated_scorecard.html')
 
 @app.get("/classic")
 async def read_classic():
     """Serve the classic application"""
     return FileResponse('static/app_full.html')
+
+@app.get("/enhanced")
+async def read_enhanced():
+    """Redirect to enhanced version on port 8001"""
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url="http://localhost:8001", status_code=302)
 
 @app.post("/api/create-demo-user")
 async def create_demo_user_endpoint(db: Session = Depends(get_db)):
