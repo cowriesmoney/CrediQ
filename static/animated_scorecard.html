@@ -633,15 +633,32 @@
     </style>
 </head>
 <body class="gradient-bg">
-    <!-- Progress Bar -->
-    <div class="fixed top-0 left-0 right-0 z-50">
-        <div class="h-1 bg-white bg-opacity-20">
-            <div id="progressBar" class="h-full bg-white progress-bar" style="width: 0%"></div>
+    <!-- Account Management Header -->
+    <div class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200">
+        <div class="flex items-center justify-between p-4 max-w-md mx-auto">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user text-white text-sm"></i>
+                </div>
+                <span class="font-semibold text-gray-800">My Account</span>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button onclick="showAccountMenu()" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-cog text-gray-600"></i>
+                </button>
+                <button onclick="showProfile()" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-user-circle text-gray-600"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="h-1 bg-gray-200">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-600 progress-bar transition-all duration-300" style="width: 12.5%"></div>
         </div>
     </div>
 
     <!-- Mobile App Header -->
-    <header class="pt-8 pb-4">
+    <header class="pt-20 pb-4">
         <div class="max-w-2xl mx-auto px-4 sm:px-6 text-center">
             <div class="flex items-center justify-center space-x-3 mb-4">
                 <div class="w-12 h-12 sm:w-16 sm:h-16 bg-white rounded-full flex items-center justify-center">
@@ -705,10 +722,12 @@
                     <input type="number" id="monthly_income" placeholder="500,000" 
                            class="input-field w-full px-6 py-4 text-xl text-center border border-gray-200 rounded-2xl focus:outline-none">
                     
-                    <button onclick="nextStep(1)" class="next-btn w-full py-4 px-6 text-white font-semibold rounded-2xl">
-                        <i class="fas fa-arrow-right mr-2"></i>
-                        Continue
-                    </button>
+                    <div class="flex gap-3">
+                        <button onclick="nextStep(1)" class="next-btn flex-1 py-4 px-6 text-white font-semibold rounded-2xl">
+                            <i class="fas fa-arrow-right mr-2"></i>
+                            Continue
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -756,10 +775,22 @@
                         </div>
                     </button>
                 </div>
+                
+                <!-- Navigation Controls -->
+                <div class="flex gap-3 mt-6">
+                    <button onclick="previousStep(2)" class="back-btn flex-1 py-3 px-4 border-2 border-gray-300 text-gray-700 font-semibold rounded-2xl hover:bg-gray-50 transition-all">
+                        <i class="fas fa-arrow-left mr-2"></i>
+                        Back
+                    </button>
+                    <button onclick="nextStepWithValidation(2)" class="next-btn flex-2 py-3 px-6 text-white font-semibold rounded-2xl">
+                        <i class="fas fa-arrow-right mr-2"></i>
+                        Continue
+                    </button>
+                </div>
             </div>
 
             <!-- Step 3: Mobile Money -->
-            <div class="card-step card-glass rounded-3xl p-8 w-full" id="card3">
+            <div class="card-step card-glass rounded-2xl p-4 sm:p-6 lg:p-8 w-full transition-all duration-300 hover:scale-105" id="card3">
                 <div class="text-center mb-6">
                     <div class="w-20 h-20 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-4">
                         <i class="fas fa-mobile-alt text-white text-2xl"></i>
@@ -1754,6 +1785,179 @@
             }
         `;
         document.head.appendChild(style);
+
+        // Account Management Functions
+        function showAccountMenu() {
+            const accountModal = document.createElement('div');
+            accountModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            accountModal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 m-4 max-w-sm w-full">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-gray-800">Account Settings</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        <button onclick="showCreditHistory()" class="w-full text-left p-3 rounded-lg hover:bg-gray-50 flex items-center">
+                            <i class="fas fa-chart-line text-blue-500 mr-3"></i>
+                            <span>Credit History</span>
+                        </button>
+                        <button onclick="showNotificationSettings()" class="w-full text-left p-3 rounded-lg hover:bg-gray-50 flex items-center">
+                            <i class="fas fa-bell text-green-500 mr-3"></i>
+                            <span>Notifications</span>
+                        </button>
+                        <button onclick="showDataPrivacy()" class="w-full text-left p-3 rounded-lg hover:bg-gray-50 flex items-center">
+                            <i class="fas fa-shield-alt text-purple-500 mr-3"></i>
+                            <span>Privacy & Data</span>
+                        </button>
+                        <button onclick="exportData()" class="w-full text-left p-3 rounded-lg hover:bg-gray-50 flex items-center">
+                            <i class="fas fa-download text-indigo-500 mr-3"></i>
+                            <span>Export Data</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(accountModal);
+        }
+
+        function showProfile() {
+            const profileModal = document.createElement('div');
+            profileModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            profileModal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 m-4 max-w-sm w-full">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-gray-800">Profile</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="text-center mb-6">
+                        <div class="w-20 h-20 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-user text-white text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-gray-800">Guest User</h4>
+                        <p class="text-sm text-gray-500">Credit Score Assessment</p>
+                    </div>
+                    <div class="space-y-3">
+                        <button onclick="createAccount()" class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white py-3 rounded-lg font-semibold">
+                            Create Account
+                        </button>
+                        <button onclick="signIn()" class="w-full border border-gray-300 text-gray-700 py-3 rounded-lg font-semibold">
+                            Sign In
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(profileModal);
+        }
+
+        function showCreditHistory() {
+            alert('Credit history feature coming soon! Create an account to track your credit score over time.');
+        }
+
+        function showNotificationSettings() {
+            alert('Notification settings will help you stay updated on your credit score changes.');
+        }
+
+        function showDataPrivacy() {
+            alert('Your data privacy is important. All information is encrypted and stored securely according to BEAC regulations.');
+        }
+
+        function exportData() {
+            alert('Data export feature coming soon! You\'ll be able to download your credit assessment data.');
+        }
+
+        function createAccount() {
+            alert('Account creation coming soon! This will allow you to save and track your credit score progress.');
+        }
+
+        function signIn() {
+            alert('Sign in feature coming soon! Access your saved credit assessments and history.');
+        }
+
+        // Navigation Functions
+        function previousStep(currentStep) {
+            if (currentStep > 1) {
+                currentCardIndex = currentStep - 2;
+                showCard(currentCardIndex);
+                updateProgress();
+                updateStepIndicators();
+            }
+        }
+
+        function nextStepWithValidation(currentStep) {
+            // Validate current step before proceeding
+            let isValid = false;
+            
+            switch(currentStep) {
+                case 1:
+                    isValid = document.getElementById('monthly_income').value !== '';
+                    break;
+                case 2:
+                    isValid = formData.loan_repayment_history !== '';
+                    break;
+                default:
+                    isValid = true;
+            }
+            
+            if (isValid) {
+                nextStep(currentStep);
+            } else {
+                // Shake animation for invalid input
+                const card = document.getElementById(`card${currentStep}`);
+                card.style.animation = 'shake 0.5s ease-in-out';
+                setTimeout(() => card.style.animation = '', 500);
+            }
+        }
+    </script>
+
+    <!-- Bottom Navigation Menu -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40">
+        <div class="max-w-md mx-auto">
+            <div class="flex justify-around py-2">
+                <button onclick="navigateToHome()" class="flex flex-col items-center py-2 px-4 text-gray-600 hover:text-indigo-600 transition-colors">
+                    <i class="fas fa-home text-xl mb-1"></i>
+                    <span class="text-xs">Home</span>
+                </button>
+                <button onclick="navigateToScore()" class="flex flex-col items-center py-2 px-4 text-indigo-600">
+                    <i class="fas fa-chart-line text-xl mb-1"></i>
+                    <span class="text-xs">Score</span>
+                </button>
+                <button onclick="navigateToHistory()" class="flex flex-col items-center py-2 px-4 text-gray-600 hover:text-indigo-600 transition-colors">
+                    <i class="fas fa-history text-xl mb-1"></i>
+                    <span class="text-xs">History</span>
+                </button>
+                <button onclick="navigateToTips()" class="flex flex-col items-center py-2 px-4 text-gray-600 hover:text-indigo-600 transition-colors">
+                    <i class="fas fa-lightbulb text-xl mb-1"></i>
+                    <span class="text-xs">Tips</span>
+                </button>
+                <button onclick="showProfile()" class="flex flex-col items-center py-2 px-4 text-gray-600 hover:text-indigo-600 transition-colors">
+                    <i class="fas fa-user text-xl mb-1"></i>
+                    <span class="text-xs">Profile</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <script>
+        // Bottom Navigation Functions
+        function navigateToHome() {
+            window.location.href = '/';
+        }
+
+        function navigateToScore() {
+            // Current page - highlight active state
+            document.querySelector('[onclick="navigateToScore()"]').classList.add('text-indigo-600');
+        }
+
+        function navigateToHistory() {
+            alert('Credit history feature coming soon! Create an account to access your previous assessments.');
+        }
+
+        function navigateToTips() {
+            alert('Financial tips feature coming soon! Get personalized recommendations to improve your credit score.');
+        }
     </script>
 </body>
 </html>
