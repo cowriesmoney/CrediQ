@@ -85,18 +85,21 @@ class CrediQ {
         const scoreElement = document.getElementById('scoreValue');
         const categoryElement = document.getElementById('scoreCategory');
         
-        if (scoreElement && result.score) {
+        if (scoreElement && typeof result.score !== 'undefined') {
+            // Set initial display immediately
             scoreElement.textContent = result.score;
+            scoreElement.className = `text-5xl font-black score-display pulse-score ${this.getCategoryColor(result.category)}`;
+            
             // Then animate score number counting up
-            this.animateScoreCount(result.score);
+            setTimeout(() => {
+                this.animateScoreCount(result.score);
+            }, 100);
         }
         
         if (categoryElement && result.category) {
             categoryElement.textContent = result.category;
+            categoryElement.className = `text-lg font-semibold mt-2 bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent`;
         }
-        
-        scoreElement.className = `text-5xl font-black score-display pulse-score ${this.getCategoryColor(result.category)}`;
-        categoryElement.className = `text-lg font-semibold mt-2 bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent`;
         
         // Create score gauge with animation
         setTimeout(() => {
@@ -123,6 +126,8 @@ class CrediQ {
 
     animateScoreCount(targetScore) {
         const scoreElement = document.getElementById('scoreValue');
+        if (!scoreElement || !targetScore) return;
+        
         const duration = 2000;
         const startTime = performance.now();
         const startScore = 0;
