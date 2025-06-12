@@ -63,7 +63,7 @@ security = HTTPBearer()
 # Pydantic models
 class EnhancedUserCreate(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
-    email: str = Field(..., regex=r'^[^@]+@[^@]+\.[^@]+$')
+    email: str = Field(..., pattern=r'^[^@]+@[^@]+\.[^@]+$')
     password: str = Field(..., min_length=8)
     phone_number: Optional[str] = None
     first_name: Optional[str] = None
@@ -86,8 +86,8 @@ class AdvancedCreditScoreRequest(BaseModel):
     authorize_mobile_money_access: bool = Field(default=False)
     
     # Traditional credit factors
-    loan_repayment_history: str = Field(..., regex="^(always_on_time|occasionally_late|often_late)$")
-    utility_bill_consistency: str = Field(..., regex="^(always|sometimes|rarely)$")
+    loan_repayment_history: str = Field(..., pattern="^(always_on_time|occasionally_late|often_late)$")
+    utility_bill_consistency: str = Field(..., pattern="^(always|sometimes|rarely)$")
     
     # Additional financial data
     banking_relationship_months: Optional[int] = Field(default=24, ge=0)
@@ -96,11 +96,11 @@ class AdvancedCreditScoreRequest(BaseModel):
     
     # Regional factors
     region: Optional[str] = Field(default="centre")
-    urban_rural: Optional[str] = Field(default="urban", regex="^(urban|rural)$")
+    urban_rural: Optional[str] = Field(default="urban", pattern="^(urban|rural)$")
 
 class MobileMoneyAuthRequest(BaseModel):
-    phone_number: str = Field(..., regex=r'^\+?237[0-9]{9}$')
-    provider: str = Field(..., regex="^(mtn|orange)$")
+    phone_number: str = Field(..., pattern=r'^\+?237[0-9]{9}$')
+    provider: str = Field(..., pattern="^(mtn|orange)$")
     consent_given: bool = True
 
 class BEACConsentRequest(BaseModel):
