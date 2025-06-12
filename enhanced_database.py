@@ -15,7 +15,7 @@ Base = declarative_base()
 class User(Base):
     __tablename__ = "users"
     
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     username = Column(String(50), unique=True, nullable=False)
     email = Column(String(100), unique=True, nullable=False)
     phone = Column(String(15), unique=True, nullable=False)
@@ -50,8 +50,8 @@ class User(Base):
 class MobileMoneyAccount(Base):
     __tablename__ = "mobile_money_accounts"
     
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
     provider = Column(String(20), nullable=False)  # MTN_MOMO, ORANGE_MONEY
     phone_number = Column(String(15), nullable=False)
     account_name = Column(String(100))
@@ -77,8 +77,8 @@ class MobileMoneyAccount(Base):
 class MobileMoneyTransaction(Base):
     __tablename__ = "mobile_money_transactions"
     
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    account_id = Column(UUID(as_uuid=True), ForeignKey("mobile_money_accounts.id"), nullable=False)
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    account_id = Column(String(36), ForeignKey("mobile_money_accounts.id"), nullable=False)
     
     transaction_type = Column(String(20), nullable=False)  # SEND, RECEIVE, DEPOSIT, WITHDRAW, BILL_PAY
     amount = Column(Numeric(12, 2), nullable=False)
