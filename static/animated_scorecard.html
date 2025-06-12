@@ -219,21 +219,43 @@
         .card-step {
             position: absolute;
             top: 0;
-            left: 50%;
-            transform: translateX(-50%) translateY(100px) scale(0.9);
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+            transform: translateY(100px) scale(0.9);
             opacity: 0;
             transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
             z-index: 1;
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        @media (min-width: 375px) {
+            .card-step {
+                max-width: 320px;
+            }
+        }
+        
+        @media (min-width: 414px) {
+            .card-step {
+                max-width: 360px;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .card-step {
+                max-width: 400px;
+            }
         }
         
         .card-step.active {
-            transform: translateX(-50%) translateY(0) scale(1);
+            transform: translateY(0) scale(1);
             opacity: 1;
             z-index: 10;
         }
         
         .card-step.completed {
-            transform: translateX(-50%) translateY(-40px) scale(0.85);
+            transform: translateY(-40px) scale(0.85);
             opacity: 0.3;
             z-index: 5;
         }
@@ -771,8 +793,8 @@
     </header>
 
     <!-- Mobile Main Content -->
-    <main class="w-full max-w-md mx-auto px-4 pb-20 relative overflow-hidden">
-        <div class="card-container w-full max-w-full overflow-hidden" style="min-height: 400px;">
+    <main class="w-full mx-auto pb-20 relative overflow-hidden" style="max-width: 420px; padding: 0 1rem;">
+        <div class="card-container relative w-full overflow-hidden mx-auto" style="min-height: 400px;">
             <!-- Step 1: Income -->
             <div class="card-step active card-glass rounded-2xl p-4 sm:p-6 w-full max-w-full transition-all duration-300" id="card1">
                 <div class="text-center mb-6">
