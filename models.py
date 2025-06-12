@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional, List, Literal
+from typing import Optional, List, Literal, Dict, Any
 from datetime import datetime
 
 # User models
@@ -147,3 +147,14 @@ class NotificationResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class GrowthSimulationRequest(BaseModel):
+    actions: List[str]
+    timeframe_months: int = 24
+
+class GrowthSimulationResponse(BaseModel):
+    current_score: int
+    projected_scores: Dict[str, int]
+    total_improvement: int
+    selected_actions: List[Dict[str, Any]]
+    recommendations: List[Dict[str, str]]

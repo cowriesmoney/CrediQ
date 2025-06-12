@@ -20,7 +20,7 @@ from models import (
     CreditScoreResponse, CreditScoreHistory, AdminUserResponse, 
     AdminScoreResponse, AdminStats, UserSettingsUpdate, UserSettingsResponse,
     UserProfileUpdate, AdminLogResponse, DataExportRequest, NotificationCreate,
-    NotificationResponse
+    NotificationResponse, GrowthSimulationRequest, GrowthSimulationResponse
 )
 
 app = FastAPI(title="CrediQ - Cameroon Credit Score Simulator")
@@ -700,6 +700,165 @@ async def read_enhanced():
 async def refresh_cache():
     """Force browser cache refresh"""
     return {"message": "Cache refresh triggered", "timestamp": "2025-06-12T16:30:00Z"}
+
+@app.get("/simulator")
+async def read_simulator(response: Response):
+    """Serve the credit growth simulator"""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    return FileResponse('static/credit_growth_simulator.html')
+
+@app.post("/api/growth-simulation", response_model=GrowthSimulationResponse)
+async def simulate_growth(
+    request: GrowthSimulationRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Simulate credit score growth based on selected improvement actions"""
+    
+    # Get user's latest credit score
+    latest_score = db.query(CreditScore).filter(
+        CreditScore.user_id == current_user.id
+    ).order_by(CreditScore.created_at.desc()).first()
+    
+    if not latest_score:
+        raise HTTPException(status_code=404, detail="No credit score found. Please calculate your score first.")
+    
+    current_score = latest_score.score
+    
+    # Define action impacts and timelines
+    action_definitions = {
+        "payment_history": {
+            "name": "Improve Payment History",
+            "base_impact": 45 if current_score < 650 else 25,
+            "timeline_months": 3,
+            "description": "Set up automatic payments for all bills"
+        },
+        "mobile_money": {
+            "name": "Increase Mobile Money Usage", 
+            "base_impact": 20,
+            "timeline_months": 2,
+            "description": "Use MTN/Orange Money for daily transactions"
+        },
+        "utility_bills": {
+            "name": "Pay Utility Bills Consistently",
+            "base_impact": 35,
+            "timeline_months": 2,
+            "description": "Ensure ENEO, CAMWATER bills are always on time"
+        },
+        "income_stability": {
+            "name": "Stabilize Income Sources",
+            "base_impact": 30,
+            "timeline_months": 9,
+            "description": "Maintain consistent monthly income"
+        },
+        "savings": {
+            "name": "Build Emergency Savings",
+            "base_impact": 25,
+            "timeline_months": 18,
+            "description": "Save 3-6 months of expenses"
+        },
+        "debt_reduction": {
+            "name": "Reduce Outstanding Debt",  
+            "base_impact": 50 if current_score < 600 else 30,
+            "timeline_months": 12,
+            "description": "Pay down existing loans and credit"
+        }
+    }
+    
+    # Calculate projected scores over time
+    timeline = [0, 1, 3, 6, 12, 24]
+    projected_scores = {}
+    selected_action_details = []
+    
+    # Process selected actions
+    total_impact = 0
+    for action_id in request.actions:
+        if action_id in action_definitions:
+            action = action_definitions[action_id]
+            total_impact += action["base_impact"]
+            selected_action_details.append({
+                "id": action_id,
+                "name": action["name"],
+                "description": action["description"],
+                "impact": action["base_impact"],
+                "timeline_months": action["timeline_months"]
+            })
+    
+    # Generate month-by-month projections
+    for month in timeline:
+        cumulative_gain = 0
+        
+        for action_id in request.actions:
+            if action_id in action_definitions:
+                action = action_definitions[action_id]
+                
+                if month >= action["timeline_months"]:
+                    # Full impact achieved
+                    cumulative_gain += action["base_impact"]
+                elif month > 0:
+                    # Partial impact based on time elapsed
+                    progress_ratio = month / action["timeline_months"]
+                    cumulative_gain += action["base_impact"] * progress_ratio * 0.7
+        
+        # Apply diminishing returns for very high scores
+        if current_score + cumulative_gain > 800:
+            cumulative_gain *= 0.8
+        
+        projected_score = min(850, max(300, current_score + cumulative_gain))
+        projected_scores[f"{month}_months"] = round(projected_score)
+    
+    # Generate personalized recommendations
+    recommendations = []
+    
+    if current_score < 600:
+        recommendations.extend([
+            {
+                "type": "urgent",
+                "title": "Focus on Payment History",
+                "description": "Your biggest opportunity is establishing consistent payment patterns"
+            },
+            {
+                "type": "quick_win", 
+                "title": "Clear Outstanding Bills",
+                "description": "Pay any overdue utility or mobile money bills immediately"
+            }
+        ])
+    elif current_score < 700:
+        recommendations.extend([
+            {
+                "type": "improvement",
+                "title": "Diversify Credit Types",
+                "description": "Consider adding different types of credit accounts"
+            },
+            {
+                "type": "stability",
+                "title": "Build Savings Habits", 
+                "description": "Start saving regularly to show financial stability"
+            }
+        ])
+    else:
+        recommendations.extend([
+            {
+                "type": "optimization",
+                "title": "Maintain Excellence",
+                "description": "Continue current practices and avoid new debt"
+            },
+            {
+                "type": "growth",
+                "title": "Long-term Planning",
+                "description": "Focus on long-term financial goals and investments"
+            }
+        ])
+    
+    return GrowthSimulationResponse(
+        current_score=current_score,
+        projected_scores=projected_scores,
+        total_improvement=projected_scores["24_months"] - current_score,
+        selected_actions=selected_action_details,
+        recommendations=recommendations
+    )
 
 # User Settings and Profile Endpoints
 @app.get("/api/user/settings", response_model=UserSettingsResponse)
