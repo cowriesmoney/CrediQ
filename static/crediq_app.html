@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>CrediQ - Cameroon Credit Score Platform</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/style.css?v=2.0.0">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="manifest" href="/static/manifest.json">
     <meta name="theme-color" content="#059669">
@@ -1076,13 +1079,35 @@
 
         // Initialize app
         document.addEventListener('DOMContentLoaded', function() {
-            // Force cache refresh
-            if ('caches' in window) {
-                caches.keys().then(function(names) {
-                    names.forEach(function(name) {
-                        caches.delete(name);
+            // Check for updates and refresh if needed
+            const currentVersion = '2.0.0';
+            const storedVersion = localStorage.getItem('appVersion');
+            
+            if (storedVersion !== currentVersion) {
+                // Clear all caches and storage
+                if ('caches' in window) {
+                    caches.keys().then(function(names) {
+                        names.forEach(function(name) {
+                            caches.delete(name);
+                        });
                     });
-                });
+                }
+                localStorage.setItem('appVersion', currentVersion);
+                
+                // Unregister old service workers
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.getRegistrations().then(function(registrations) {
+                        registrations.forEach(function(registration) {
+                            registration.unregister();
+                        });
+                    });
+                }
+                
+                // Force page reload after cleanup
+                setTimeout(() => {
+                    window.location.reload(true);
+                }, 1000);
+                return;
             }
             
             if (authToken) {
@@ -1091,11 +1116,10 @@
                 showPage('welcome');
             }
             
-            // Register service worker for PWA (only once)
-            if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) {
-                navigator.serviceWorker.register('/static/sw.js?v=' + Date.now()).then(function(registration) {
+            // Register service worker for PWA
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/static/sw.js?v=' + currentVersion).then(function(registration) {
                     console.log('Service Worker registered successfully');
-                    // Force update
                     registration.update();
                 }).catch(function(error) {
                     console.log('Service Worker registration failed:', error);
