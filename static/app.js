@@ -71,30 +71,64 @@ class CrediQ {
     displayResults(result) {
         this.hideAllSections();
         
-        // Update score display
-        document.getElementById('scoreValue').textContent = result.score;
+        // Animate score number counting up
+        this.animateScoreCount(result.score);
         document.getElementById('scoreCategory').textContent = result.category;
         
-        // Set category color
+        // Set category color with modern classes
         const scoreElement = document.getElementById('scoreValue');
         const categoryElement = document.getElementById('scoreCategory');
         
-        scoreElement.className = `text-4xl font-bold ${this.getCategoryColor(result.category)}`;
-        categoryElement.className = `text-sm font-medium ${this.getCategoryColor(result.category)}`;
+        scoreElement.className = `text-5xl font-black score-display pulse-score ${this.getCategoryColor(result.category)}`;
+        categoryElement.className = `text-lg font-semibold mt-2 bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent`;
         
-        // Create score gauge
-        this.createScoreGauge(result.score, result.category);
+        // Create score gauge with animation
+        setTimeout(() => {
+            this.createScoreGauge(result.score, result.category);
+        }, 500);
         
-        // Display breakdown
-        this.displayBreakdown(result.breakdown);
+        // Display breakdown with staggered animation
+        setTimeout(() => {
+            this.displayBreakdown(result.breakdown);
+        }, 1000);
         
-        // Display recommendations
-        this.displayRecommendations(result.recommendations);
+        // Display recommendations with animation
+        setTimeout(() => {
+            this.displayRecommendations(result.recommendations);
+        }, 1500);
         
         this.resultsSection.classList.remove('hidden');
         
-        // Scroll to results
-        this.resultsSection.scrollIntoView({ behavior: 'smooth' });
+        // Scroll to results with smooth animation
+        setTimeout(() => {
+            this.resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }, 200);
+    }
+
+    animateScoreCount(targetScore) {
+        const scoreElement = document.getElementById('scoreValue');
+        const duration = 2000;
+        const startTime = performance.now();
+        const startScore = 0;
+
+        const animate = (currentTime) => {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            
+            // Easing function for smooth animation
+            const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+            const currentScore = Math.floor(startScore + (targetScore - startScore) * easeOutQuart);
+            
+            scoreElement.textContent = currentScore;
+            
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                scoreElement.textContent = targetScore;
+            }
+        };
+        
+        requestAnimationFrame(animate);
     }
 
     getCategoryColor(category) {

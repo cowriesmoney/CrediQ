@@ -167,18 +167,18 @@ class AuthManager {
         document.getElementById('registerSection').classList.add('hidden');
         document.getElementById('loginSection').classList.remove('hidden');
         
-        // Update tab styles
-        document.getElementById('loginTab').className = 'flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors duration-200 bg-white text-indigo-600 shadow-sm';
-        document.getElementById('registerTab').className = 'flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors duration-200 text-gray-500 hover:text-gray-700';
+        // Update tab styles with modern classes
+        document.getElementById('loginTab').className = 'tab-btn active flex-1';
+        document.getElementById('registerTab').className = 'tab-btn flex-1';
     }
 
     showRegister() {
         document.getElementById('loginSection').classList.add('hidden');
         document.getElementById('registerSection').classList.remove('hidden');
         
-        // Update tab styles
-        document.getElementById('registerTab').className = 'flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors duration-200 bg-white text-indigo-600 shadow-sm';
-        document.getElementById('loginTab').className = 'flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors duration-200 text-gray-500 hover:text-gray-700';
+        // Update tab styles with modern classes
+        document.getElementById('registerTab').className = 'tab-btn active flex-1';
+        document.getElementById('loginTab').className = 'tab-btn flex-1';
     }
 
     fillDemoCredentials() {
