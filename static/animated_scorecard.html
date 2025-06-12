@@ -313,6 +313,133 @@
                 transform: translateX(-50%) scale(1.02);
             }
         }
+
+        /* Enhanced Score Result Card */
+        .score-level-indicator {
+            position: relative;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .score-level-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-level-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                rgba(255,255,255,0) 0%, 
+                rgba(255,255,255,0.3) 50%, 
+                rgba(255,255,255,0) 100%);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .score-badges {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            gap: 8px;
+        }
+
+        .score-badge {
+            flex: 1;
+            padding: 8px 4px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 600;
+            opacity: 0.3;
+            transition: all 0.5s ease;
+            border: 2px solid transparent;
+        }
+
+        .score-badge.active {
+            opacity: 1;
+            transform: scale(1.1);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .score-badge.poor { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .score-badge.fair { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .score-badge.good { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .score-badge.excellent { background: linear-gradient(135deg, #10b981, #059669); }
+
+        .score-insights {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 16px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .insight-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: slideInLeft 0.6s ease forwards;
+        }
+
+        .insight-item:nth-child(2) { animation-delay: 0.2s; }
+        .insight-item:nth-child(3) { animation-delay: 0.4s; }
+        .insight-item:nth-child(4) { animation-delay: 0.6s; }
+
+        @keyframes slideInLeft {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .insight-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 12px;
+        }
+
+        .score-improvement-tip {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
+            border-left: 4px solid #3b82f6;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .score-counter {
+            animation: countUp 1s ease;
+        }
     </style>
 </head>
 <body class="gradient-bg">
@@ -519,7 +646,7 @@
     </main>
 
     <!-- Animated Popup Calculate Button -->
-    <button id="calculateBtn" onclick="form.explodeAndCalculate()" 
+    <button id="calculateBtn" onclick="explodeAndCalculate()" 
             class="popup-calculate-btn bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-8 py-4 rounded-full font-bold text-lg shadow-2xl hover:from-purple-700 hover:to-indigo-700 transition-all duration-300 relative overflow-hidden">
         <!-- Floating Particles -->
         <div class="floating-particle"></div>
@@ -545,20 +672,83 @@
 
     <!-- Score Reveal -->
     <div id="scoreReveal" class="score-reveal">
-        <div class="card-glass rounded-3xl p-12 text-center max-w-md">
-            <div class="relative mb-8">
+        <div class="card-glass rounded-3xl p-8 text-center max-w-lg">
+            <div class="relative mb-6">
                 <div class="pulse-ring"></div>
                 <div class="pulse-ring" style="animation-delay: 0.5s;"></div>
-                <div class="w-32 h-32 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center mx-auto relative z-10">
+                <div id="scoreCircle" class="w-32 h-32 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center mx-auto relative z-10">
                     <div class="text-white">
-                        <div id="finalScore" class="text-4xl font-bold">---</div>
+                        <div id="finalScore" class="text-4xl font-bold score-counter">---</div>
                         <div id="finalCategory" class="text-sm">Loading...</div>
                     </div>
                 </div>
             </div>
             
-            <h3 class="text-2xl font-bold text-gray-800 mb-4">Your Credit Score</h3>
-            <p class="text-gray-600 mb-8">Based on Cameroon financial standards</p>
+            <!-- Score Level Badges -->
+            <div class="score-badges">
+                <div class="score-badge poor" data-level="poor">
+                    <div>Poor</div>
+                    <div>300-579</div>
+                </div>
+                <div class="score-badge fair" data-level="fair">
+                    <div>Fair</div>
+                    <div>580-669</div>
+                </div>
+                <div class="score-badge good" data-level="good">
+                    <div>Good</div>
+                    <div>670-739</div>
+                </div>
+                <div class="score-badge excellent" data-level="excellent">
+                    <div>Excellent</div>
+                    <div>740-850</div>
+                </div>
+            </div>
+
+            <!-- Score Level Indicator -->
+            <div class="score-level-indicator">
+                <div id="scoreLevelFill" class="score-level-fill" style="width: 0%;"></div>
+            </div>
+            
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">Your Credit Score</h3>
+            <p class="text-gray-600 mb-4">Based on Cameroon financial standards</p>
+
+            <!-- Score Insights -->
+            <div id="scoreInsights" class="score-insights" style="display: none;">
+                <div class="text-sm font-semibold mb-3 text-gray-200">Key Insights</div>
+                <div class="insight-item">
+                    <div class="insight-icon bg-blue-500">
+                        <i class="fas fa-chart-line text-white"></i>
+                    </div>
+                    <div class="text-sm text-left">
+                        <div class="font-medium text-white">Score Range</div>
+                        <div class="text-gray-300" id="scoreRange">Your score falls in the good range</div>
+                    </div>
+                </div>
+                <div class="insight-item">
+                    <div class="insight-icon bg-green-500">
+                        <i class="fas fa-thumbs-up text-white"></i>
+                    </div>
+                    <div class="text-sm text-left">
+                        <div class="font-medium text-white">Strongest Factor</div>
+                        <div class="text-gray-300" id="strongestFactor">Payment history performance</div>
+                    </div>
+                </div>
+                <div class="insight-item">
+                    <div class="insight-icon bg-yellow-500">
+                        <i class="fas fa-exclamation-triangle text-white"></i>
+                    </div>
+                    <div class="text-sm text-left">
+                        <div class="font-medium text-white">Improvement Area</div>
+                        <div class="text-gray-300" id="improvementArea">Mobile money usage consistency</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Improvement Tip -->
+            <div id="improvementTip" class="score-improvement-tip" style="display: none;">
+                <i class="fas fa-lightbulb text-blue-400 mr-2"></i>
+                <span id="improvementText">Consider increasing your mobile money transactions to boost your score.</span>
+            </div>
             
             <div class="space-y-4">
                 <button onclick="showDetailedBreakdown()" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-6 rounded-xl font-semibold hover:from-blue-700 hover:to-purple-700 transition-all">
@@ -737,13 +927,131 @@
                 }
             }
 
+            animateScoreCounter(targetScore) {
+                const scoreElement = document.getElementById('finalScore');
+                const duration = 2000;
+                const startTime = performance.now();
+                const startScore = 0;
+
+                const animate = (currentTime) => {
+                    const elapsed = currentTime - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+                    const currentScore = Math.floor(startScore + (targetScore - startScore) * easeOutQuart);
+                    
+                    scoreElement.textContent = currentScore;
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        scoreElement.textContent = targetScore;
+                    }
+                };
+                
+                requestAnimationFrame(animate);
+            }
+
+            updateScoreLevelIndicator(score, category) {
+                const levelFill = document.getElementById('scoreLevelFill');
+                const badges = document.querySelectorAll('.score-badge');
+                
+                // Calculate percentage based on score ranges
+                let percentage = 0;
+                let levelClass = '';
+                
+                if (score >= 740) {
+                    percentage = 100;
+                    levelClass = 'excellent';
+                } else if (score >= 670) {
+                    percentage = 75;
+                    levelClass = 'good';
+                } else if (score >= 580) {
+                    percentage = 50;
+                    levelClass = 'fair';
+                } else {
+                    percentage = 25;
+                    levelClass = 'poor';
+                }
+                
+                // Update level indicator colors
+                const colors = {
+                    'poor': 'linear-gradient(90deg, #ef4444, #dc2626)',
+                    'fair': 'linear-gradient(90deg, #f59e0b, #d97706)',
+                    'good': 'linear-gradient(90deg, #3b82f6, #2563eb)',
+                    'excellent': 'linear-gradient(90deg, #10b981, #059669)'
+                };
+                
+                setTimeout(() => {
+                    levelFill.style.width = percentage + '%';
+                    levelFill.style.background = colors[levelClass];
+                }, 1000);
+                
+                // Activate corresponding badge
+                badges.forEach(badge => badge.classList.remove('active'));
+                setTimeout(() => {
+                    const activeBadge = document.querySelector(`[data-level="${levelClass}"]`);
+                    if (activeBadge) activeBadge.classList.add('active');
+                }, 1500);
+            }
+
+            showScoreInsights(result) {
+                const insights = document.getElementById('scoreInsights');
+                const scoreRange = document.getElementById('scoreRange');
+                const strongestFactor = document.getElementById('strongestFactor');
+                const improvementArea = document.getElementById('improvementArea');
+                const improvementTip = document.getElementById('improvementTip');
+                const improvementText = document.getElementById('improvementText');
+                
+                // Update insights content
+                const categoryDescriptions = {
+                    'Excellent': 'exceptional credit range with access to best rates',
+                    'Good': 'solid credit range with favorable terms',
+                    'Fair': 'acceptable credit range with standard terms',
+                    'Poor': 'developing credit range with improvement needed'
+                };
+                
+                scoreRange.textContent = `Your score falls in the ${categoryDescriptions[result.category] || 'credit range'}`;
+                
+                // Analyze breakdown for strongest and weakest factors
+                if (result.breakdown) {
+                    const factors = Object.entries(result.breakdown);
+                    const strongest = factors.reduce((max, current) => current[1] > max[1] ? current : max);
+                    const weakest = factors.reduce((min, current) => current[1] < min[1] ? current : min);
+                    
+                    const factorNames = {
+                        'payment_history': 'Payment History',
+                        'mobile_money': 'Mobile Money Usage',
+                        'utility_bills': 'Utility Bill Payments',
+                        'income_stability': 'Income Stability'
+                    };
+                    
+                    strongestFactor.textContent = factorNames[strongest[0]] || 'Payment performance';
+                    improvementArea.textContent = factorNames[weakest[0]] || 'Payment consistency';
+                    
+                    // Generate improvement tip
+                    const tips = {
+                        'payment_history': 'Make all loan and credit payments on time to boost your score.',
+                        'mobile_money': 'Increase your mobile money transaction frequency and consistency.',
+                        'utility_bills': 'Pay ENEO and CAMWATER bills consistently and on time.',
+                        'income_stability': 'Maintain steady income sources and document your earnings.'
+                    };
+                    
+                    improvementText.textContent = tips[weakest[0]] || 'Focus on consistent financial behavior to improve your score.';
+                }
+                
+                // Show insights with delay
+                setTimeout(() => {
+                    insights.style.display = 'block';
+                    improvementTip.style.display = 'block';
+                }, 2500);
+            }
+
             showScore(result) {
-                // Update score display
-                document.getElementById('finalScore').textContent = result.score;
+                // Update basic score display
                 document.getElementById('finalCategory').textContent = result.category;
                 
                 // Update colors based on category
-                const scoreCircle = document.querySelector('.pulse-ring').parentElement.querySelector('.w-32');
+                const scoreCircle = document.getElementById('scoreCircle');
                 const colors = {
                     'Excellent': 'from-green-400 to-green-600',
                     'Good': 'from-blue-400 to-blue-600', 
@@ -759,6 +1067,10 @@
                 // Show score reveal
                 setTimeout(() => {
                     document.getElementById('scoreReveal').classList.add('show');
+                    // Start animations
+                    this.animateScoreCounter(result.score);
+                    this.updateScoreLevelIndicator(result.score, result.category);
+                    this.showScoreInsights(result);
                 }, 500);
             }
 
