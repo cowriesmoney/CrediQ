@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Score Impact Simulator - CrediQ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .score-change {
+            transition: all 0.5s ease;
+        }
+        
+        .score-increase {
+            color: #10b981;
+            animation: pulse-green 1s;
+        }
+        
+        .score-decrease {
+            color: #ef4444;
+            animation: pulse-red 1s;
+        }
+        
+        @keyframes pulse-green {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+        
+        @keyframes pulse-red {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+        
+        .slider-track {
+            background: linear-gradient(to right, #ef4444 0%, #f59e0b 50%, #10b981 100%);
+        }
+        
+        .impact-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .impact-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .scenario-active {
+            border: 2px solid #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-purple-600 via-blue-600 to-teal-600">
+    <!-- Header -->
+    <header class="text-white py-6">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+                        <i class="fas fa-chart-line text-blue-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">CrediQ Simulator</h1>
+                        <p class="text-sm opacity-90">Interactive Credit Score Impact Analysis</p>
+                    </div>
+                </div>
+                <a href="/" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition-all">
+                    <i class="fas fa-home mr-2"></i>
+                    Back to Calculator
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-6 pb-12">
+        <!-- Current Score Display -->
+        <div class="mb-8">
+            <div class="glass-card rounded-3xl p-8 text-center text-white">
+                <h2 class="text-xl font-semibold mb-4">Your Current Credit Profile</h2>
+                <div class="flex justify-center items-center space-x-8">
+                    <div class="text-center">
+                        <div class="text-5xl font-bold mb-2" id="currentScore">650</div>
+                        <div class="text-lg opacity-80" id="currentCategory">Fair</div>
+                    </div>
+                    <div class="text-6xl opacity-30">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-5xl font-bold mb-2 score-change" id="projectedScore">650</div>
+                        <div class="text-lg opacity-80" id="projectedCategory">Fair</div>
+                        <div class="text-sm mt-2" id="scoreChange">No changes</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Left Column: Scenario Selector -->
+            <div class="space-y-6">
+                <div class="glass-card rounded-2xl p-6 text-white">
+                    <h3 class="text-xl font-bold mb-4">
+                        <i class="fas fa-lightbulb mr-2 text-yellow-400"></i>
+                        Financial Scenarios
+                    </h3>
+                    <p class="text-sm opacity-80 mb-6">Select scenarios to see their impact on your credit score</p>
+                    
+                    <div class="space-y-4" id="scenarioList">
+                        <!-- Scenarios will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Custom Adjustments -->
+                <div class="glass-card rounded-2xl p-6 text-white">
+                    <h3 class="text-xl font-bold mb-4">
+                        <i class="fas fa-sliders-h mr-2 text-blue-400"></i>
+                        Custom Adjustments
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <!-- Income Adjustment -->
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Monthly Income Change</label>
+                            <div class="flex items-center space-x-4">
+                                <span class="text-sm">-50%</span>
+                                <input type="range" id="incomeSlider" min="-50" max="200" value="0" 
+                                       class="flex-1 h-2 rounded-lg appearance-none slider-track">
+                                <span class="text-sm">+200%</span>
+                            </div>
+                            <div class="text-center mt-2">
+                                <span id="incomeChange" class="text-lg font-semibold">No change</span>
+                            </div>
+                        </div>
+
+                        <!-- Payment History -->
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Payment Behavior</label>
+                            <select id="paymentBehavior" class="w-full p-3 rounded-lg bg-white/10 border border-white/20 text-white">
+                                <option value="0" class="text-gray-800">No change</option>
+                                <option value="1" class="text-gray-800">Improve to always on time</option>
+                                <option value="-1" class="text-gray-800">Deteriorate to often late</option>
+                            </select>
+                        </div>
+
+                        <!-- Mobile Money Usage -->
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Mobile Money Activity</label>
+                            <select id="mobileMoneyUsage" class="w-full p-3 rounded-lg bg-white/10 border border-white/20 text-white">
+                                <option value="0" class="text-gray-800">No change</option>
+                                <option value="1" class="text-gray-800">Increase activity</option>
+                                <option value="-1" class="text-gray-800">Decrease activity</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Impact Analysis -->
+            <div class="space-y-6">
+                <!-- Factor Breakdown -->
+                <div class="glass-card rounded-2xl p-6 text-white">
+                    <h3 class="text-xl font-bold mb-4">
+                        <i class="fas fa-chart-pie mr-2 text-green-400"></i>
+                        Score Factor Breakdown
+                    </h3>
+                    
+                    <div class="space-y-4" id="factorBreakdown">
+                        <!-- Factor bars will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Impact Timeline -->
+                <div class="glass-card rounded-2xl p-6 text-white">
+                    <h3 class="text-xl font-bold mb-4">
+                        <i class="fas fa-clock mr-2 text-purple-400"></i>
+                        Timeline Impact
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-3 bg-white/10 rounded-lg">
+                            <span>1 Month</span>
+                            <span id="impact1Month" class="font-bold">+0 points</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-white/10 rounded-lg">
+                            <span>3 Months</span>
+                            <span id="impact3Months" class="font-bold">+0 points</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-white/10 rounded-lg">
+                            <span>6 Months</span>
+                            <span id="impact6Months" class="font-bold">+0 points</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-white/10 rounded-lg">
+                            <span>1 Year</span>
+                            <span id="impact1Year" class="font-bold">+0 points</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="glass-card rounded-2xl p-6 text-white">
+                    <h3 class="text-xl font-bold mb-4">
+                        <i class="fas fa-target mr-2 text-orange-400"></i>
+                        Smart Recommendations
+                    </h3>
+                    
+                    <div id="recommendations" class="space-y-3">
+                        <div class="p-3 bg-white/10 rounded-lg">
+                            <div class="flex items-start space-x-3">
+                                <i class="fas fa-star text-yellow-400 mt-1"></i>
+                                <div>
+                                    <div class="font-medium">Optimize Payment Timing</div>
+                                    <div class="text-sm opacity-80">Set up automatic payments to ensure you never miss due dates</div>
+                                    <div class="text-xs text-green-400 mt-1">Potential impact: +15-25 points</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class CreditScoreSimulator {
+            constructor() {
+                this.baseScore = 650;
+                this.currentFactors = {
+                    payment_history: { score: 70, weight: 35 },
+                    mobile_money: { score: 60, weight: 25 },
+                    utility_bills: { score: 70, weight: 20 },
+                    income_stability: { score: 50, weight: 20 }
+                };
+                this.activeScenarios = new Set();
+                this.customAdjustments = {
+                    income: 0,
+                    payment: 0,
+                    mobileMoney: 0
+                };
+                
+                this.initializeScenarios();
+                this.initializeEventListeners();
+                this.updateDisplay();
+            }
+
+            initializeScenarios() {
+                const scenarios = [
+                    {
+                        id: 'perfect-payments',
+                        title: 'Perfect Payment History',
+                        description: 'Never miss a payment for 6 months',
+                        icon: 'fas fa-check-circle',
+                        color: 'text-green-400',
+                        impact: { payment_history: 30, timeframe: 6 }
+                    },
+                    {
+                        id: 'increase-income',
+                        title: 'Income Boost',
+                        description: 'Increase monthly income by 50%',
+                        icon: 'fas fa-arrow-up',
+                        color: 'text-blue-400',
+                        impact: { income_stability: 25 }
+                    },
+                    {
+                        id: 'mobile-money-master',
+                        title: 'Mobile Money Champion',
+                        description: 'Daily mobile money transactions',
+                        icon: 'fas fa-mobile-alt',
+                        color: 'text-orange-400',
+                        impact: { mobile_money: 20 }
+                    },
+                    {
+                        id: 'utility-consistency',
+                        title: 'Utility Bill Automation',
+                        description: 'Set up automatic utility payments',
+                        icon: 'fas fa-bolt',
+                        color: 'text-yellow-400',
+                        impact: { utility_bills: 15 }
+                    },
+                    {
+                        id: 'late-payment',
+                        title: 'Missed Payment',
+                        description: 'One late payment',
+                        icon: 'fas fa-exclamation-triangle',
+                        color: 'text-red-400',
+                        impact: { payment_history: -40 }
+                    },
+                    {
+                        id: 'income-loss',
+                        title: 'Income Reduction',
+                        description: 'Temporary income decrease',
+                        icon: 'fas fa-arrow-down',
+                        color: 'text-red-400',
+                        impact: { income_stability: -30 }
+                    }
+                ];
+
+                const scenarioList = document.getElementById('scenarioList');
+                scenarios.forEach(scenario => {
+                    const scenarioElement = document.createElement('div');
+                    scenarioElement.className = 'impact-card p-4 rounded-lg bg-white/10 border border-white/20';
+                    scenarioElement.innerHTML = `
+                        <div class="flex items-start space-x-3">
+                            <i class="${scenario.icon} ${scenario.color} text-xl mt-1"></i>
+                            <div class="flex-1">
+                                <div class="font-medium">${scenario.title}</div>
+                                <div class="text-sm opacity-80">${scenario.description}</div>
+                                <div class="text-xs mt-2 ${scenario.impact[Object.keys(scenario.impact)[0]] > 0 ? 'text-green-400' : 'text-red-400'}">
+                                    Impact: ${scenario.impact[Object.keys(scenario.impact)[0]] > 0 ? '+' : ''}${scenario.impact[Object.keys(scenario.impact)[0]]} points
+                                </div>
+                            </div>
+                            <div class="scenario-checkbox">
+                                <input type="checkbox" id="${scenario.id}" class="w-5 h-5 text-blue-600 rounded">
+                            </div>
+                        </div>
+                    `;
+                    
+                    scenarioElement.addEventListener('click', () => this.toggleScenario(scenario));
+                    scenarioList.appendChild(scenarioElement);
+                });
+            }
+
+            initializeEventListeners() {
+                document.getElementById('incomeSlider').addEventListener('input', (e) => {
+                    this.customAdjustments.income = parseInt(e.target.value);
+                    this.updateIncomeDisplay();
+                    this.calculateImpact();
+                });
+
+                document.getElementById('paymentBehavior').addEventListener('change', (e) => {
+                    this.customAdjustments.payment = parseInt(e.target.value);
+                    this.calculateImpact();
+                });
+
+                document.getElementById('mobileMoneyUsage').addEventListener('change', (e) => {
+                    this.customAdjustments.mobileMoney = parseInt(e.target.value);
+                    this.calculateImpact();
+                });
+            }
+
+            toggleScenario(scenario) {
+                const checkbox = document.getElementById(scenario.id);
+                const card = checkbox.closest('.impact-card');
+                
+                if (this.activeScenarios.has(scenario.id)) {
+                    this.activeScenarios.delete(scenario.id);
+                    checkbox.checked = false;
+                    card.classList.remove('scenario-active');
+                } else {
+                    this.activeScenarios.add(scenario.id);
+                    checkbox.checked = true;
+                    card.classList.add('scenario-active');
+                }
+                
+                this.calculateImpact();
+            }
+
+            updateIncomeDisplay() {
+                const change = this.customAdjustments.income;
+                const display = document.getElementById('incomeChange');
+                
+                if (change === 0) {
+                    display.textContent = 'No change';
+                    display.className = 'text-lg font-semibold';
+                } else {
+                    display.textContent = `${change > 0 ? '+' : ''}${change}%`;
+                    display.className = `text-lg font-semibold ${change > 0 ? 'text-green-400' : 'text-red-400'}`;
+                }
+            }
+
+            async calculateImpact() {
+                try {
+                    // Prepare request data
+                    const requestData = {
+                        current_factors: this.currentFactors,
+                        scenarios: Array.from(this.activeScenarios),
+                        custom_adjustments: this.customAdjustments
+                    };
+                    
+                    // Call backend API
+                    const response = await fetch('/api/simulate-score', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(requestData)
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const result = await response.json();
+                    
+                    // Update display with server results
+                    this.updateDisplay(result.projected_score, result.factors);
+                    this.updateTimelineFromServer(result.timeline);
+                    this.updateRecommendationsFromServer(result.recommendations);
+                    
+                } catch (error) {
+                    console.error('Simulation error:', error);
+                    // Fallback to client-side calculation
+                    this.calculateImpactClientSide();
+                }
+            }
+            
+            calculateImpactClientSide() {
+                let adjustedFactors = { ...this.currentFactors };
+                
+                // Apply scenario impacts
+                const scenarios = this.getScenarioDefinitions();
+                this.activeScenarios.forEach(scenarioId => {
+                    const scenario = scenarios.find(s => s.id === scenarioId);
+                    if (scenario) {
+                        Object.keys(scenario.impact).forEach(factor => {
+                            if (adjustedFactors[factor]) {
+                                adjustedFactors[factor].score = Math.max(0, Math.min(100, 
+                                    adjustedFactors[factor].score + scenario.impact[factor]
+                                ));
+                            }
+                        });
+                    }
+                });
+                
+                // Apply custom adjustments
+                if (this.customAdjustments.income !== 0) {
+                    const impact = this.customAdjustments.income * 0.3;
+                    adjustedFactors.income_stability.score = Math.max(0, Math.min(100,
+                        adjustedFactors.income_stability.score + impact
+                    ));
+                }
+                
+                if (this.customAdjustments.payment !== 0) {
+                    const impact = this.customAdjustments.payment * 25;
+                    adjustedFactors.payment_history.score = Math.max(0, Math.min(100,
+                        adjustedFactors.payment_history.score + impact
+                    ));
+                }
+                
+                if (this.customAdjustments.mobileMoney !== 0) {
+                    const impact = this.customAdjustments.mobileMoney * 20;
+                    adjustedFactors.mobile_money.score = Math.max(0, Math.min(100,
+                        adjustedFactors.mobile_money.score + impact
+                    ));
+                }
+                
+                // Calculate new score
+                const newScore = this.calculateScore(adjustedFactors);
+                this.updateDisplay(newScore, adjustedFactors);
+                this.updateTimeline(newScore - this.baseScore);
+                this.updateRecommendations(adjustedFactors);
+            }
+
+            calculateScore(factors) {
+                let totalScore = 0;
+                Object.values(factors).forEach(factor => {
+                    totalScore += (factor.score * factor.weight) / 100;
+                });
+                
+                // Apply Cameroon-specific scaling
+                const scaledScore = Math.round(300 + (totalScore * 5.5));
+                return Math.max(300, Math.min(850, scaledScore));
+            }
+
+            getScoreCategory(score) {
+                if (score >= 750) return 'Excellent';
+                if (score >= 650) return 'Good';
+                if (score >= 550) return 'Fair';
+                return 'Poor';
+            }
+
+            updateDisplay(newScore = this.baseScore, factors = this.currentFactors) {
+                const currentScoreEl = document.getElementById('currentScore');
+                const projectedScoreEl = document.getElementById('projectedScore');
+                const currentCategoryEl = document.getElementById('currentCategory');
+                const projectedCategoryEl = document.getElementById('projectedCategory');
+                const scoreChangeEl = document.getElementById('scoreChange');
+                
+                const scoreDiff = newScore - this.baseScore;
+                
+                projectedScoreEl.textContent = newScore;
+                projectedCategoryEl.textContent = this.getScoreCategory(newScore);
+                
+                if (scoreDiff === 0) {
+                    scoreChangeEl.textContent = 'No changes';
+                    projectedScoreEl.className = 'text-5xl font-bold mb-2';
+                } else {
+                    scoreChangeEl.textContent = `${scoreDiff > 0 ? '+' : ''}${scoreDiff} points`;
+                    projectedScoreEl.className = `text-5xl font-bold mb-2 score-change ${scoreDiff > 0 ? 'score-increase' : 'score-decrease'}`;
+                }
+                
+                this.updateFactorBreakdown(factors);
+            }
+
+            updateFactorBreakdown(factors) {
+                const container = document.getElementById('factorBreakdown');
+                container.innerHTML = '';
+                
+                const factorNames = {
+                    payment_history: 'Payment History',
+                    mobile_money: 'Mobile Money',
+                    utility_bills: 'Utility Bills',
+                    income_stability: 'Income Stability'
+                };
+                
+                Object.entries(factors).forEach(([key, factor]) => {
+                    const originalScore = this.currentFactors[key].score;
+                    const scoreDiff = factor.score - originalScore;
+                    
+                    const factorEl = document.createElement('div');
+                    factorEl.className = 'space-y-2';
+                    factorEl.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium">${factorNames[key]}</span>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm">${Math.round(factor.score)}/100</span>
+                                ${scoreDiff !== 0 ? `<span class="text-xs ${scoreDiff > 0 ? 'text-green-400' : 'text-red-400'}">(${scoreDiff > 0 ? '+' : ''}${Math.round(scoreDiff)})</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="w-full bg-white/20 rounded-full h-2">
+                            <div class="h-2 rounded-full transition-all duration-500" 
+                                 style="width: ${factor.score}%; background: linear-gradient(to right, #ef4444, #f59e0b, #10b981);"></div>
+                        </div>
+                    `;
+                    container.appendChild(factorEl);
+                });
+            }
+
+            updateTimeline(scoreDiff) {
+                const timeline = {
+                    '1Month': Math.round(scoreDiff * 0.2),
+                    '3Months': Math.round(scoreDiff * 0.5),
+                    '6Months': Math.round(scoreDiff * 0.8),
+                    '1Year': scoreDiff
+                };
+                
+                Object.entries(timeline).forEach(([period, impact]) => {
+                    const element = document.getElementById(`impact${period}`);
+                    element.textContent = `${impact > 0 ? '+' : ''}${impact} points`;
+                    element.className = `font-bold ${impact > 0 ? 'text-green-400' : impact < 0 ? 'text-red-400' : 'text-gray-300'}`;
+                });
+            }
+
+            updateTimelineFromServer(serverTimeline) {
+                const mappings = {
+                    '1_month': '1Month',
+                    '3_months': '3Months', 
+                    '6_months': '6Months',
+                    '1_year': '1Year'
+                };
+                
+                Object.entries(serverTimeline).forEach(([serverKey, impact]) => {
+                    const elementKey = mappings[serverKey];
+                    if (elementKey) {
+                        const element = document.getElementById(`impact${elementKey}`);
+                        element.textContent = `${impact > 0 ? '+' : ''}${impact} points`;
+                        element.className = `font-bold ${impact > 0 ? 'text-green-400' : impact < 0 ? 'text-red-400' : 'text-gray-300'}`;
+                    }
+                });
+            }
+
+            updateRecommendations(factors) {
+                const container = document.getElementById('recommendations');
+                container.innerHTML = '';
+                
+                const recommendations = [];
+                
+                if (factors.payment_history.score < 80) {
+                    recommendations.push({
+                        title: 'Improve Payment History',
+                        description: 'Set up automatic payments to avoid late fees',
+                        impact: '+20-40 points',
+                        icon: 'fas fa-calendar-check'
+                    });
+                }
+                
+                if (factors.mobile_money.score < 70) {
+                    recommendations.push({
+                        title: 'Increase Mobile Money Usage',
+                        description: 'Use MTN/Orange Money for daily transactions',
+                        impact: '+10-25 points',
+                        icon: 'fas fa-mobile-alt'
+                    });
+                }
+                
+                if (factors.income_stability.score < 60) {
+                    recommendations.push({
+                        title: 'Stabilize Income',
+                        description: 'Consider additional income sources or stable employment',
+                        impact: '+15-30 points',
+                        icon: 'fas fa-chart-line'
+                    });
+                }
+                
+                if (recommendations.length === 0) {
+                    recommendations.push({
+                        title: 'Maintain Excellence',
+                        description: 'Continue your current financial habits',
+                        impact: 'Steady growth',
+                        icon: 'fas fa-star'
+                    });
+                }
+                
+                recommendations.forEach(rec => {
+                    const recEl = document.createElement('div');
+                    recEl.className = 'p-3 bg-white/10 rounded-lg';
+                    recEl.innerHTML = `
+                        <div class="flex items-start space-x-3">
+                            <i class="${rec.icon} text-yellow-400 mt-1"></i>
+                            <div>
+                                <div class="font-medium">${rec.title}</div>
+                                <div class="text-sm opacity-80">${rec.description}</div>
+                                <div class="text-xs text-green-400 mt-1">Potential impact: ${rec.impact}</div>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(recEl);
+                });
+            }
+
+            getScenarioDefinitions() {
+                return [
+                    { id: 'perfect-payments', impact: { payment_history: 30 } },
+                    { id: 'increase-income', impact: { income_stability: 25 } },
+                    { id: 'mobile-money-master', impact: { mobile_money: 20 } },
+                    { id: 'utility-consistency', impact: { utility_bills: 15 } },
+                    { id: 'late-payment', impact: { payment_history: -40 } },
+                    { id: 'income-loss', impact: { income_stability: -30 } }
+                ];
+            }
+        }
+
+        // Initialize the simulator when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new CreditScoreSimulator();
+        });
+    </script>
+</body>
+</html>

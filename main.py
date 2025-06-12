@@ -4,6 +4,8 @@ from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from datetime import timedelta
+from typing import Dict, List
+from pydantic import BaseModel
 import json
 import uvicorn
 import os
@@ -376,6 +378,128 @@ async def delete_user(
     db.commit()
     
     return {"message": "User deleted successfully"}
+
+class SimulatorRequest(BaseModel):
+    current_factors: Dict[str, Dict[str, float]]
+    scenarios: List[str] = []
+    custom_adjustments: Dict[str, float] = {}
+
+@app.post("/api/simulate-score")
+async def simulate_credit_score(request: SimulatorRequest):
+    """Simulate credit score changes based on different scenarios"""
+    try:
+        # Base factors from request
+        factors = request.current_factors.copy()
+        
+        # Apply scenario impacts
+        scenario_impacts = {
+            'perfect-payments': {'payment_history': 30},
+            'increase-income': {'income_stability': 25},
+            'mobile-money-master': {'mobile_money': 20},
+            'utility-consistency': {'utility_bills': 15},
+            'late-payment': {'payment_history': -40},
+            'income-loss': {'income_stability': -30}
+        }
+        
+        for scenario in request.scenarios:
+            if scenario in scenario_impacts:
+                for factor, impact in scenario_impacts[scenario].items():
+                    if factor in factors:
+                        factors[factor]['score'] = max(0, min(100, 
+                            factors[factor]['score'] + impact))
+        
+        # Apply custom adjustments
+        if 'income' in request.custom_adjustments:
+            income_impact = request.custom_adjustments['income'] * 0.3
+            factors['income_stability']['score'] = max(0, min(100,
+                factors['income_stability']['score'] + income_impact))
+        
+        if 'payment' in request.custom_adjustments:
+            payment_impact = request.custom_adjustments['payment'] * 25
+            factors['payment_history']['score'] = max(0, min(100,
+                factors['payment_history']['score'] + payment_impact))
+        
+        if 'mobileMoney' in request.custom_adjustments:
+            mobile_impact = request.custom_adjustments['mobileMoney'] * 20
+            factors['mobile_money']['score'] = max(0, min(100,
+                factors['mobile_money']['score'] + mobile_impact))
+        
+        # Calculate new score using the same algorithm as the main calculator
+        total_score = 0
+        for factor_data in factors.values():
+            total_score += (factor_data['score'] * factor_data['weight']) / 100
+        
+        # Apply Cameroon-specific scaling
+        scaled_score = int(300 + (total_score * 5.5))
+        final_score = max(300, min(850, scaled_score))
+        
+        # Determine category
+        if final_score >= 750:
+            category = 'Excellent'
+        elif final_score >= 650:
+            category = 'Good'
+        elif final_score >= 550:
+            category = 'Fair'
+        else:
+            category = 'Poor'
+        
+        # Generate timeline impacts
+        base_score = 650  # Default base score for simulation
+        score_diff = final_score - base_score
+        
+        timeline = {
+            '1_month': int(score_diff * 0.2),
+            '3_months': int(score_diff * 0.5),
+            '6_months': int(score_diff * 0.8),
+            '1_year': score_diff
+        }
+        
+        # Generate smart recommendations
+        recommendations = []
+        
+        if factors['payment_history']['score'] < 80:
+            recommendations.append({
+                'title': 'Improve Payment History',
+                'description': 'Set up automatic payments to avoid late fees',
+                'impact': '+20-40 points',
+                'icon': 'fas fa-calendar-check'
+            })
+        
+        if factors['mobile_money']['score'] < 70:
+            recommendations.append({
+                'title': 'Increase Mobile Money Usage',
+                'description': 'Use MTN/Orange Money for daily transactions',
+                'impact': '+10-25 points',
+                'icon': 'fas fa-mobile-alt'
+            })
+        
+        if factors['income_stability']['score'] < 60:
+            recommendations.append({
+                'title': 'Stabilize Income',
+                'description': 'Consider additional income sources or stable employment',
+                'impact': '+15-30 points',
+                'icon': 'fas fa-chart-line'
+            })
+        
+        if len(recommendations) == 0:
+            recommendations.append({
+                'title': 'Maintain Excellence',
+                'description': 'Continue your current financial habits',
+                'impact': 'Steady growth',
+                'icon': 'fas fa-star'
+            })
+        
+        return {
+            "projected_score": final_score,
+            "category": category,
+            "factors": factors,
+            "timeline": timeline,
+            "recommendations": recommendations,
+            "score_change": score_diff
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Simulation error: {str(e)}")
 
 @app.get("/")
 async def read_index():
