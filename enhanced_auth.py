@@ -12,7 +12,7 @@ from dataclasses import dataclass, asdict
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Float, Text, ForeignKey, JSON
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship, sessionmaker
-from sqlalchemy import create_database, event
+from sqlalchemy import event
 import json
 import hashlib
 import re
