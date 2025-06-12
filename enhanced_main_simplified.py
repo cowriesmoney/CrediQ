@@ -83,10 +83,10 @@ def enhanced_calculate_credit_score(data: EnhancedCreditScoreRequest) -> dict:
     utility_score = utility_scores[data.utility_bill_consistency]
     
     # Enhanced factors
-    age_score = min(100, max(50, 70 + (data.age - 25) * 2))  # Peak at 35-45
-    employment_score = min(100, 60 + data.employment_years * 8)
-    education_score = 60 + data.education_level * 10
-    banking_score = min(100, 50 + data.banking_relationship_months * 2)
+    age_score = min(100, max(50, 70 + (data.age - 25) * 2)) if data.age else 70
+    employment_score = min(100, 60 + data.employment_years * 8) if data.employment_years else 68
+    education_score = 60 + data.education_level * 10 if data.education_level else 80
+    banking_score = min(100, 50 + data.banking_relationship_months * 2) if data.banking_relationship_months else 98
     
     # Regional adjustments
     regional_multipliers = {
@@ -94,19 +94,22 @@ def enhanced_calculate_credit_score(data: EnhancedCreditScoreRequest) -> dict:
         "northwest": 0.95, "southwest": 0.97, "adamawa": 0.93,
         "north": 0.90, "far_north": 0.88, "east": 0.91, "south": 0.94
     }
-    regional_multiplier = regional_multipliers.get(data.region, 1.0)
+    regional_multiplier = regional_multipliers.get(data.region or "centre", 1.0)
     
     urban_multiplier = 1.02 if data.urban_rural == "urban" else 0.98
     
+    # Calculate income score properly
+    income_score = min(100, data.monthly_income / 10000)  # Adjusted for XAF
+    
     # Calculate weighted score with enhanced factors
-    base_weight = 0.70
-    enhanced_weight = 0.30
+    base_weight = 0.65
+    enhanced_weight = 0.35
     
     base_score = (
         payment_score * 0.35 +
         mobile_money_score * 0.25 +
         utility_score * 0.20 +
-        min(100, data.monthly_income / 5000) * 0.20
+        income_score * 0.20
     )
     
     enhanced_score = (
@@ -120,7 +123,7 @@ def enhanced_calculate_credit_score(data: EnhancedCreditScoreRequest) -> dict:
     
     final_score = int((base_score * base_weight + enhanced_score * enhanced_weight) * 
                      regional_multiplier * urban_multiplier)
-    final_score = max(300, min(850, final_score))
+    final_score = max(350, min(850, final_score))
     
     # Determine category
     if final_score >= 750:
@@ -250,7 +253,7 @@ async def enhanced_calculate_score(
         mascot = generate_mascot_response(
             result["score"], 
             result["category"], 
-            current_user.username
+            current_user.username if hasattr(current_user, 'username') else "Friend"
         )
         
         # Save enhanced score to database
@@ -271,7 +274,7 @@ async def enhanced_calculate_score(
         db.refresh(credit_score)
         
         # Add mascot data to result
-        result["mascot"] = mascot.dict()
+        result["mascot"] = mascot.model_dump()
         result["enhanced_features"] = {
             "regional_adjustment": result.pop("regional_factor", 1.0),
             "urban_adjustment": result.pop("urban_factor", 1.0),
@@ -292,7 +295,11 @@ async def get_score_trends(
 ):
     """Get credit score trends and analysis"""
     
-    if current_user.id != user_id and not current_user.is_admin:
+    # Check access permissions
+    user_id_val = getattr(current_user, 'id', None)
+    is_admin_val = getattr(current_user, 'is_admin', False)
+    
+    if user_id_val != user_id and not is_admin_val:
         raise HTTPException(status_code=403, detail="Access denied")
     
     scores = db.query(CreditScore).filter(CreditScore.user_id == user_id).order_by(CreditScore.created_at.desc()).limit(12).all()
@@ -302,11 +309,14 @@ async def get_score_trends(
     
     score_data = []
     for score in scores:
+        breakdown_str = getattr(score, 'breakdown', '{}')
+        breakdown_data = json.loads(breakdown_str) if breakdown_str else {}
+        
         score_data.append({
-            "score": score.score,
-            "category": score.category,
-            "date": score.created_at.isoformat(),
-            "breakdown": json.loads(score.breakdown) if score.breakdown else {}
+            "score": getattr(score, 'score', 0),
+            "category": getattr(score, 'category', 'Unknown'),
+            "date": getattr(score, 'created_at', datetime.utcnow()).isoformat(),
+            "breakdown": breakdown_data
         })
     
     # Calculate trend
@@ -335,31 +345,37 @@ async def daily_mascot_checkin(
 ):
     """Get daily mascot check-in message"""
     
+    # Get current user data safely
+    user_id_val = getattr(current_user, 'id', None)
+    username_val = getattr(current_user, 'username', 'Friend')
+    
     # Get latest score
-    latest_score = db.query(CreditScore).filter(CreditScore.user_id == current_user.id).order_by(CreditScore.created_at.desc()).first()
+    latest_score = db.query(CreditScore).filter(CreditScore.user_id == user_id_val).order_by(CreditScore.created_at.desc()).first()
     
     if not latest_score:
         score = 500
         category = "New User"
+        message = f"Hello {username_val}! Ready to start your credit journey?"
     else:
-        score = latest_score.score
-        category = latest_score.category
+        score = getattr(latest_score, 'score', 500)
+        category = getattr(latest_score, 'category', 'New User')
+        created_at = getattr(latest_score, 'created_at', datetime.utcnow())
         
         # Check days since last activity
-        days_since = (datetime.utcnow() - latest_score.created_at).days
+        days_since = (datetime.utcnow() - created_at).days
         
         if days_since > 30:
-            message = f"Welcome back {current_user.username}! It's been a while. Ready to check your credit health?"
+            message = f"Welcome back {username_val}! It's been a while. Ready to check your credit health?"
         elif days_since > 7:
-            message = f"Hi {current_user.username}! Let's see how your financial habits are doing this week!"
+            message = f"Hi {username_val}! Let's see how your financial habits are doing this week!"
         else:
-            message = f"Great to see you again {current_user.username}! Your {category} score is looking good!"
+            message = f"Great to see you again {username_val}! Your {category} score is looking good!"
     
-    mascot = generate_mascot_response(score, category, current_user.username)
+    mascot = generate_mascot_response(score, category, username_val)
     
     return {
-        "checkin_message": message if 'latest_score' in locals() and 'days_since' in locals() else f"Hello {current_user.username}! Ready to start your credit journey?",
-        "mascot": mascot.dict(),
+        "checkin_message": message,
+        "mascot": mascot.model_dump(),
         "current_score": score,
         "category": category
     }
