@@ -1076,6 +1076,15 @@
 
         // Initialize app
         document.addEventListener('DOMContentLoaded', function() {
+            // Force cache refresh
+            if ('caches' in window) {
+                caches.keys().then(function(names) {
+                    names.forEach(function(name) {
+                        caches.delete(name);
+                    });
+                });
+            }
+            
             if (authToken) {
                 validateToken();
             } else {
@@ -1084,8 +1093,10 @@
             
             // Register service worker for PWA (only once)
             if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) {
-                navigator.serviceWorker.register('/static/sw.js').then(function(registration) {
+                navigator.serviceWorker.register('/static/sw.js?v=' + Date.now()).then(function(registration) {
                     console.log('Service Worker registered successfully');
+                    // Force update
+                    registration.update();
                 }).catch(function(error) {
                     console.log('Service Worker registration failed:', error);
                 });

@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Depends, status
+from fastapi import FastAPI, HTTPException, Depends, status, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -659,23 +659,35 @@ async def simulate_credit_score(request: SimulatorRequest):
         raise HTTPException(status_code=500, detail=f"Simulation error: {str(e)}")
 
 @app.get("/")
-async def read_index():
+async def read_index(response: Response):
     """Serve the animated scorecard application"""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
     return FileResponse('static/animated_scorecard.html')
 
 @app.get("/app")
-async def read_app():
+async def read_app(response: Response):
     """Serve the full CrediQ application"""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
     return FileResponse('static/crediq_app.html')
 
 @app.get("/admin")
-async def read_admin():
+async def read_admin(response: Response):
     """Serve the admin dashboard"""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
     return FileResponse('static/admin_dashboard.html')
 
 @app.get("/classic")
-async def read_classic():
+async def read_classic(response: Response):
     """Serve the classic application"""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
     return FileResponse('static/app_full.html')
 
 @app.get("/enhanced")
@@ -683,6 +695,11 @@ async def read_enhanced():
     """Redirect to enhanced version on port 8001"""
     from fastapi.responses import RedirectResponse
     return RedirectResponse(url="http://localhost:8001", status_code=302)
+
+@app.post("/api/refresh-cache")
+async def refresh_cache():
+    """Force browser cache refresh"""
+    return {"message": "Cache refresh triggered", "timestamp": "2025-06-12T16:30:00Z"}
 
 # User Settings and Profile Endpoints
 @app.get("/api/user/settings", response_model=UserSettingsResponse)

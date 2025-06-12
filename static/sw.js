@@ -1,4 +1,4 @@
-const CACHE_NAME = 'crediq-v1.2.0';
+const CACHE_NAME = 'crediq-v2.0.0';
 const urlsToCache = [
   '/static/animated_scorecard.html',
   '/static/credit_simulator.html',
@@ -38,11 +38,13 @@ self.addEventListener('activate', function(event) {
     caches.keys().then(function(cacheNames) {
       return Promise.all(
         cacheNames.map(function(cacheName) {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName);
-          }
+          // Delete all old caches to force refresh
+          return caches.delete(cacheName);
         })
       );
+    }).then(function() {
+      // Force immediate activation
+      return self.clients.claim();
     })
   );
 });
