@@ -1826,14 +1826,14 @@
         document.addEventListener('DOMContentLoaded', () => {
             window.creditForm = new AnimatedCreditForm();
             
-            // Register service worker for PWA functionality
-            if ('serviceWorker' in navigator) {
+            // Register service worker for PWA functionality (only once)
+            if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) {
                 navigator.serviceWorker.register('/static/sw.js')
                     .then(function(registration) {
                         console.log('Service Worker registered successfully');
                     })
                     .catch(function(error) {
-                        console.log('Service Worker registration failed');
+                        console.log('Service Worker registration failed:', error);
                     });
             }
             

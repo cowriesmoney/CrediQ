@@ -1,13 +1,12 @@
-const CACHE_NAME = 'crediq-v1.0.0';
+const CACHE_NAME = 'crediq-v1.2.0';
 const urlsToCache = [
   '/static/animated_scorecard.html',
   '/static/credit_simulator.html',
   '/static/manifest.json',
   '/static/style.css',
   '/static/app.js',
-  'https://cdn.tailwindcss.com/3.3.0',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css',
-  'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap'
+  '/static/crediq_app.html',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css'
 ];
 
 self.addEventListener('install', function(event) {
