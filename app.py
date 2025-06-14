@@ -560,12 +560,14 @@ async def get_credit_history(
 
 # Health check endpoint for fast startup
 @app.get("/health")
+@app.head("/health")
 async def health_check():
     """Health check endpoint that responds immediately"""
     return {"status": "ok", "service": "CrediQ"}
 
 # HTML Routes
 @app.get("/", response_class=HTMLResponse)
+@app.head("/")
 async def home():
     """Serve the main application"""
     # Initialize database on first request to speed up startup
