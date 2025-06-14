@@ -739,11 +739,27 @@
             .review-item {
                 flex-direction: column;
                 align-items: flex-start;
+                gap: 0.25rem;
             }
             
             .review-item span:last-child {
                 text-align: left;
                 width: 100%;
+                font-weight: 500;
+            }
+            
+            .review-section .grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .form-card-item[data-step="6"] .form-card-content {
+                padding: 1rem;
+            }
+            
+            .form-card-item[data-step="6"] .review-section {
+                margin-bottom: 1.5rem;
+                padding-bottom: 1rem;
             }
         }
     </style>
@@ -1114,7 +1130,7 @@
                 </div>
 
                 <!-- Card 6: Review & Submit -->
-                <div class="form-card-item card-enter" data-step="6">
+                <div class="form-card-item card-enter hidden" data-step="6">
                     <div class="card-step-number">6</div>
                     <div class="form-card-header">
                         <h2 class="text-xl font-bold flex items-center">
@@ -1235,18 +1251,18 @@
 
                             <!-- Submit Button -->
                             <div class="text-center pt-6 border-t border-gray-200">
-                                <div class="mb-4">
-                                    <p class="text-sm text-gray-600 mb-2">
+                                <div class="mb-6">
+                                    <p class="text-sm md:text-base text-gray-600 mb-2">
                                         <i class="fas fa-info-circle mr-1"></i>
                                         Please review all information above before submitting
                                     </p>
-                                    <p class="text-xs text-gray-500">
+                                    <p class="text-xs md:text-sm text-gray-500">
                                         Once submitted, your credit score will be calculated using our advanced algorithm
                                     </p>
                                 </div>
-                                <button type="submit" id="submit-assessment" class="btn-primary bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-lg font-bold text-lg transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1">
-                                    <i class="fas fa-calculator mr-3"></i>
-                                    Calculate My Credit Score
+                                <button type="submit" id="submit-assessment" class="w-full sm:w-auto btn-primary bg-green-600 hover:bg-green-700 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-bold text-base sm:text-lg transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 min-h-[48px] touch-manipulation">
+                                    <i class="fas fa-calculator mr-2 sm:mr-3"></i>
+                                    <span class="block sm:inline">Calculate My Credit Score</span>
                                 </button>
                             </div>
                         </div>
@@ -1271,7 +1287,7 @@
             <div class="step-dot" data-step="3">3</div>
             <div class="step-dot" data-step="4">4</div>
             <div class="step-dot" data-step="5">5</div>
-            <div class="step-dot" data-step="6">6</div>
+            <div class="step-dot hidden" data-step="6">6</div>
         </div>
         
         <button type="button" id="next-step" class="step-nav-btn next">
@@ -1751,6 +1767,18 @@
             // Validate current step before advancing
             if (!validateCurrentStep()) {
                 return; // Don't advance if validation fails
+            }
+            
+            // If completing step 5, reveal step 6 and populate review data
+            if (window.currentStep === 5) {
+                const step6Card = document.querySelector('.form-card-item[data-step="6"]');
+                const step6Dot = document.querySelector('.step-dot[data-step="6"]');
+                
+                if (step6Card && step6Dot) {
+                    step6Card.classList.remove('hidden');
+                    step6Dot.classList.remove('hidden');
+                    populateReviewData();
+                }
             }
             
             if (window.currentStep < window.totalSteps) {
