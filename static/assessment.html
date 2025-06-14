@@ -91,6 +91,71 @@
             color: white;
         }
         
+        /* Responsive Authentication Buttons */
+        .nav-btn-text { 
+            display: inline-block; 
+        }
+        .nav-btn-icon { 
+            display: none; 
+        }
+
+        @media (max-width: 767px) {
+            .nav-btn-text { 
+                display: none; 
+            }
+            .nav-btn-icon { 
+                display: inline-block; 
+            }
+        }
+
+        .auth-btn {
+            min-width: 48px;
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            text-decoration: none;
+            touch-action: manipulation;
+        }
+
+        .auth-btn:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+
+        .auth-btn-primary {
+            background-color: #2563eb;
+            color: white;
+            padding: 0.5rem 1.5rem;
+        }
+
+        .auth-btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .auth-btn-secondary {
+            border: 1px solid #2563eb;
+            color: #2563eb;
+            background-color: transparent;
+            padding: 0.5rem 1.5rem;
+        }
+
+        .auth-btn-secondary:hover {
+            background-color: #eff6ff;
+        }
+
+        @media (max-width: 767px) {
+            .auth-btn-primary,
+            .auth-btn-secondary {
+                padding: 0.75rem;
+                width: 48px;
+                height: 48px;
+            }
+        }
+
         .section-title {
             color: #1f2937;
             font-size: 1.25rem;
