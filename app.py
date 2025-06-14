@@ -225,7 +225,7 @@ def get_db():
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security), db: Session = Depends(get_db)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
-        username: str = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid authentication credentials")
     except JWTError:
@@ -358,7 +358,8 @@ async def lifespan(app: FastAPI):
         try:
             from sqlalchemy import text
             result = db.execute(text("SELECT version()"))
-            version = result.fetchone()[0]
+            row = result.fetchone()
+            version = row[0] if row else "Unknown"
             logger.info(f"PostgreSQL connection successful - {version}")
             
             # Test basic operations
@@ -458,10 +459,10 @@ async def login_user(login_data: UserLogin, db: Session = Depends(get_db)):
     """Authenticate user and return access token"""
     user = db.query(User).filter(User.username == login_data.username).first()
     
-    if not user or not verify_password(login_data.password, user.hashed_password):
+    if not user or not verify_password(login_data.password, str(user.hashed_password)):
         raise HTTPException(status_code=401, detail="Incorrect username or password")
     
-    if not user.is_active:
+    if not bool(user.is_active):
         raise HTTPException(status_code=400, detail="Inactive user")
     
     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
@@ -533,7 +534,7 @@ async def calculate_score(
     db.commit()
     
     return CreditScoreResponse(
-        id=credit_score.id,
+        id=int(credit_score.id),
         score=result["score"],
         category=result["category"],
         breakdown=result["breakdown"],
@@ -557,8 +558,8 @@ async def get_credit_history(
             "score": score.score,
             "category": score.category,
             "created_at": score.created_at,
-            "breakdown": json.loads(score.breakdown) if score.breakdown else {},
-            "recommendations": json.loads(score.recommendations) if score.recommendations else []
+            "breakdown": json.loads(str(score.breakdown)) if score.breakdown else {},
+            "recommendations": json.loads(str(score.recommendations)) if score.recommendations else []
         }
         for score in scores
     ]
