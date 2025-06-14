@@ -28,12 +28,27 @@ import secrets
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Database setup
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./crediq.db")
-if DATABASE_URL.startswith("sqlite"):
-    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+# Database setup - PostgreSQL with connection pooling
+DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise ValueError("DATABASE_URL environment variable is required for PostgreSQL")
+
+# Configure connection pooling for PostgreSQL
+if DATABASE_URL.startswith("postgresql://"):
+    # Use connection pooling for better performance
+    pooled_url = DATABASE_URL.replace('.us-east-2', '-pooler.us-east-2') if '.us-east-2' in DATABASE_URL else DATABASE_URL
+    engine = create_engine(
+        pooled_url,
+        pool_pre_ping=True,
+        pool_recycle=300,
+        pool_size=10,
+        max_overflow=20,
+        echo=False  # Set to True for SQL debugging
+    )
 else:
+    # Fallback for other database types
     engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=300)
+
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
@@ -50,37 +65,37 @@ class User(Base):
     __tablename__ = "users"
     
     id = Column(Integer, primary_key=True, index=True)
-    username = Column(String, unique=True, index=True, nullable=False)
-    email = Column(String, unique=True, index=True, nullable=False)
-    hashed_password = Column(String, nullable=False)
-    full_name = Column(String, nullable=True)
-    phone_number = Column(String, nullable=True)
-    is_active = Column(Boolean, default=True)
-    is_admin = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    username = Column(String(50), unique=True, index=True, nullable=False)
+    email = Column(String(255), unique=True, index=True, nullable=False)
+    hashed_password = Column(String(255), nullable=False)
+    full_name = Column(String(255), nullable=True)
+    phone_number = Column(String(20), nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
+    is_admin = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
     # Relationships
-    credit_scores = relationship("CreditScore", back_populates="user")
-    user_profile = relationship("UserProfile", back_populates="user", uselist=False)
+    credit_scores = relationship("CreditScore", back_populates="user", cascade="all, delete-orphan")
+    user_profile = relationship("UserProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
 
 class UserProfile(Base):
     __tablename__ = "user_profiles"
     
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True)
     date_of_birth = Column(DateTime, nullable=True)
-    gender = Column(String, nullable=True)
-    region = Column(String, nullable=True)
-    city = Column(String, nullable=True)
-    occupation = Column(String, nullable=True)
-    employer = Column(String, nullable=True)
+    gender = Column(String(20), nullable=True)
+    region = Column(String(50), nullable=True)
+    city = Column(String(100), nullable=True)
+    occupation = Column(String(100), nullable=True)
+    employer = Column(String(255), nullable=True)
     employment_years = Column(Float, nullable=True)
-    education_level = Column(String, nullable=True)
-    marital_status = Column(String, nullable=True)
+    education_level = Column(String(50), nullable=True)
+    marital_status = Column(String(20), nullable=True)
     dependents = Column(Integer, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
     # Relationship
     user = relationship("User", back_populates="user_profile")
@@ -89,32 +104,32 @@ class CreditScore(Base):
     __tablename__ = "credit_scores"
     
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    score = Column(Integer, nullable=False)
-    category = Column(String, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    score = Column(Integer, nullable=False, index=True)
+    category = Column(String(20), nullable=False, index=True)
     
     # Financial Data
     monthly_income = Column(Float, nullable=False)
-    loan_repayment_history = Column(String, nullable=False)
-    mobile_money_usage = Column(String, nullable=False)
-    utility_bill_consistency = Column(String, nullable=False)
-    rent_payment_consistency = Column(String, nullable=True)
+    loan_repayment_history = Column(String(30), nullable=False)
+    mobile_money_usage = Column(String(20), nullable=False)
+    utility_bill_consistency = Column(String(20), nullable=False)
+    rent_payment_consistency = Column(String(20), nullable=True)
     current_loans = Column(Text, nullable=True)
-    savings_frequency = Column(String, nullable=True)
+    savings_frequency = Column(String(20), nullable=True)
     banking_relationship_months = Column(Integer, nullable=True)
     
     # Enhanced Data
     employment_years = Column(Float, nullable=True)
     education_level = Column(Integer, nullable=True)
-    region = Column(String, nullable=True)
-    urban_rural = Column(String, nullable=True)
-    savings_account = Column(Boolean, default=False)
-    business_ownership = Column(Boolean, default=False)
+    region = Column(String(50), nullable=True, index=True)
+    urban_rural = Column(String(10), nullable=True)
+    savings_account = Column(Boolean, default=False, nullable=False)
+    business_ownership = Column(Boolean, default=False, nullable=False)
     
     # Metadata
     breakdown = Column(Text, nullable=False)  # JSON string
     recommendations = Column(Text, nullable=False)  # JSON string
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
     
     # Relationship
     user = relationship("User", back_populates="credit_scores")
@@ -123,13 +138,13 @@ class AuditLog(Base):
     __tablename__ = "audit_logs"
     
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
-    action = Column(String, nullable=False)
-    resource = Column(String, nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    action = Column(String(100), nullable=False, index=True)
+    resource = Column(String(50), nullable=True)
     details = Column(Text, nullable=True)
-    ip_address = Column(String, nullable=True)
-    user_agent = Column(String, nullable=True)
-    timestamp = Column(DateTime, default=datetime.utcnow)
+    ip_address = Column(String(45), nullable=True)  # IPv6 compatible
+    user_agent = Column(String(500), nullable=True)
+    timestamp = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
 
 # Pydantic Models
 class UserCreate(BaseModel):
@@ -334,15 +349,24 @@ def calculate_credit_score(data: CreditScoreRequest) -> Dict[str, Any]:
 async def lifespan(app: FastAPI):
     # Startup
     try:
+        # Create all tables
         Base.metadata.create_all(bind=engine)
-        logger.info("Database tables created successfully")
+        logger.info("PostgreSQL database tables created successfully")
         
-        # Test database connection
+        # Test database connection with proper session handling
         db = SessionLocal()
         try:
             from sqlalchemy import text
-            db.execute(text("SELECT 1"))
-            logger.info("Database connection test successful")
+            result = db.execute(text("SELECT version()"))
+            version = result.fetchone()[0]
+            logger.info(f"PostgreSQL connection successful - {version}")
+            
+            # Test basic operations
+            db.execute(text("SELECT COUNT(*) FROM users"))
+            logger.info("Database operations test successful")
+        except Exception as e:
+            logger.error(f"Database connection test failed: {e}")
+            raise
         finally:
             db.close()
     except Exception as e:
