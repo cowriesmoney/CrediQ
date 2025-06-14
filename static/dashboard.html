@@ -17,8 +17,8 @@
         }
         
         .card-hover:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
         }
         
         .score-animation {
@@ -28,6 +28,25 @@
         @keyframes scoreUp {
             from { transform: scale(0.8); opacity: 0; }
             to { transform: scale(1); opacity: 1; }
+        }
+        
+        .modern-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .action-button {
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
         }
     </style>
 </head>
@@ -58,14 +77,25 @@
 
     <!-- Dashboard Content -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- Welcome Section -->
-        <div class="gradient-bg rounded-2xl p-8 text-white mb-8">
-            <div class="flex items-center justify-between">
+        <!-- Welcome Section with Action Buttons -->
+        <div class="gradient-bg rounded-2xl p-6 sm:p-8 text-white mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                 <div>
-                    <h1 class="text-3xl font-bold mb-2">Welcome back!</h1>
+                    <h1 class="text-2xl sm:text-3xl font-bold mb-2">Welcome back!</h1>
                     <p class="text-blue-100">Here's your credit profile overview</p>
                 </div>
-                <div class="text-right">
+                
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="window.location.href='/#assessment-section'" class="action-button text-blue-600 px-6 py-3 rounded-xl font-semibold flex items-center justify-center touch-manipulation shadow-lg">
+                        <i class="fas fa-plus-circle mr-2"></i>New Assessment
+                    </button>
+                    <button id="export-data-btn" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center border border-blue-400 touch-manipulation shadow-lg hover:shadow-xl">
+                        <i class="fas fa-download mr-2"></i>Export Data
+                    </button>
+                </div>
+                
+                <div class="text-right hidden lg:block">
                     <div class="text-sm text-blue-200">Last updated</div>
                     <div id="last-updated" class="text-lg font-semibold">Loading...</div>
                 </div>
@@ -438,6 +468,8 @@
                 window.location.href = '/';
             }, 1000);
         });
+
+        document.getElementById('export-data-btn').addEventListener('click', exportData);
 
         function showToast(message, type = 'info') {
             const toast = document.getElementById('toast');
