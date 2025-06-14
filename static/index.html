@@ -452,15 +452,22 @@
                         </div>
                         
                         <div class="mt-6 space-y-4">
-                            <div class="flex items-center space-x-6">
-                                <label class="flex items-center cursor-pointer">
-                                    <input type="checkbox" id="savings_account" class="mr-3 w-5 h-5 text-blue-600">
-                                    <span class="font-medium">I have a savings account</span>
-                                </label>
-                                <label class="flex items-center cursor-pointer">
-                                    <input type="checkbox" id="business_ownership" class="mr-3 w-5 h-5 text-blue-600">
-                                    <span class="font-medium">I own a business</span>
-                                </label>
+                            <div class="space-y-3">
+                                <label class="block text-sm font-medium text-gray-700 mb-3">Financial Assets (Select all that apply)</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="checkbox" id="savings_account" class="mr-3 w-5 h-5 text-blue-600">
+                                        <span class="font-medium">I have a savings account</span>
+                                    </label>
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="checkbox" id="business_ownership" class="mr-3 w-5 h-5 text-blue-600">
+                                        <span class="font-medium">I own a business</span>
+                                    </label>
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="checkbox" id="no_savings_business" class="mr-3 w-5 h-5 text-blue-600">
+                                        <span class="font-medium">I have no savings or business</span>
+                                    </label>
+                                </div>
                             </div>
                             
                             <div>
@@ -830,7 +837,8 @@
                     region: document.getElementById('region').value || null,
                     urban_rural: document.querySelector('input[name="urban_rural"]:checked').value,
                     savings_account: document.getElementById('savings_account').checked,
-                    business_ownership: document.getElementById('business_ownership').checked
+                    business_ownership: document.getElementById('business_ownership').checked,
+                    no_savings_business: document.getElementById('no_savings_business').checked
                 };
 
                 console.log('Form data prepared:', formData);
