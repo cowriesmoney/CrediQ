@@ -960,6 +960,7 @@
                                 <label for="loan-repayment">Loan Repayment History *</label>
                                 <select id="loan-repayment" name="loan_repayment_history" required>
                                     <option value="">Select repayment history</option>
+                                    <option value="no_loans">No Loans</option>
                                     <option value="always_on_time">Always pay on time</option>
                                     <option value="occasionally_late">Occasionally late</option>
                                     <option value="often_late">Often late</option>
@@ -970,6 +971,7 @@
                                 <label for="utility-bills">Utility Bill Payment Consistency *</label>
                                 <select id="utility-bills" name="utility_bill_consistency" required>
                                     <option value="">Select consistency</option>
+                                    <option value="no_bills">No bills payment</option>
                                     <option value="always">Always pay on time</option>
                                     <option value="sometimes">Sometimes late</option>
                                     <option value="rarely">Rarely on time</option>
@@ -1249,17 +1251,43 @@
                                 </div>
                             </div>
 
-                            <!-- Submit Button -->
-                            <div class="text-center pt-6 border-t border-gray-200">
-                                <div class="mb-6">
-                                    <p class="text-sm md:text-base text-gray-600 mb-2">
-                                        <i class="fas fa-info-circle mr-1"></i>
-                                        Please review all information above before submitting
-                                    </p>
-                                    <p class="text-xs md:text-sm text-gray-500">
-                                        Once submitted, your credit score will be calculated using our advanced algorithm
-                                    </p>
+                            <!-- CrediQ Score Benefits Message -->
+                            <div class="bg-gradient-to-r from-blue-50 to-green-50 p-6 rounded-lg border border-blue-200 mb-6">
+                                <div class="text-center">
+                                    <h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center justify-center">
+                                        <i class="fas fa-chart-line mr-2 text-blue-600"></i>
+                                        Why Check Your CrediQ Score?
+                                    </h4>
+                                    <div class="text-left space-y-3 text-sm md:text-base text-gray-700">
+                                        <p class="leading-relaxed">
+                                            In Cameroon's emerging economy, your CrediQ Score helps bridge the credit information gap. By checking your score monthly, you:
+                                        </p>
+                                        <div class="space-y-2 ml-4">
+                                            <p class="flex items-start">
+                                                <span class="text-blue-600 font-bold mr-2">1️⃣</span>
+                                                Build trust with banks, microfinance institutions, and lenders
+                                            </p>
+                                            <p class="flex items-start">
+                                                <span class="text-green-600 font-bold mr-2">2️⃣</span>
+                                                Improve access to better loan terms and financial products
+                                            </p>
+                                            <p class="flex items-start">
+                                                <span class="text-purple-600 font-bold mr-2">3️⃣</span>
+                                                Demonstrate reliability to mobile networks and credit unions
+                                            </p>
+                                        </div>
+                                        <div class="mt-4 p-3 bg-white rounded border-l-4 border-blue-500">
+                                            <p class="text-xs md:text-sm font-medium text-gray-800">
+                                                <i class="fas fa-building mr-1 text-blue-600"></i>
+                                                <strong>Financial institutions:</strong> Use CrediQ Scores to make faster, smarter lending decisions with reduced risk.
+                                            </p>
+                                        </div>
+                                    </div>
                                 </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="text-center">
                                 <button type="submit" id="submit-assessment" class="w-full sm:w-auto btn-primary bg-green-600 hover:bg-green-700 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-bold text-base sm:text-lg transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 min-h-[48px] touch-manipulation">
                                     <i class="fas fa-calculator mr-2 sm:mr-3"></i>
                                     <span class="block sm:inline">Calculate My Credit Score</span>
@@ -1696,6 +1724,11 @@
             }
             
             window.currentStep = stepNumber;
+        }
+        
+        function populateReviewData() {
+            // Alias to updateReviewData for compatibility
+            updateReviewData();
         }
         
         function updateReviewData() {

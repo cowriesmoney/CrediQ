@@ -173,9 +173,9 @@ class UserResponse(BaseModel):
 class CreditScoreRequest(BaseModel):
     monthly_income: float = Field(..., gt=0)
     age: int = Field(..., ge=18, le=100)
-    loan_repayment_history: str = Field(..., pattern="^(always_on_time|occasionally_late|often_late)$")
+    loan_repayment_history: str = Field(..., pattern="^(no_loans|always_on_time|occasionally_late|often_late)$")
     mobile_money_usage: str = Field(..., pattern="^(high|medium|low)$")
-    utility_bill_consistency: str = Field(..., pattern="^(always|sometimes|rarely)$")
+    utility_bill_consistency: str = Field(..., pattern="^(no_bills|always|sometimes|rarely)$")
     rent_payment_consistency: Optional[str] = None
     current_loans: Optional[str] = None
     savings_frequency: Optional[str] = None
@@ -240,9 +240,9 @@ def calculate_credit_score(data: CreditScoreRequest) -> Dict[str, Any]:
     """Enhanced credit scoring algorithm for Cameroon"""
     
     # Base scoring components (0-100 each)
-    payment_scores = {"always_on_time": 95, "occasionally_late": 70, "often_late": 40}
+    payment_scores = {"no_loans": 75, "always_on_time": 95, "occasionally_late": 70, "often_late": 40}
     mobile_money_scores = {"high": 90, "medium": 75, "low": 50}
-    utility_scores = {"always": 85, "sometimes": 65, "rarely": 35}
+    utility_scores = {"no_bills": 60, "always": 85, "sometimes": 65, "rarely": 35}
     
     payment_score = payment_scores.get(data.loan_repayment_history, 50)
     mobile_money_score = mobile_money_scores.get(data.mobile_money_usage, 50)
