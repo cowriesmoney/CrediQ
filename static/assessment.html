@@ -1310,19 +1310,53 @@
             initializeForm();
         });
 
-        function checkAuthStatus() {
+        async function checkAuthStatus() {
             if (!authToken) {
                 window.location.href = '/signin';
                 return;
             }
 
-            const userData = localStorage.getItem('current_user');
-            if (userData) {
-                currentUser = JSON.parse(userData);
-                document.getElementById('user-name').textContent = currentUser.username || 'User';
-                document.getElementById('mobile-user-name').textContent = currentUser.username || 'User';
-            } else {
-                window.location.href = '/signin';
+            try {
+                const response = await fetch('/api/users/me', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    currentUser = await response.json();
+                    const userNameEl = document.getElementById('user-name');
+                    const mobileUserNameEl = document.getElementById('mobile-user-name');
+                    
+                    if (userNameEl) userNameEl.textContent = currentUser.full_name || currentUser.username || 'User';
+                    if (mobileUserNameEl) mobileUserNameEl.textContent = currentUser.full_name || currentUser.username || 'User';
+                } else {
+                    localStorage.removeItem('auth_token');
+                    localStorage.removeItem('current_user');
+                    window.location.href = '/signin';
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                // Fallback to localStorage if API fails
+                const userData = localStorage.getItem('current_user');
+                if (userData) {
+                    try {
+                        currentUser = JSON.parse(userData);
+                        const userNameEl = document.getElementById('user-name');
+                        const mobileUserNameEl = document.getElementById('mobile-user-name');
+                        
+                        if (userNameEl) userNameEl.textContent = currentUser.username || 'User';
+                        if (mobileUserNameEl) mobileUserNameEl.textContent = currentUser.username || 'User';
+                    } catch (parseError) {
+                        console.error('Failed to parse user data:', parseError);
+                        localStorage.removeItem('auth_token');
+                        localStorage.removeItem('current_user');
+                        window.location.href = '/signin';
+                    }
+                } else {
+                    localStorage.removeItem('auth_token');
+                    window.location.href = '/signin';
+                }
             }
         }
 
@@ -1354,40 +1388,57 @@
                 }
             });
             
-            // Handle mobile menu
-            document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+            // Handle mobile menu with null safety
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            if (mobileMenuBtn) {
+                mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+            }
             
-            // Handle logout buttons
-            document.getElementById('logout-btn').addEventListener('click', logout);
-            document.getElementById('mobile-logout-btn').addEventListener('click', logout);
+            // Handle logout buttons with null safety
+            const logoutBtn = document.getElementById('logout-btn');
+            const mobileLogoutBtn = document.getElementById('mobile-logout-btn');
+            if (logoutBtn) logoutBtn.addEventListener('click', logout);
+            if (mobileLogoutBtn) mobileLogoutBtn.addEventListener('click', logout);
             
-            // Handle step navigation
-            document.getElementById('next-step').addEventListener('click', nextStep);
-            document.getElementById('prev-step').addEventListener('click', prevStep);
-            document.getElementById('final-submit').addEventListener('click', function(e) {
-                e.preventDefault();
-                handleFormSubmit(e);
-            });
+            // Handle step navigation with null safety
+            const nextBtn = document.getElementById('next-step');
+            const prevBtn = document.getElementById('prev-step');
+            const submitBtn = document.getElementById('final-submit');
             
-            // Handle checkbox interactions
-            document.getElementById('no-savings-business').addEventListener('change', function() {
-                if (this.checked) {
-                    document.getElementById('savings-account').checked = false;
-                    document.getElementById('business-ownership').checked = false;
-                }
-            });
+            if (nextBtn) nextBtn.addEventListener('click', nextStep);
+            if (prevBtn) prevBtn.addEventListener('click', prevStep);
+            if (submitBtn) {
+                submitBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    handleFormSubmit(e);
+                });
+            }
             
-            document.getElementById('savings-account').addEventListener('change', function() {
-                if (this.checked) {
-                    document.getElementById('no-savings-business').checked = false;
-                }
-            });
+            // Handle checkbox interactions with null safety
+            const noSavingsBusiness = document.getElementById('no-savings-business');
+            const savingsAccount = document.getElementById('savings-account');
+            const businessOwnership = document.getElementById('business-ownership');
             
-            document.getElementById('business-ownership').addEventListener('change', function() {
-                if (this.checked) {
-                    document.getElementById('no-savings-business').checked = false;
-                }
-            });
+            if (noSavingsBusiness && savingsAccount && businessOwnership) {
+                noSavingsBusiness.addEventListener('change', function() {
+                    if (this.checked) {
+                        savingsAccount.checked = false;
+                        businessOwnership.checked = false;
+                    }
+                });
+                
+                savingsAccount.addEventListener('change', function() {
+                    if (this.checked) {
+                        noSavingsBusiness.checked = false;
+                    }
+                });
+                
+                businessOwnership.addEventListener('change', function() {
+                    if (this.checked) {
+                        noSavingsBusiness.checked = false;
+                    }
+                });
+            }
             
             // Initialize sparkline chart
             initializeSparkline();
@@ -1936,47 +1987,5 @@
             }, 5000);
         }
     </script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Credit Assessment - CrediQ</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-</head>
-<body class="bg-gray-50 min-h-screen">
-    <nav class="bg-white shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex items-center">
-                    <i class="fas fa-chart-line text-2xl text-blue-600 mr-3"></i>
-                    <span class="text-2xl font-bold text-gray-800">CrediQ</span>
-                </div>
-                <div class="flex space-x-4">
-                    <a href="/" class="text-gray-600 hover:text-blue-600">Home</a>
-                    <a href="/dashboard" class="text-gray-600 hover:text-blue-600">Dashboard</a>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <div class="max-w-4xl mx-auto px-4 py-8">
-        <h1 class="text-3xl font-bold text-center mb-8">Credit Score Assessment</h1>
-        <div class="bg-white rounded-xl shadow-lg p-8">
-            <p class="text-center text-gray-600 mb-8">
-                Complete the assessment form below to get your personalized credit score
-            </p>
-            
-            <!-- Assessment form will be embedded here -->
-            <div class="text-center">
-                <button onclick="window.location.href='/'" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg">
-                    Start Assessment
-                </button>
-            </div>
-        </div>
-    </div>
 </body>
 </html>
