@@ -355,9 +355,16 @@ async def lifespan(app: FastAPI):
     # Shutdown
     logger.info("Application shutdown")
 
+# Global database initialization flag
+_db_initialized = False
+
 # Initialize database on first request
 async def ensure_database_initialized():
     """Initialize database tables and demo user if needed"""
+    global _db_initialized
+    if _db_initialized:
+        return
+        
     try:
         # Create all tables
         Base.metadata.create_all(bind=engine)
@@ -378,6 +385,8 @@ async def ensure_database_initialized():
                 db.commit()
         finally:
             db.close()
+        
+        _db_initialized = True
     except Exception as e:
         logger.error(f"Database initialization failed: {e}")
         # Don't raise - let the app continue running
@@ -549,10 +558,19 @@ async def get_credit_history(
         for score in scores
     ]
 
+# Health check endpoint for fast startup
+@app.get("/health")
+async def health_check():
+    """Health check endpoint that responds immediately"""
+    return {"status": "ok", "service": "CrediQ"}
+
 # HTML Routes
 @app.get("/", response_class=HTMLResponse)
 async def home():
     """Serve the main application"""
+    # Initialize database on first request to speed up startup
+    await ensure_database_initialized()
+    
     with open("static/index.html", "r", encoding="utf-8") as f:
         return HTMLResponse(content=f.read())
 

@@ -18,7 +18,7 @@ args = "CrediQ Rebuilt"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "CrediQ Server"
+args = "CrediQ"
 
 [[workflows.workflow]]
 name = "CrediQ Premium"
@@ -48,7 +48,7 @@ task = "shell.exec"
 args = "python app.py"
 
 [[workflows.workflow]]
-name = "CrediQ Server"
+name = "CrediQ"
 author = "agent"
 
 [[workflows.workflow.tasks]]
