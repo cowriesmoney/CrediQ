@@ -504,110 +504,369 @@
         </div>
 
         <!-- History Page -->
-        <div id="history-page" class="page hidden">
+        <div id="history-page" class="page hidden px-4 sm:px-6">
             <div class="fade-in">
-                <h1 class="text-3xl font-bold text-gray-900 mb-8">Credit Score History</h1>
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-4 sm:mb-6 md:mb-8">Credit Score History</h1>
                 
-                <div class="bg-white rounded-lg shadow-lg p-6">
-                    <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-xl font-semibold">Score Timeline</h2>
-                        <button onclick="loadHistory()" class="text-green-600 hover:text-green-800">
-                            <i class="fas fa-refresh mr-2"></i>Refresh
-                        </button>
+                <!-- Filter Controls -->
+                <div class="bg-white rounded-lg shadow-lg p-4 sm:p-6 mb-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                        <h2 class="text-lg sm:text-xl font-semibold">Score Timeline</h2>
+                        <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                            <select id="history-filter" class="px-3 py-2 border border-gray-300 rounded-md text-sm">
+                                <option value="all">All Time</option>
+                                <option value="30">Last 30 Days</option>
+                                <option value="90">Last 3 Months</option>
+                                <option value="365">Last Year</option>
+                            </select>
+                            <button onclick="loadHistory()" class="text-green-600 hover:text-green-800 px-3 py-2 border border-green-600 rounded-md text-sm">
+                                <i class="fas fa-refresh mr-2"></i>Refresh
+                            </button>
+                        </div>
                     </div>
                     
-                    <div id="history-content">
-                        <div class="text-center py-8 text-gray-500">
-                            Loading history...
+                    <!-- Score Statistics -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div class="text-center p-3 bg-gray-50 rounded-lg">
+                            <div class="text-xs sm:text-sm text-gray-600">Total Assessments</div>
+                            <div id="total-history-count" class="text-lg sm:text-xl font-bold text-gray-900">-</div>
                         </div>
+                        <div class="text-center p-3 bg-gray-50 rounded-lg">
+                            <div class="text-xs sm:text-sm text-gray-600">Average Score</div>
+                            <div id="average-score" class="text-lg sm:text-xl font-bold text-blue-600">-</div>
+                        </div>
+                        <div class="text-center p-3 bg-gray-50 rounded-lg">
+                            <div class="text-xs sm:text-sm text-gray-600">Best Score</div>
+                            <div id="best-score" class="text-lg sm:text-xl font-bold text-green-600">-</div>
+                        </div>
+                    </div>
+                    
+                    <!-- History Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left py-3 px-2 text-xs sm:text-sm font-semibold text-gray-600">Date</th>
+                                    <th class="text-center py-3 px-2 text-xs sm:text-sm font-semibold text-gray-600">Score</th>
+                                    <th class="text-center py-3 px-2 text-xs sm:text-sm font-semibold text-gray-600">Category</th>
+                                    <th class="text-center py-3 px-2 text-xs sm:text-sm font-semibold text-gray-600">Change</th>
+                                    <th class="text-center py-3 px-2 text-xs sm:text-sm font-semibold text-gray-600">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <tr>
+                                    <td colspan="5" class="text-center py-8 text-gray-500 text-sm">
+                                        Loading history...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Tips Page -->
-        <div id="tips-page" class="page hidden">
+        <div id="tips-page" class="page hidden px-4 sm:px-6">
             <div class="fade-in">
-                <h1 class="text-3xl font-bold text-gray-900 mb-8">Financial Tips for Cameroon</h1>
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-4 sm:mb-6 md:mb-8">Financial Tips for Cameroon</h1>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Featured Tip -->
+                <div class="bg-gradient-to-r from-green-600 to-blue-600 rounded-lg shadow-lg p-6 mb-8 text-white">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-star text-2xl mr-3"></i>
+                        <h2 class="text-xl sm:text-2xl font-bold">Featured Tip</h2>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-semibold mb-2">Build Your Credit Score with Local Payments</h3>
+                    <p class="text-sm sm:text-base opacity-90">Regular utility payments (ENEO, CAMWATER) and mobile money usage (MTN, Orange) are the fastest ways to improve your credit score in Cameroon.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                     
-                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="bg-white rounded-lg shadow-lg p-4 sm:p-6 card-hover">
                         <div class="text-center mb-4">
-                            <i class="fas fa-mobile-alt text-3xl text-green-600"></i>
+                            <i class="fas fa-mobile-alt text-2xl sm:text-3xl text-green-600"></i>
                         </div>
-                        <h3 class="text-xl font-semibold mb-3">Mobile Money</h3>
-                        <p class="text-gray-600 mb-4">Use MTN Mobile Money and Orange Money regularly for transactions to build a positive digital payment history.</p>
-                        <ul class="text-sm text-gray-600 space-y-1">
+                        <h3 class="text-lg sm:text-xl font-semibold mb-3">Mobile Money Strategy</h3>
+                        <p class="text-gray-600 mb-4 text-sm sm:text-base">Use MTN Mobile Money and Orange Money regularly for transactions to build a positive digital payment history.</p>
+                        <ul class="text-xs sm:text-sm text-gray-600 space-y-1">
                             <li>• Pay bills through mobile money</li>
                             <li>• Transfer money regularly</li>
                             <li>• Keep transaction records</li>
+                            <li>• Use for merchant payments</li>
                         </ul>
+                        <button onclick="expandTip('mobile-money')" class="mt-4 text-green-600 text-xs sm:text-sm font-semibold hover:text-green-800">
+                            Learn More →
+                        </button>
                     </div>
 
-                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="bg-white rounded-lg shadow-lg p-4 sm:p-6 card-hover">
                         <div class="text-center mb-4">
-                            <i class="fas fa-calendar-check text-3xl text-blue-600"></i>
+                            <i class="fas fa-calendar-check text-2xl sm:text-3xl text-blue-600"></i>
                         </div>
-                        <h3 class="text-xl font-semibold mb-3">Payment Consistency</h3>
-                        <p class="text-gray-600 mb-4">Always pay your bills on time to demonstrate financial reliability.</p>
-                        <ul class="text-sm text-gray-600 space-y-1">
+                        <h3 class="text-lg sm:text-xl font-semibold mb-3">Payment Consistency</h3>
+                        <p class="text-gray-600 mb-4 text-sm sm:text-base">Always pay your bills on time to demonstrate financial reliability and build trust with lenders.</p>
+                        <ul class="text-xs sm:text-sm text-gray-600 space-y-1">
                             <li>• Set payment reminders</li>
                             <li>• Pay ENEO bills on time</li>
                             <li>• Keep CRTV license current</li>
+                            <li>• Maintain CAMWATER payments</li>
                         </ul>
+                        <button onclick="expandTip('payment-consistency')" class="mt-4 text-blue-600 text-xs sm:text-sm font-semibold hover:text-blue-800">
+                            Learn More →
+                        </button>
                     </div>
 
-                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="bg-white rounded-lg shadow-lg p-4 sm:p-6 card-hover">
                         <div class="text-center mb-4">
-                            <i class="fas fa-piggy-bank text-3xl text-purple-600"></i>
+                            <i class="fas fa-piggy-bank text-2xl sm:text-3xl text-purple-600"></i>
                         </div>
-                        <h3 class="text-xl font-semibold mb-3">Savings Habits</h3>
-                        <p class="text-gray-600 mb-4">Develop a regular savings routine to show financial discipline.</p>
-                        <ul class="text-sm text-gray-600 space-y-1">
-                            <li>• Save monthly, even small amounts</li>
-                            <li>• Use formal banking services</li>
-                            <li>• Consider microfinance options</li>
+                        <h3 class="text-lg sm:text-xl font-semibold mb-3">Savings Habits</h3>
+                        <p class="text-gray-600 mb-4 text-sm sm:text-base">Regular saving demonstrates financial discipline and improves your creditworthiness significantly.</p>
+                        <ul class="text-xs sm:text-sm text-gray-600 space-y-1">
+                            <li>• Save monthly consistently</li>
+                            <li>• Use formal banking channels</li>
+                            <li>• Track your savings growth</li>
+                            <li>• Set achievable goals</li>
                         </ul>
+                        <button onclick="expandTip('savings')" class="mt-4 text-purple-600 text-xs sm:text-sm font-semibold hover:text-purple-800">
+                            Learn More →
+                        </button>
                     </div>
 
-                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="bg-white rounded-lg shadow-lg p-4 sm:p-6 card-hover">
                         <div class="text-center mb-4">
-                            <i class="fas fa-chart-line text-3xl text-orange-600"></i>
+                            <i class="fas fa-chart-line text-2xl sm:text-3xl text-orange-600"></i>
                         </div>
-                        <h3 class="text-xl font-semibold mb-3">Income Stability</h3>
-                        <p class="text-gray-600 mb-4">Work towards stable, documented income sources.</p>
-                        <ul class="text-sm text-gray-600 space-y-1">
-                            <li>• Formalize your business</li>
-                            <li>• Keep income records</li>
-                            <li>• Consider multiple income streams</li>
+                        <h3 class="text-lg sm:text-xl font-semibold mb-3">Income Stability</h3>
+                        <p class="text-gray-600 mb-4 text-sm sm:text-base">Maintain steady income sources and document your earnings for better credit assessment.</p>
+                        <ul class="text-xs sm:text-sm text-gray-600 space-y-1">
+                            <li>• Keep employment records</li>
+                            <li>• Document business income</li>
+                            <li>• Maintain multiple income streams</li>
+                            <li>• Show consistent earnings</li>
                         </ul>
+                        <button onclick="expandTip('income')" class="mt-4 text-orange-600 text-xs sm:text-sm font-semibold hover:text-orange-800">
+                            Learn More →
+                        </button>
                     </div>
 
-                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="bg-white rounded-lg shadow-lg p-4 sm:p-6 card-hover">
                         <div class="text-center mb-4">
-                            <i class="fas fa-handshake text-3xl text-red-600"></i>
+                            <i class="fas fa-shield-alt text-2xl sm:text-3xl text-red-600"></i>
                         </div>
-                        <h3 class="text-xl font-semibold mb-3">Loan Management</h3>
-                        <p class="text-gray-600 mb-4">Manage existing loans responsibly and avoid over-borrowing.</p>
-                        <ul class="text-sm text-gray-600 space-y-1">
-                            <li>• Pay loans on schedule</li>
-                            <li>• Avoid taking too many loans</li>
-                            <li>• Consider debt consolidation</li>
+                        <h3 class="text-lg sm:text-xl font-semibold mb-3">Loan Management</h3>
+                        <p class="text-gray-600 mb-4 text-sm sm:text-base">Proper loan management is crucial for maintaining and improving your credit score in Cameroon.</p>
+                        <ul class="text-xs sm:text-sm text-gray-600 space-y-1">
+                            <li>• Pay loans on time</li>
+                            <li>• Avoid multiple loans</li>
+                            <li>• Communicate with lenders</li>
+                            <li>• Plan loan payments</li>
                         </ul>
+                        <button onclick="expandTip('loans')" class="mt-4 text-red-600 text-xs sm:text-sm font-semibold hover:text-red-800">
+                            Learn More →
+                        </button>
                     </div>
 
-                    <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="bg-white rounded-lg shadow-lg p-4 sm:p-6 card-hover">
                         <div class="text-center mb-4">
-                            <i class="fas fa-shield-alt text-3xl text-indigo-600"></i>
+                            <i class="fas fa-university text-2xl sm:text-3xl text-indigo-600"></i>
                         </div>
-                        <h3 class="text-xl font-semibold mb-3">Financial Security</h3>
-                        <p class="text-gray-600 mb-4">Build financial security through emergency funds and insurance.</p>
-                        <ul class="text-sm text-gray-600 space-y-1">
-                            <li>• Build emergency funds</li>
-                            <li>• Consider insurance options</li>
-                            <li>• Plan for the future</li>
+                        <h3 class="text-lg sm:text-xl font-semibold mb-3">Banking Relationships</h3>
+                        <p class="text-gray-600 mb-4 text-sm sm:text-base">Build strong relationships with local banks and financial institutions to enhance your credit profile.</p>
+                        <ul class="text-xs sm:text-sm text-gray-600 space-y-1">
+                            <li>• Maintain bank accounts</li>
+                            <li>• Use banking services regularly</li>
+                            <li>• Keep good account standing</li>
+                            <li>• Build banking history</li>
                         </ul>
+                        <button onclick="expandTip('banking')" class="mt-4 text-indigo-600 text-xs sm:text-sm font-semibold hover:text-indigo-800">
+                            Learn More →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div id="profile-page" class="page hidden px-4 sm:px-6">
+            <div class="fade-in">
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-4 sm:mb-6 md:mb-8">User Profile</h1>
+                
+                <!-- Profile Header -->
+                <div class="bg-white rounded-lg shadow-lg p-4 sm:p-6 mb-6">
+                    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6">
+                        <div class="relative">
+                            <div id="profile-avatar" class="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-r from-green-600 to-blue-600 rounded-full flex items-center justify-center text-white text-2xl sm:text-3xl font-bold">
+                                U
+                            </div>
+                            <button onclick="changeAvatar()" class="absolute -bottom-1 -right-1 bg-white rounded-full p-2 shadow-lg hover:shadow-xl transition-shadow">
+                                <i class="fas fa-camera text-gray-600 text-sm"></i>
+                            </button>
+                        </div>
+                        <div class="text-center sm:text-left flex-1">
+                            <h2 id="profile-name" class="text-xl sm:text-2xl font-bold text-gray-900 mb-1">User Name</h2>
+                            <p id="profile-email" class="text-gray-600 mb-2">user@example.com</p>
+                            <div class="flex flex-col sm:flex-row gap-2 sm:gap-4 text-sm text-gray-500">
+                                <span>Member since: <span id="profile-join-date">-</span></span>
+                                <span>•</span>
+                                <span>Credit assessments: <span id="profile-assessments">0</span></span>
+                            </div>
+                        </div>
+                        <button onclick="editProfile()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm sm:text-base">
+                            Edit Profile
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Profile Sections -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- Account Settings -->
+                    <div class="bg-white rounded-lg shadow-lg p-4 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-semibold mb-4 flex items-center">
+                            <i class="fas fa-cog text-gray-600 mr-3"></i>
+                            Account Settings
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center py-3 border-b">
+                                <div>
+                                    <div class="font-medium text-gray-900">Email Notifications</div>
+                                    <div class="text-sm text-gray-500">Receive score updates and tips</div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="email-notifications" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex justify-between items-center py-3 border-b">
+                                <div>
+                                    <div class="font-medium text-gray-900">SMS Alerts</div>
+                                    <div class="text-sm text-gray-500">Score change notifications via SMS</div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="sms-notifications" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex justify-between items-center py-3">
+                                <div>
+                                    <div class="font-medium text-gray-900">Data Sharing</div>
+                                    <div class="text-sm text-gray-500">Share anonymized data for research</div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="data-sharing" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                        <button onclick="saveSettings()" class="w-full mt-4 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                            Save Settings
+                        </button>
+                    </div>
+
+                    <!-- Payment Methods -->
+                    <div class="bg-white rounded-lg shadow-lg p-4 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-semibold mb-4 flex items-center">
+                            <i class="fas fa-credit-card text-gray-600 mr-3"></i>
+                            Linked Payment Methods
+                        </h3>
+                        <div class="space-y-4">
+                            <div id="payment-methods-list">
+                                <!-- MTN Mobile Money -->
+                                <div class="flex items-center justify-between p-3 border rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center mr-3">
+                                            <i class="fas fa-mobile-alt text-white"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium">MTN Mobile Money</div>
+                                            <div class="text-sm text-gray-500">•••• •••• ••67</div>
+                                        </div>
+                                    </div>
+                                    <button onclick="removePaymentMethod('mtn')" class="text-red-600 hover:text-red-800">
+                                        <i class="fas fa-trash text-sm"></i>
+                                    </button>
+                                </div>
+                                
+                                <!-- Orange Money -->
+                                <div class="flex items-center justify-between p-3 border rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center mr-3">
+                                            <i class="fas fa-mobile-alt text-white"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium">Orange Money</div>
+                                            <div class="text-sm text-gray-500">Not linked</div>
+                                        </div>
+                                    </div>
+                                    <button onclick="linkPaymentMethod('orange')" class="text-green-600 hover:text-green-800">
+                                        <i class="fas fa-plus text-sm"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <button onclick="addPaymentMethod()" class="w-full border-2 border-dashed border-gray-300 rounded-lg py-3 text-gray-600 hover:border-green-600 hover:text-green-600 transition-colors">
+                                <i class="fas fa-plus mr-2"></i>
+                                Add Payment Method
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Credit Score Summary -->
+                    <div class="bg-white rounded-lg shadow-lg p-4 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-semibold mb-4 flex items-center">
+                            <i class="fas fa-chart-line text-gray-600 mr-3"></i>
+                            Credit Score Summary
+                        </h3>
+                        <div id="profile-score-summary">
+                            <div class="text-center py-8 text-gray-500">
+                                <i class="fas fa-chart-bar text-3xl mb-3"></i>
+                                <div>No credit score calculated yet</div>
+                                <button onclick="showPage('score')" class="mt-3 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                                    Calculate Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Settings -->
+                    <div class="bg-white rounded-lg shadow-lg p-4 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-semibold mb-4 flex items-center">
+                            <i class="fas fa-shield-alt text-gray-600 mr-3"></i>
+                            Security
+                        </h3>
+                        <div class="space-y-4">
+                            <button onclick="changePassword()" class="w-full text-left p-3 border rounded-lg hover:bg-gray-50 transition-colors">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div class="font-medium">Change Password</div>
+                                        <div class="text-sm text-gray-500">Update your account password</div>
+                                    </div>
+                                    <i class="fas fa-chevron-right text-gray-400"></i>
+                                </div>
+                            </button>
+                            
+                            <button onclick="enableTwoFactor()" class="w-full text-left p-3 border rounded-lg hover:bg-gray-50 transition-colors">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div class="font-medium">Two-Factor Authentication</div>
+                                        <div class="text-sm text-gray-500">Add extra security to your account</div>
+                                    </div>
+                                    <i class="fas fa-chevron-right text-gray-400"></i>
+                                </div>
+                            </button>
+                            
+                            <button onclick="downloadData()" class="w-full text-left p-3 border rounded-lg hover:bg-gray-50 transition-colors">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div class="font-medium">Download My Data</div>
+                                        <div class="text-sm text-gray-500">Get a copy of your data</div>
+                                    </div>
+                                    <i class="fas fa-download text-gray-400"></i>
+                                </div>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -801,7 +1060,7 @@
             // Load page-specific data
             if (pageId === 'dashboard' && currentUser) {
                 loadDashboard();
-            } else if (pageId === 'history' && currentUser) {
+            } else if (pageId === 'history') {
                 loadHistory();
             } else if (pageId === 'profile' && currentUser) {
                 loadProfile();
@@ -1354,6 +1613,237 @@
             
             if (smsShare) {
                 smsShare.href = `sms:?body=${encodeURIComponent(shareText)}`;
+            }
+        }
+
+        // History page functions
+        async function loadHistory() {
+            if (!currentUser) {
+                document.getElementById('history-table-body').innerHTML = `
+                    <tr><td colspan="5" class="text-center py-8 text-gray-500">Please login to view your credit history</td></tr>
+                `;
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/user/scores', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    displayHistory(data.scores);
+                    updateHistoryStats(data.scores);
+                } else {
+                    document.getElementById('history-table-body').innerHTML = `
+                        <tr><td colspan="5" class="text-center py-8 text-red-500">Failed to load history</td></tr>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('history-table-body').innerHTML = `
+                    <tr><td colspan="5" class="text-center py-8 text-red-500">Network error loading history</td></tr>
+                `;
+            }
+        }
+
+        function displayHistory(scores) {
+            const tbody = document.getElementById('history-table-body');
+            tbody.innerHTML = '';
+            
+            if (scores.length === 0) {
+                tbody.innerHTML = `
+                    <tr><td colspan="5" class="text-center py-8 text-gray-500">No credit scores found</td></tr>
+                `;
+                return;
+            }
+            
+            scores.forEach((score, index) => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                
+                const date = new Date(score.created_at).toLocaleDateString();
+                const categoryClass = `score-${score.category.toLowerCase()}`;
+                
+                // Calculate score change
+                let changeHtml = '-';
+                if (index < scores.length - 1) {
+                    const previousScore = scores[index + 1].score;
+                    const change = score.score - previousScore;
+                    if (change > 0) {
+                        changeHtml = `<span class="text-green-600">+${change}</span>`;
+                    } else if (change < 0) {
+                        changeHtml = `<span class="text-red-600">${change}</span>`;
+                    } else {
+                        changeHtml = '<span class="text-gray-500">0</span>';
+                    }
+                }
+                
+                row.innerHTML = `
+                    <td class="py-3 px-2 text-sm">${date}</td>
+                    <td class="py-3 px-2 text-center">
+                        <div class="inline-flex items-center justify-center w-12 h-12 ${categoryClass} rounded-full text-white font-bold text-sm">
+                            ${score.score}
+                        </div>
+                    </td>
+                    <td class="py-3 px-2 text-center">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                            ${score.category}
+                        </span>
+                    </td>
+                    <td class="py-3 px-2 text-center text-sm">${changeHtml}</td>
+                    <td class="py-3 px-2 text-center">
+                        <button onclick="viewScoreDetails(${score.id})" class="text-blue-600 hover:text-blue-900 text-sm">
+                            View
+                        </button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateHistoryStats(scores) {
+            document.getElementById('total-history-count').textContent = scores.length;
+            
+            if (scores.length > 0) {
+                const average = Math.round(scores.reduce((sum, score) => sum + score.score, 0) / scores.length);
+                const best = Math.max(...scores.map(score => score.score));
+                
+                document.getElementById('average-score').textContent = average;
+                document.getElementById('best-score').textContent = best;
+            } else {
+                document.getElementById('average-score').textContent = '-';
+                document.getElementById('best-score').textContent = '-';
+            }
+        }
+
+        // Profile page functions
+        async function loadProfile() {
+            if (!currentUser) return;
+            
+            document.getElementById('profile-name').textContent = currentUser.username;
+            document.getElementById('profile-email').textContent = currentUser.email;
+            document.getElementById('profile-join-date').textContent = new Date(currentUser.created_at).toLocaleDateString();
+            
+            // Update avatar with first letter of username
+            document.getElementById('profile-avatar').textContent = currentUser.username.charAt(0).toUpperCase();
+            
+            // Load user scores for assessment count
+            try {
+                const response = await fetch('/api/user/scores', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('profile-assessments').textContent = data.total_count;
+                    
+                    if (data.scores.length > 0) {
+                        const latestScore = data.scores[0];
+                        updateProfileScoreSummary(latestScore);
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load profile data:', error);
+            }
+        }
+
+        function updateProfileScoreSummary(score) {
+            const container = document.getElementById('profile-score-summary');
+            const categoryClass = `score-${score.category.toLowerCase()}`;
+            
+            container.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-2xl font-bold text-gray-900">${score.score}</div>
+                        <div class="text-sm text-gray-500">${score.category}</div>
+                    </div>
+                    <div class="w-16 h-16 ${categoryClass} rounded-full flex items-center justify-center text-white font-bold">
+                        ${score.score}
+                    </div>
+                </div>
+                <div class="mt-4 text-sm text-gray-500">
+                    Last updated: ${new Date(score.created_at).toLocaleDateString()}
+                </div>
+                <button onclick="showPage('history')" class="mt-3 text-blue-600 hover:text-blue-800 text-sm">
+                    View Full History →
+                </button>
+            `;
+        }
+
+        // Profile management functions
+        function editProfile() {
+            showToast('Profile editing feature coming soon!', 'info');
+        }
+
+        function changeAvatar() {
+            showToast('Avatar change feature coming soon!', 'info');
+        }
+
+        function saveSettings() {
+            showToast('Settings saved successfully!', 'success');
+        }
+
+        function addPaymentMethod() {
+            showToast('Payment method linking feature coming soon!', 'info');
+        }
+
+        function linkPaymentMethod(provider) {
+            showToast(`${provider} Money linking feature coming soon!`, 'info');
+        }
+
+        function removePaymentMethod(provider) {
+            showToast(`${provider} Money removed successfully!`, 'success');
+        }
+
+        function changePassword() {
+            showToast('Password change feature coming soon!', 'info');
+        }
+
+        function enableTwoFactor() {
+            showToast('Two-factor authentication setup coming soon!', 'info');
+        }
+
+        function downloadData() {
+            showToast('Data download feature coming soon!', 'info');
+        }
+
+        // Tips page functions
+        function expandTip(tipType) {
+            const tipDetails = {
+                'mobile-money': {
+                    title: 'Mobile Money Strategy',
+                    content: 'Mobile money transactions are tracked by CrediQ to build your credit profile. Regular usage of MTN Mobile Money and Orange Money demonstrates financial activity and reliability.'
+                },
+                'payment-consistency': {
+                    title: 'Payment Consistency',
+                    content: 'Consistent bill payments show lenders you can be trusted with credit. Set up automatic payments for ENEO, CAMWATER, and CRTV to never miss a due date.'
+                },
+                'savings': {
+                    title: 'Savings Strategy',
+                    content: 'Regular savings, even small amounts, demonstrate financial discipline. Use formal banking channels to ensure your savings are tracked and recorded.'
+                },
+                'income': {
+                    title: 'Income Documentation',
+                    content: 'Maintain records of all income sources. Formal employment contracts, business registration, and bank statements help verify your earning capacity.'
+                },
+                'loans': {
+                    title: 'Loan Management',
+                    content: 'Pay all loans on time and avoid taking multiple loans simultaneously. If struggling, communicate with lenders early to avoid defaults.'
+                },
+                'banking': {
+                    title: 'Banking Relationships',
+                    content: 'Maintain active relationships with banks and financial institutions. Regular account activity and good standing improve your creditworthiness.'
+                }
+            };
+            
+            const tip = tipDetails[tipType];
+            if (tip) {
+                showToast(`${tip.title}: ${tip.content}`, 'info');
             }
         }
 

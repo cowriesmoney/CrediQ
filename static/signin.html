@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - CrediQ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#10B981">
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-gradient-to-r from-green-600 to-blue-600 rounded-lg flex items-center justify-center mr-3">
+                        <span class="text-white font-bold text-sm">C</span>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900">CrediQ</span>
+                </div>
+                <div class="text-sm text-gray-600">
+                    Don't have an account? 
+                    <a href="/static/signup.html" class="text-green-600 hover:text-green-800 font-semibold">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12">
+        <div class="max-w-md w-full space-y-8">
+            <!-- Sign In Card -->
+            <div class="bg-white rounded-lg shadow-lg p-8">
+                <div class="text-center mb-8">
+                    <div class="mx-auto w-16 h-16 bg-gradient-to-r from-green-600 to-blue-600 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-sign-in-alt text-white text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900">Welcome Back</h2>
+                    <p class="mt-2 text-sm text-gray-600">Sign in to access your credit score and financial insights</p>
+                </div>
+
+                <!-- Sign In Form -->
+                <form id="signin-form" class="space-y-6">
+                    <!-- Email or Phone -->
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-user text-gray-400 mr-2"></i>
+                            Email or Phone Number
+                        </label>
+                        <input type="text" id="username" name="username" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500"
+                               placeholder="Enter your email or phone number">
+                        <div id="username-error" class="hidden text-red-600 text-sm mt-1"></div>
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-lock text-gray-400 mr-2"></i>
+                            Password
+                        </label>
+                        <div class="relative">
+                            <input type="password" id="password" name="password" required
+                                   class="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500"
+                                   placeholder="Enter your password">
+                            <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <i id="password-eye" class="fas fa-eye text-gray-400 hover:text-gray-600"></i>
+                            </button>
+                        </div>
+                        <div id="password-error" class="hidden text-red-600 text-sm mt-1"></div>
+                    </div>
+
+                    <!-- Remember Me & Forgot Password -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <input id="remember-me" name="remember-me" type="checkbox"
+                                   class="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded">
+                            <label for="remember-me" class="ml-2 block text-sm text-gray-700">
+                                Remember me
+                            </label>
+                        </div>
+                        <div class="text-sm">
+                            <a href="#" onclick="showForgotPassword()" class="text-green-600 hover:text-green-800 font-medium">
+                                Forgot password?
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div>
+                        <button type="submit" id="signin-btn"
+                                class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all">
+                            <span id="signin-btn-text">Sign In</span>
+                            <i id="signin-spinner" class="fas fa-spinner fa-spin hidden ml-2"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Social Sign In (Future Feature) -->
+                <div class="mt-6">
+                    <div class="relative">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-300"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-2 bg-white text-gray-500">Or continue with</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 grid grid-cols-2 gap-3">
+                        <button class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-colors">
+                            <i class="fab fa-google text-red-500 mr-2"></i>
+                            Google
+                        </button>
+                        <button class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-colors">
+                            <i class="fab fa-facebook text-blue-600 mr-2"></i>
+                            Facebook
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Access for Demo -->
+                <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                    <h4 class="text-sm font-medium text-blue-800 mb-2">Quick Demo Access</h4>
+                    <p class="text-xs text-blue-600 mb-3">Try CrediQ with these demo credentials:</p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <button onclick="fillDemoCredentials('user')" class="text-left px-3 py-2 bg-white border border-blue-300 rounded text-sm hover:bg-blue-50 transition-colors">
+                            <div class="font-medium text-blue-800">Regular User</div>
+                            <div class="text-xs text-blue-600">demo@crediq.cm / demo123</div>
+                        </button>
+                        <button onclick="fillDemoCredentials('admin')" class="text-left px-3 py-2 bg-white border border-blue-300 rounded text-sm hover:bg-blue-50 transition-colors">
+                            <div class="font-medium text-blue-800">Admin User</div>
+                            <div class="text-xs text-blue-600">admin@crediq.cm / admin123</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="text-center">
+                <p class="text-xs text-gray-600">
+                    Secure login protected by industry-standard encryption.
+                    Your financial data is safe with CrediQ.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgot-password-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl p-6 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-medium text-gray-900">Reset Password</h3>
+                <button onclick="hideForgotPassword()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="forgot-password-form">
+                <div class="mb-4">
+                    <label for="reset-email" class="block text-sm font-medium text-gray-700 mb-2">
+                        Email Address
+                    </label>
+                    <input type="email" id="reset-email" name="reset-email" required
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500"
+                           placeholder="Enter your email address">
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button type="button" onclick="hideForgotPassword()" 
+                            class="flex-1 py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit" 
+                            class="flex-1 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700">
+                        Send Reset Link
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 right-4 z-50 hidden">
+        <div class="bg-white border border-gray-200 rounded-lg shadow-lg p-4 max-w-sm">
+            <div class="flex items-center">
+                <div id="toast-icon" class="flex-shrink-0 mr-3"></div>
+                <div id="toast-message" class="text-sm text-gray-900"></div>
+                <button onclick="hideToast()" class="ml-4 text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Form submission
+        document.getElementById('signin-form').addEventListener('submit', handleSignin);
+        document.getElementById('forgot-password-form').addEventListener('submit', handleForgotPassword);
+
+        async function handleSignin(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const credentials = {
+                username: formData.get('username').trim(),
+                password: formData.get('password')
+            };
+
+            if (!validateSigninForm(credentials)) {
+                return;
+            }
+
+            // Show loading state
+            document.getElementById('signin-btn-text').textContent = 'Signing In...';
+            document.getElementById('signin-spinner').classList.remove('hidden');
+            document.getElementById('signin-btn').disabled = true;
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams(credentials)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Store authentication token
+                    localStorage.setItem('authToken', data.access_token);
+                    localStorage.setItem('tokenType', data.token_type);
+                    
+                    showToast('Sign in successful! Redirecting...', 'success');
+                    
+                    // Redirect to main application
+                    setTimeout(() => {
+                        window.location.href = '/static/crediq_app.html';
+                    }, 1500);
+                } else {
+                    showToast(data.detail || 'Invalid credentials. Please try again.', 'error');
+                }
+            } catch (error) {
+                showToast('Network error. Please check your connection and try again.', 'error');
+            } finally {
+                // Reset button state
+                document.getElementById('signin-btn-text').textContent = 'Sign In';
+                document.getElementById('signin-spinner').classList.add('hidden');
+                document.getElementById('signin-btn').disabled = false;
+            }
+        }
+
+        function validateSigninForm(credentials) {
+            let isValid = true;
+            
+            // Clear previous errors
+            document.querySelectorAll('[id$="-error"]').forEach(el => {
+                el.classList.add('hidden');
+                el.textContent = '';
+            });
+
+            // Validate username
+            if (!credentials.username) {
+                showFieldError('username', 'Please enter your email or phone number');
+                isValid = false;
+            }
+
+            // Validate password
+            if (!credentials.password) {
+                showFieldError('password', 'Please enter your password');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function fillDemoCredentials(userType) {
+            if (userType === 'admin') {
+                document.getElementById('username').value = 'admin@crediq.cm';
+                document.getElementById('password').value = 'admin123';
+            } else {
+                document.getElementById('username').value = 'demo@crediq.cm';
+                document.getElementById('password').value = 'demo123';
+            }
+        }
+
+        async function handleForgotPassword(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('reset-email').value.trim();
+            
+            if (!email) {
+                showToast('Please enter your email address', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/forgot-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email })
+                });
+
+                if (response.ok) {
+                    showToast('Password reset link sent to your email', 'success');
+                    hideForgotPassword();
+                } else {
+                    showToast('Failed to send reset link. Please try again.', 'error');
+                }
+            } catch (error) {
+                showToast('Network error. Please try again.', 'error');
+            }
+        }
+
+        function togglePassword() {
+            const field = document.getElementById('password');
+            const eye = document.getElementById('password-eye');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                eye.className = 'fas fa-eye-slash text-gray-400 hover:text-gray-600';
+            } else {
+                field.type = 'password';
+                eye.className = 'fas fa-eye text-gray-400 hover:text-gray-600';
+            }
+        }
+
+        function showForgotPassword() {
+            document.getElementById('forgot-password-modal').classList.remove('hidden');
+            document.getElementById('reset-email').focus();
+        }
+
+        function hideForgotPassword() {
+            document.getElementById('forgot-password-modal').classList.add('hidden');
+            document.getElementById('reset-email').value = '';
+        }
+
+        function showFieldError(fieldId, message) {
+            const errorEl = document.getElementById(fieldId + '-error');
+            errorEl.textContent = message;
+            errorEl.classList.remove('hidden');
+            
+            // Add red border to field
+            document.getElementById(fieldId).classList.add('border-red-500');
+            
+            // Remove red border when user starts typing
+            document.getElementById(fieldId).addEventListener('input', function() {
+                this.classList.remove('border-red-500');
+                errorEl.classList.add('hidden');
+            }, { once: true });
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const messageEl = document.getElementById('toast-message');
+
+            const icons = {
+                success: '<i class="fas fa-check-circle text-green-500"></i>',
+                error: '<i class="fas fa-exclamation-circle text-red-500"></i>',
+                info: '<i class="fas fa-info-circle text-blue-500"></i>'
+            };
+
+            icon.innerHTML = icons[type] || icons.info;
+            messageEl.textContent = message;
+            
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 5000);
+        }
+
+        function hideToast() {
+            document.getElementById('toast').classList.add('hidden');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('forgot-password-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideForgotPassword();
+            }
+        });
+
+        // Auto-focus on username field
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('username').focus();
+        });
+
+        // Register service worker for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/static/sw.js')
+                .then(() => console.log('Service Worker registered successfully'))
+                .catch(err => console.log('Service Worker registration failed:', err));
+        }
+    </script>
+</body>
+</html>

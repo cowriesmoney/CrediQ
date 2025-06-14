@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - CrediQ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#10B981">
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-gradient-to-r from-green-600 to-blue-600 rounded-lg flex items-center justify-center mr-3">
+                        <span class="text-white font-bold text-sm">C</span>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900">CrediQ</span>
+                </div>
+                <div class="text-sm text-gray-600">
+                    Already have an account? 
+                    <a href="/static/signin.html" class="text-green-600 hover:text-green-800 font-semibold">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12">
+        <div class="max-w-md w-full space-y-8">
+            <!-- Sign Up Card -->
+            <div class="bg-white rounded-lg shadow-lg p-8">
+                <div class="text-center mb-8">
+                    <div class="mx-auto w-16 h-16 bg-gradient-to-r from-green-600 to-blue-600 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-user-plus text-white text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900">Create Your Account</h2>
+                    <p class="mt-2 text-sm text-gray-600">Join CrediQ to start building your credit score</p>
+                </div>
+
+                <!-- Sign Up Form -->
+                <form id="signup-form" class="space-y-6">
+                    <!-- Full Name -->
+                    <div>
+                        <label for="fullname" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-user text-gray-400 mr-2"></i>
+                            Full Name
+                        </label>
+                        <input type="text" id="fullname" name="fullname" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500"
+                               placeholder="Enter your full name">
+                        <div id="fullname-error" class="hidden text-red-600 text-sm mt-1"></div>
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-envelope text-gray-400 mr-2"></i>
+                            Email Address
+                        </label>
+                        <input type="email" id="email" name="email" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500"
+                               placeholder="Enter your email address">
+                        <div id="email-error" class="hidden text-red-600 text-sm mt-1"></div>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-phone text-gray-400 mr-2"></i>
+                            Phone Number
+                        </label>
+                        <div class="relative">
+                            <select id="country-code" class="absolute left-0 top-0 h-full pl-3 pr-8 border-r border-gray-300 bg-gray-50 text-sm rounded-l-md focus:outline-none focus:ring-green-500 focus:border-green-500">
+                                <option value="+237">🇨🇲 +237</option>
+                                <option value="+33">🇫🇷 +33</option>
+                                <option value="+1">🇺🇸 +1</option>
+                            </select>
+                            <input type="tel" id="phone" name="phone" required
+                                   class="w-full pl-20 pr-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500"
+                                   placeholder="6 XX XX XX XX">
+                        </div>
+                        <div id="phone-error" class="hidden text-red-600 text-sm mt-1"></div>
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-lock text-gray-400 mr-2"></i>
+                            Password
+                        </label>
+                        <div class="relative">
+                            <input type="password" id="password" name="password" required
+                                   class="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500"
+                                   placeholder="Create a strong password">
+                            <button type="button" onclick="togglePassword('password')" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <i id="password-eye" class="fas fa-eye text-gray-400 hover:text-gray-600"></i>
+                            </button>
+                        </div>
+                        <div id="password-error" class="hidden text-red-600 text-sm mt-1"></div>
+                        <!-- Password Strength Indicator -->
+                        <div id="password-strength" class="mt-2 hidden">
+                            <div class="flex space-x-1">
+                                <div id="strength-1" class="h-1 w-1/4 bg-gray-200 rounded"></div>
+                                <div id="strength-2" class="h-1 w-1/4 bg-gray-200 rounded"></div>
+                                <div id="strength-3" class="h-1 w-1/4 bg-gray-200 rounded"></div>
+                                <div id="strength-4" class="h-1 w-1/4 bg-gray-200 rounded"></div>
+                            </div>
+                            <p id="strength-text" class="text-xs text-gray-600 mt-1"></p>
+                        </div>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div>
+                        <label for="confirm-password" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-lock text-gray-400 mr-2"></i>
+                            Confirm Password
+                        </label>
+                        <div class="relative">
+                            <input type="password" id="confirm-password" name="confirm-password" required
+                                   class="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500"
+                                   placeholder="Confirm your password">
+                            <button type="button" onclick="togglePassword('confirm-password')" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <i id="confirm-password-eye" class="fas fa-eye text-gray-400 hover:text-gray-600"></i>
+                            </button>
+                        </div>
+                        <div id="confirm-password-error" class="hidden text-red-600 text-sm mt-1"></div>
+                    </div>
+
+                    <!-- Terms and Conditions -->
+                    <div class="flex items-start">
+                        <div class="flex items-center h-5">
+                            <input id="terms" name="terms" type="checkbox" required
+                                   class="focus:ring-green-500 h-4 w-4 text-green-600 border-gray-300 rounded">
+                        </div>
+                        <div class="ml-3 text-sm">
+                            <label for="terms" class="text-gray-700">
+                                I agree to the <a href="#" class="text-green-600 hover:text-green-800">Terms of Service</a> 
+                                and <a href="#" class="text-green-600 hover:text-green-800">Privacy Policy</a>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Marketing Consent -->
+                    <div class="flex items-start">
+                        <div class="flex items-center h-5">
+                            <input id="marketing" name="marketing" type="checkbox"
+                                   class="focus:ring-green-500 h-4 w-4 text-green-600 border-gray-300 rounded">
+                        </div>
+                        <div class="ml-3 text-sm">
+                            <label for="marketing" class="text-gray-700">
+                                I would like to receive financial tips and updates from CrediQ
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div>
+                        <button type="submit" id="signup-btn"
+                                class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all">
+                            <span id="signup-btn-text">Create Account</span>
+                            <i id="signup-spinner" class="fas fa-spinner fa-spin hidden ml-2"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Social Sign Up (Future Feature) -->
+                <div class="mt-6">
+                    <div class="relative">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-300"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-2 bg-white text-gray-500">Or continue with</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 grid grid-cols-2 gap-3">
+                        <button class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-colors">
+                            <i class="fab fa-google text-red-500 mr-2"></i>
+                            Google
+                        </button>
+                        <button class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-colors">
+                            <i class="fab fa-facebook text-blue-600 mr-2"></i>
+                            Facebook
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="text-center">
+                <p class="text-xs text-gray-600">
+                    By creating an account, you're taking the first step towards better financial health in Cameroon.
+                    Your data is protected and will only be used to calculate your credit score.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 right-4 z-50 hidden">
+        <div class="bg-white border border-gray-200 rounded-lg shadow-lg p-4 max-w-sm">
+            <div class="flex items-center">
+                <div id="toast-icon" class="flex-shrink-0 mr-3"></div>
+                <div id="toast-message" class="text-sm text-gray-900"></div>
+                <button onclick="hideToast()" class="ml-4 text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Form validation and submission
+        document.getElementById('signup-form').addEventListener('submit', handleSignup);
+        
+        // Real-time validation
+        document.getElementById('password').addEventListener('input', checkPasswordStrength);
+        document.getElementById('confirm-password').addEventListener('input', checkPasswordMatch);
+        document.getElementById('email').addEventListener('blur', validateEmail);
+        document.getElementById('phone').addEventListener('input', formatPhoneNumber);
+
+        async function handleSignup(event) {
+            event.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+
+            const formData = new FormData(event.target);
+            const countryCode = document.getElementById('country-code').value;
+            const phoneNumber = countryCode + document.getElementById('phone').value;
+            
+            const userData = {
+                username: formData.get('fullname'),
+                email: formData.get('email'),
+                password: formData.get('password'),
+                phone: phoneNumber,
+                marketing_consent: formData.get('marketing') === 'on'
+            };
+
+            // Show loading state
+            document.getElementById('signup-btn-text').textContent = 'Creating Account...';
+            document.getElementById('signup-spinner').classList.remove('hidden');
+            document.getElementById('signup-btn').disabled = true;
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast('Account created successfully! Redirecting to sign in...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/static/signin.html';
+                    }, 2000);
+                } else {
+                    showToast(data.detail || 'Registration failed. Please try again.', 'error');
+                }
+            } catch (error) {
+                showToast('Network error. Please check your connection and try again.', 'error');
+            } finally {
+                // Reset button state
+                document.getElementById('signup-btn-text').textContent = 'Create Account';
+                document.getElementById('signup-spinner').classList.add('hidden');
+                document.getElementById('signup-btn').disabled = false;
+            }
+        }
+
+        function validateForm() {
+            let isValid = true;
+            
+            // Clear previous errors
+            document.querySelectorAll('[id$="-error"]').forEach(el => {
+                el.classList.add('hidden');
+                el.textContent = '';
+            });
+
+            // Validate full name
+            const fullname = document.getElementById('fullname').value.trim();
+            if (fullname.length < 2) {
+                showFieldError('fullname', 'Please enter your full name');
+                isValid = false;
+            }
+
+            // Validate email
+            if (!validateEmail()) {
+                isValid = false;
+            }
+
+            // Validate phone
+            const phone = document.getElementById('phone').value.trim();
+            if (phone.length < 8) {
+                showFieldError('phone', 'Please enter a valid phone number');
+                isValid = false;
+            }
+
+            // Validate password
+            const password = document.getElementById('password').value;
+            if (password.length < 8) {
+                showFieldError('password', 'Password must be at least 8 characters long');
+                isValid = false;
+            }
+
+            // Check password match
+            if (!checkPasswordMatch()) {
+                isValid = false;
+            }
+
+            // Check terms acceptance
+            if (!document.getElementById('terms').checked) {
+                showToast('Please accept the Terms of Service and Privacy Policy', 'error');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function validateEmail() {
+            const email = document.getElementById('email').value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (!emailRegex.test(email)) {
+                showFieldError('email', 'Please enter a valid email address');
+                return false;
+            }
+            return true;
+        }
+
+        function checkPasswordStrength() {
+            const password = document.getElementById('password').value;
+            const strengthIndicator = document.getElementById('password-strength');
+            const strengthBars = [1, 2, 3, 4].map(i => document.getElementById(`strength-${i}`));
+            const strengthText = document.getElementById('strength-text');
+
+            if (password.length === 0) {
+                strengthIndicator.classList.add('hidden');
+                return;
+            }
+
+            strengthIndicator.classList.remove('hidden');
+
+            let strength = 0;
+            let feedback = [];
+
+            // Length check
+            if (password.length >= 8) strength++;
+            else feedback.push('8+ characters');
+
+            // Uppercase check
+            if (/[A-Z]/.test(password)) strength++;
+            else feedback.push('uppercase letter');
+
+            // Lowercase check
+            if (/[a-z]/.test(password)) strength++;
+            else feedback.push('lowercase letter');
+
+            // Number or special character check
+            if (/[\d\W]/.test(password)) strength++;
+            else feedback.push('number or symbol');
+
+            // Update strength bars
+            strengthBars.forEach((bar, index) => {
+                if (index < strength) {
+                    bar.className = `h-1 w-1/4 rounded ${
+                        strength === 1 ? 'bg-red-500' :
+                        strength === 2 ? 'bg-orange-500' :
+                        strength === 3 ? 'bg-yellow-500' : 'bg-green-500'
+                    }`;
+                } else {
+                    bar.className = 'h-1 w-1/4 bg-gray-200 rounded';
+                }
+            });
+
+            // Update strength text
+            const strengthLabels = ['Weak', 'Fair', 'Good', 'Strong'];
+            const colors = ['text-red-600', 'text-orange-600', 'text-yellow-600', 'text-green-600'];
+            
+            strengthText.textContent = strength > 0 ? 
+                `${strengthLabels[strength - 1]}${feedback.length ? ` - Add: ${feedback.join(', ')}` : ''}` : 
+                'Enter password';
+            strengthText.className = `text-xs mt-1 ${colors[strength - 1] || 'text-gray-600'}`;
+        }
+
+        function checkPasswordMatch() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+
+            if (confirmPassword && password !== confirmPassword) {
+                showFieldError('confirm-password', 'Passwords do not match');
+                return false;
+            }
+            return true;
+        }
+
+        function formatPhoneNumber(event) {
+            let value = event.target.value.replace(/\D/g, '');
+            if (value.length > 9) {
+                value = value.substring(0, 9);
+            }
+            
+            // Format Cameroon phone numbers
+            if (value.length >= 1) {
+                value = value.replace(/(\d{1})(\d{0,2})(\d{0,2})(\d{0,2})(\d{0,2})/, (match, g1, g2, g3, g4, g5) => {
+                    let formatted = g1;
+                    if (g2) formatted += ' ' + g2;
+                    if (g3) formatted += ' ' + g3;
+                    if (g4) formatted += ' ' + g4;
+                    if (g5) formatted += ' ' + g5;
+                    return formatted;
+                });
+            }
+            
+            event.target.value = value;
+        }
+
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const eye = document.getElementById(fieldId + '-eye');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                eye.className = 'fas fa-eye-slash text-gray-400 hover:text-gray-600';
+            } else {
+                field.type = 'password';
+                eye.className = 'fas fa-eye text-gray-400 hover:text-gray-600';
+            }
+        }
+
+        function showFieldError(fieldId, message) {
+            const errorEl = document.getElementById(fieldId + '-error');
+            errorEl.textContent = message;
+            errorEl.classList.remove('hidden');
+            
+            // Add red border to field
+            document.getElementById(fieldId).classList.add('border-red-500');
+            
+            // Remove red border when user starts typing
+            document.getElementById(fieldId).addEventListener('input', function() {
+                this.classList.remove('border-red-500');
+                errorEl.classList.add('hidden');
+            }, { once: true });
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const messageEl = document.getElementById('toast-message');
+
+            const icons = {
+                success: '<i class="fas fa-check-circle text-green-500"></i>',
+                error: '<i class="fas fa-exclamation-circle text-red-500"></i>',
+                info: '<i class="fas fa-info-circle text-blue-500"></i>'
+            };
+
+            icon.innerHTML = icons[type] || icons.info;
+            messageEl.textContent = message;
+            
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 5000);
+        }
+
+        function hideToast() {
+            document.getElementById('toast').classList.add('hidden');
+        }
+
+        // Register service worker for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/static/sw.js')
+                .then(() => console.log('Service Worker registered successfully'))
+                .catch(err => console.log('Service Worker registration failed:', err));
+        }
+    </script>
+</body>
+</html>
