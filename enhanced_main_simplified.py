@@ -13,7 +13,7 @@ import logging
 from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, HTMLResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -404,6 +404,47 @@ async def get_enhanced_system_status():
         "database": "connected",
         "compliance": "BEAC_COMPATIBLE"
     }
+
+@app.get("/", response_class=HTMLResponse)
+async def read_enhanced_root():
+    """Serve enhanced UI at root path"""
+    try:
+        with open("static/app_full.html", "r", encoding="utf-8") as f:
+            return HTMLResponse(content=f.read())
+    except FileNotFoundError:
+        return HTMLResponse(content="""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>CrediQ Enhanced - Port 8001</title>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <script src="https://cdn.tailwindcss.com"></script>
+        </head>
+        <body class="bg-gray-100">
+            <div class="min-h-screen flex items-center justify-center">
+                <div class="bg-white p-8 rounded-lg shadow-lg text-center">
+                    <h1 class="text-3xl font-bold text-green-600 mb-4">CrediQ Enhanced</h1>
+                    <p class="text-gray-600 mb-4">Enhanced credit scoring with ML and mascot features</p>
+                    <div class="space-y-2">
+                        <p class="text-sm text-gray-500">API Endpoints Available:</p>
+                        <a href="/api/enhanced/calculate-score" class="block text-blue-600 hover:underline">/api/enhanced/calculate-score</a>
+                        <a href="/api/enhanced/system-status" class="block text-blue-600 hover:underline">/api/enhanced/system-status</a>
+                        <a href="/api/enhanced/mascot/daily-checkin" class="block text-blue-600 hover:underline">/api/enhanced/mascot/daily-checkin</a>
+                    </div>
+                    <div class="mt-6">
+                        <a href="http://localhost:8000" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+                            Go to Main App (Port 8000)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </body>
+        </html>
+        """)
+
+# Import necessary modules for HTML response
+from fastapi.responses import HTMLResponse
 
 if __name__ == "__main__":
     import uvicorn
