@@ -613,23 +613,10 @@ if __name__ == "__main__":
     # Log startup info
     logger.info(f"Starting CrediQ on {host}:{port}")
     
-    try:
-        uvicorn.run(
-            "app:app",
-            host=host, 
-            port=port,
-            log_level="info",
-            access_log=True,
-            reload=False,
-            workers=1,
-            loop="asyncio"
-        )
-    except Exception as e:
-        logger.error(f"Failed to start server: {e}")
-        # Try alternative configuration
-        uvicorn.run(
-            app, 
-            host=host, 
-            port=port,
-            log_level="info"
-        )
+    uvicorn.run(
+        app, 
+        host=host, 
+        port=port,
+        log_level="info",
+        access_log=True
+    )

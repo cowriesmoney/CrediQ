@@ -18,21 +18,13 @@ args = "python main.py"
 
 [[workflows.workflow]]
 name = "CrediQ Fixed"
-author = 43398807
+author = "agent"
 mode = "sequential"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python app.py"
-
-[[workflows.workflow]]
-name = "CrediQ Clean"
-author = 43398807
-mode = "sequential"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python app.py"
+waitForPort = 5000
 
 [[workflows.workflow]]
 name = "CrediQ Production"
@@ -50,15 +42,15 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Simple Server"
+args = "CrediQ Application"
 
 [[workflows.workflow]]
-name = "Simple Server"
+name = "CrediQ Application"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "python simple_app.py"
+args = "python app.py"
 waitForPort = 5000
 
 [deployment]
@@ -76,3 +68,7 @@ externalPort = 80
 [[ports]]
 localPort = 8001
 externalPort = 3000
+
+[[ports]]
+localPort = 8080
+externalPort = 8080
