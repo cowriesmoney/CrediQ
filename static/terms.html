@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms of Service - CrediQ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .auth-btn {
+            min-width: 48px;
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            text-decoration: none;
+            touch-action: manipulation;
+        }
+
+        .auth-btn:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+
+        .auth-btn-primary {
+            background-color: #2563eb;
+            color: white;
+            padding: 0.5rem 1.5rem;
+        }
+
+        .auth-btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .auth-btn-secondary {
+            border: 1px solid #2563eb;
+            color: #2563eb;
+            background-color: transparent;
+            padding: 0.5rem 1.5rem;
+        }
+
+        .auth-btn-secondary:hover {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .nav-btn-text { 
+            display: inline-block; 
+        }
+        .nav-btn-icon { 
+            display: none; 
+        }
+
+        @media (max-width: 767px) {
+            .nav-btn-text { 
+                display: none; 
+            }
+            .nav-btn-icon { 
+                display: inline-block; 
+            }
+            .auth-btn-primary,
+            .auth-btn-secondary {
+                padding: 0.75rem;
+                width: 48px;
+                height: 48px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center">
+                        <i class="fas fa-chart-line text-2xl text-blue-600 mr-3"></i>
+                        <span class="text-xl font-bold text-gray-800">CrediQ</span>
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <div id="desktop-auth-buttons" class="flex items-center space-x-3">
+                        <a href="/signin" class="auth-btn auth-btn-secondary">
+                            <span class="nav-btn-text">Sign In</span>
+                            <i class="fas fa-sign-in-alt nav-btn-icon"></i>
+                        </a>
+                        <a href="/signup" class="auth-btn auth-btn-primary">
+                            <span class="nav-btn-text">Sign Up</span>
+                            <i class="fas fa-user-plus nav-btn-icon"></i>
+                        </a>
+                    </div>
+                    
+                    <div id="desktop-user-menu" class="hidden flex items-center space-x-3">
+                        <span id="desktop-user-name" class="text-gray-700 font-medium"></span>
+                        <a href="/dashboard" class="auth-btn auth-btn-primary">
+                            <span class="nav-btn-text">Dashboard</span>
+                            <i class="fas fa-tachometer-alt nav-btn-icon"></i>
+                        </a>
+                        <button id="desktop-logout-btn" class="auth-btn auth-btn-secondary">
+                            <span class="nav-btn-text">Logout</span>
+                            <i class="fas fa-sign-out-alt nav-btn-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-gray-800 focus:outline-none focus:text-gray-800">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="hidden md:hidden fixed inset-0 z-40 bg-black bg-opacity-50">
+            <div class="fixed top-0 right-0 h-full w-64 bg-white shadow-xl transform transition-transform">
+                <div class="p-4">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Menu</h3>
+                        <button id="close-mobile-menu" class="text-gray-600 hover:text-gray-800">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Mobile Auth Buttons -->
+                    <div id="mobile-auth-buttons" class="space-y-3">
+                        <button id="mobile-signin-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg transition-colors font-medium">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+                        </button>
+                        <button id="mobile-signup-btn" class="w-full border border-blue-600 text-blue-600 hover:bg-blue-50 py-3 px-4 rounded-lg transition-colors font-medium">
+                            <i class="fas fa-user-plus mr-2"></i>Sign Up
+                        </button>
+                    </div>
+                    
+                    <!-- Mobile User Menu -->
+                    <div id="mobile-user-menu" class="hidden space-y-3">
+                        <div class="p-3 bg-gray-50 rounded-lg">
+                            <p class="text-sm text-gray-600">Signed in as</p>
+                            <p id="mobile-user-name" class="font-medium text-gray-800">User</p>
+                        </div>
+                        <button id="mobile-dashboard-btn" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg transition-colors font-medium">
+                            <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                        </button>
+                        <button id="mobile-logout-btn" class="w-full bg-red-600 hover:bg-red-700 text-white py-3 px-4 rounded-lg transition-colors font-medium">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-900 mb-4">Terms of Service</h1>
+                <p class="text-gray-600">Effective Date: June 14, 2025</p>
+            </div>
+
+            <!-- Content -->
+            <div class="prose max-w-none">
+                <!-- Introduction -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">1. Acceptance of Terms</h2>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        Welcome to CrediQ, a credit scoring platform operated by Kang FinTech Solutions ("Company," "we," "our," or "us"). These Terms of Service ("Terms") govern your use of our platform, website, and services (collectively, the "Service").
+                    </p>
+                    <p class="text-gray-700 leading-relaxed">
+                        By accessing or using CrediQ, you agree to be bound by these Terms and our Privacy Policy. If you disagree with any part of these terms, you may not access the Service. These Terms apply to all users of the Service in Cameroon and comply with applicable laws, including BEAC regulations and COBAC standards.
+                    </p>
+                </section>
+
+                <!-- Description of Service -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">2. Description of Service</h2>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        CrediQ provides credit scoring and financial assessment services specifically designed for the Cameroonian financial landscape. Our services include:
+                    </p>
+                    <ul class="list-disc pl-6 text-gray-700 space-y-2">
+                        <li>Personalized credit score calculations and assessments</li>
+                        <li>Financial health analysis and recommendations</li>
+                        <li>Mobile money transaction analysis (MTN, Orange Money)</li>
+                        <li>Credit history tracking and monitoring</li>
+                        <li>Financial literacy resources and guidance</li>
+                        <li>Integration with local banking and financial institutions</li>
+                    </ul>
+                </section>
+
+                <!-- User Accounts -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">3. User Accounts and Registration</h2>
+                    
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">3.1 Account Creation</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        To use certain features of our Service, you must create an account. You agree to:
+                    </p>
+                    <ul class="list-disc pl-6 text-gray-700 mb-4 space-y-2">
+                        <li>Provide accurate, current, and complete information during registration</li>
+                        <li>Maintain and update your account information</li>
+                        <li>Keep your login credentials secure and confidential</li>
+                        <li>Be at least 18 years old or the age of majority in Cameroon</li>
+                        <li>Notify us immediately of any unauthorized account access</li>
+                    </ul>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">3.2 Account Responsibility</h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        You are responsible for all activities that occur under your account. We reserve the right to suspend or terminate accounts that violate these Terms or engage in fraudulent activity.
+                    </p>
+                </section>
+
+                <!-- Acceptable Use -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">4. Acceptable Use Policy</h2>
+                    
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">4.1 Permitted Uses</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        You may use our Service for legitimate financial assessment and credit monitoring purposes in accordance with these Terms.
+                    </p>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">4.2 Prohibited Activities</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        You agree not to:
+                    </p>
+                    <ul class="list-disc pl-6 text-gray-700 space-y-2">
+                        <li>Provide false, misleading, or fraudulent information</li>
+                        <li>Use the Service for any illegal or unauthorized purpose</li>
+                        <li>Attempt to gain unauthorized access to our systems</li>
+                        <li>Interfere with or disrupt the Service or servers</li>
+                        <li>Use automated systems to access the Service without permission</li>
+                        <li>Share your account credentials with third parties</li>
+                        <li>Reverse engineer or attempt to extract source code</li>
+                        <li>Violate any applicable laws or regulations</li>
+                    </ul>
+                </section>
+
+                <!-- Financial Information -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">5. Financial Information and Data Accuracy</h2>
+                    
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">5.1 Information Accuracy</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        You represent and warrant that all financial information you provide is accurate, complete, and current. Inaccurate information may result in incorrect credit assessments and could affect your financial opportunities.
+                    </p>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">5.2 Data Sources</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        Our credit scoring algorithms may incorporate data from various sources, including:
+                    </p>
+                    <ul class="list-disc pl-6 text-gray-700 space-y-2">
+                        <li>Information you directly provide</li>
+                        <li>Mobile money transaction histories (with your consent)</li>
+                        <li>Banking and financial institution records</li>
+                        <li>Credit bureau reports and public records</li>
+                        <li>Utility and service payment histories</li>
+                    </ul>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">5.3 Consent for Data Access</h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        By using our Service, you consent to our accessing and analyzing your financial data from authorized sources for credit assessment purposes. You may withdraw this consent at any time, which may limit our ability to provide certain services.
+                    </p>
+                </section>
+
+                <!-- Credit Scores and Reports -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">6. Credit Scores and Reports</h2>
+                    
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">6.1 Score Accuracy</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        While we strive to provide accurate credit scores, we cannot guarantee their precision or completeness. Scores are estimates based on available data and our proprietary algorithms designed for the Cameroonian financial environment.
+                    </p>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">6.2 No Financial Advice</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        Our Service provides educational information and credit assessments but does not constitute financial, legal, or investment advice. You should consult with qualified professionals for personalized financial guidance.
+                    </p>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">6.3 Score Updates</h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        Credit scores may change based on new information and updated financial behavior. We update scores periodically, but real-time accuracy cannot be guaranteed.
+                    </p>
+                </section>
+
+                <!-- Third-Party Services -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">7. Third-Party Services and Integration</h2>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        Our Service may integrate with third-party financial institutions, mobile money providers, and credit bureaus. These integrations are subject to separate terms and privacy policies. We are not responsible for the practices or content of third-party services.
+                    </p>
+                    <p class="text-gray-700 leading-relaxed">
+                        Links to third-party websites or services do not constitute endorsement. You access these services at your own risk and subject to their respective terms.
+                    </p>
+                </section>
+
+                <!-- Intellectual Property -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">8. Intellectual Property Rights</h2>
+                    
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">8.1 Our Property</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        The Service, including its algorithms, software, design, content, and trademarks, is owned by Kang FinTech Solutions and protected by intellectual property laws. You may not copy, modify, distribute, or create derivative works without our written permission.
+                    </p>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">8.2 Your Data</h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        You retain ownership of your personal and financial data. By using our Service, you grant us a limited license to process your data as described in our Privacy Policy and these Terms.
+                    </p>
+                </section>
+
+                <!-- Privacy and Data Protection -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">9. Privacy and Data Protection</h2>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        Your privacy is important to us. Our collection, use, and protection of your personal information is governed by our Privacy Policy, which is incorporated into these Terms by reference.
+                    </p>
+                    <p class="text-gray-700 leading-relaxed">
+                        We comply with applicable data protection laws in Cameroon and implement appropriate security measures to protect your information. However, no system is completely secure, and we cannot guarantee absolute security.
+                    </p>
+                </section>
+
+                <!-- Disclaimers -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">10. Disclaimers and Limitations of Liability</h2>
+                    
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">10.1 Service Disclaimer</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        The Service is provided "as is" and "as available" without warranties of any kind. We disclaim all warranties, express or implied, including but not limited to merchantability, fitness for a particular purpose, and non-infringement.
+                    </p>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">10.2 Limitation of Liability</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        To the maximum extent permitted by law, Kang FinTech Solutions shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of the Service.
+                    </p>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">10.3 Financial Decisions</h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        We are not responsible for financial decisions made based on our credit scores or recommendations. Users should conduct their own research and seek professional advice before making financial commitments.
+                    </p>
+                </section>
+
+                <!-- Indemnification -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">11. Indemnification</h2>
+                    <p class="text-gray-700 leading-relaxed">
+                        You agree to indemnify, defend, and hold harmless Kang FinTech Solutions and its affiliates from and against any claims, damages, losses, costs, and expenses arising from your use of the Service, violation of these Terms, or infringement of any rights of another party.
+                    </p>
+                </section>
+
+                <!-- Termination -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">12. Termination</h2>
+                    
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">12.1 Termination by You</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        You may terminate your account at any time by contacting us or using the account deletion feature in your dashboard.
+                    </p>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">12.2 Termination by Us</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        We may suspend or terminate your account immediately, without prior notice, for violation of these Terms, fraudulent activity, or any conduct that we determine is harmful to our Service or other users.
+                    </p>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">12.3 Effect of Termination</h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        Upon termination, your right to use the Service ceases immediately. We may retain certain information as required by law or for legitimate business purposes.
+                    </p>
+                </section>
+
+                <!-- Governing Law -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">13. Governing Law and Dispute Resolution</h2>
+                    
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">13.1 Applicable Law</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        These Terms are governed by the laws of Cameroon and applicable CEMAC regulations. Any disputes shall be resolved in accordance with Cameroonian law.
+                    </p>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">13.2 Dispute Resolution</h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        Before pursuing legal action, parties agree to attempt good faith negotiations to resolve disputes. If unsuccessful, disputes shall be resolved through binding arbitration in accordance with Cameroonian arbitration laws.
+                    </p>
+                </section>
+
+                <!-- Changes to Terms -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">14. Changes to Terms of Service</h2>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        We reserve the right to modify these Terms at any time. Material changes will be communicated via email or through our platform at least 30 days before taking effect.
+                    </p>
+                    <p class="text-gray-700 leading-relaxed">
+                        Your continued use of the Service after changes take effect constitutes acceptance of the modified Terms. If you disagree with changes, you must stop using the Service and may terminate your account.
+                    </p>
+                </section>
+
+                <!-- Contact Information -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">15. Contact Information</h2>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        For questions about these Terms or our Service, please contact us:
+                    </p>
+                    <div class="bg-blue-50 rounded-lg p-6 border border-blue-200">
+                        <div class="space-y-2">
+                            <p class="text-gray-800"><strong>Email:</strong> <a href="mailto:crediq@kangfintechsolutions.com" class="text-blue-600 hover:text-blue-800">crediq@kangfintechsolutions.com</a></p>
+                            <p class="text-gray-800"><strong>Contact Form:</strong> <a href="https://kangfintechsolutions.com/contact" target="_blank" class="text-blue-600 hover:text-blue-800">kangfintechsolutions.com/contact</a></p>
+                            <p class="text-gray-800"><strong>Company:</strong> Kang FinTech Solutions</p>
+                            <p class="text-gray-800"><strong>Platform:</strong> CrediQ Credit Scoring Platform</p>
+                            <p class="text-gray-800"><strong>Regulatory Compliance:</strong> BEAC and COBAC Standards</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Entire Agreement -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">16. Entire Agreement</h2>
+                    <p class="text-gray-700 leading-relaxed">
+                        These Terms, together with our Privacy Policy, constitute the entire agreement between you and Kang FinTech Solutions regarding the use of our Service. They supersede all prior agreements and understandings, whether written or oral.
+                    </p>
+                </section>
+
+                <!-- Severability -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">17. Severability</h2>
+                    <p class="text-gray-700 leading-relaxed">
+                        If any provision of these Terms is found to be unenforceable or invalid, the remaining provisions will continue in full force and effect. Invalid provisions will be replaced with valid provisions that most closely reflect our original intent.
+                    </p>
+                </section>
+            </div>
+
+            <!-- Back to Home -->
+            <div class="mt-12 text-center">
+                <a href="/" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg transition-colors font-medium inline-flex items-center">
+                    <i class="fas fa-home mr-2"></i>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 right-4 z-50 hidden">
+        <div id="toast-content" class="px-6 py-3 rounded-lg shadow-lg text-white">
+            <span id="toast-message">Success!</span>
+        </div>
+    </div>
+
+    <script>
+        // Navigation functionality
+        let currentUser = null;
+        let authToken = localStorage.getItem('auth_token');
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthStatus();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Mobile menu toggle
+            document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+            document.getElementById('close-mobile-menu').addEventListener('click', toggleMobileMenu);
+            
+            // Auth button listeners
+            document.getElementById('mobile-signin-btn').addEventListener('click', () => window.location.href = '/signin');
+            document.getElementById('mobile-signup-btn').addEventListener('click', () => window.location.href = '/signup');
+            document.getElementById('mobile-dashboard-btn').addEventListener('click', () => window.location.href = '/dashboard');
+            
+            // Logout buttons
+            document.getElementById('desktop-logout-btn').addEventListener('click', logout);
+            document.getElementById('mobile-logout-btn').addEventListener('click', logout);
+        }
+
+        async function checkAuthStatus() {
+            if (!authToken) {
+                showUnauthenticatedState();
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/users/me', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    currentUser = await response.json();
+                    showAuthenticatedState();
+                } else {
+                    localStorage.removeItem('auth_token');
+                    authToken = null;
+                    showUnauthenticatedState();
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                showUnauthenticatedState();
+            }
+        }
+
+        function showAuthenticatedState() {
+            // Desktop
+            document.getElementById('desktop-auth-buttons').classList.add('hidden');
+            document.getElementById('desktop-user-menu').classList.remove('hidden');
+            document.getElementById('desktop-user-name').textContent = currentUser.username;
+            
+            // Mobile
+            document.getElementById('mobile-auth-buttons').classList.add('hidden');
+            document.getElementById('mobile-user-menu').classList.remove('hidden');
+            document.getElementById('mobile-user-name').textContent = currentUser.username;
+        }
+
+        function showUnauthenticatedState() {
+            // Desktop
+            document.getElementById('desktop-auth-buttons').classList.remove('hidden');
+            document.getElementById('desktop-user-menu').classList.add('hidden');
+            
+            // Mobile
+            document.getElementById('mobile-auth-buttons').classList.remove('hidden');
+            document.getElementById('mobile-user-menu').classList.add('hidden');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function logout() {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('current_user');
+            authToken = null;
+            currentUser = null;
+            showToast('Logged out successfully', 'info');
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 1000);
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastContent = document.getElementById('toast-content');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            
+            toastContent.className = `px-6 py-3 rounded-lg shadow-lg text-white ${
+                type === 'success' ? 'bg-green-500' :
+                type === 'error' ? 'bg-red-500' :
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            }`;
+            
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

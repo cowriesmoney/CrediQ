@@ -602,6 +602,26 @@ async def assessment_page():
         # Fallback to main page if assessment.html doesn't exist
         return RedirectResponse(url="/", status_code=302)
 
+@app.get("/privacy", response_class=HTMLResponse)
+@app.head("/privacy")
+async def privacy_page():
+    """Serve privacy policy page"""
+    try:
+        with open("static/privacy.html", "r", encoding="utf-8") as f:
+            return HTMLResponse(content=f.read())
+    except FileNotFoundError:
+        return RedirectResponse(url="/", status_code=302)
+
+@app.get("/terms", response_class=HTMLResponse)
+@app.head("/terms")
+async def terms_page():
+    """Serve terms of service page"""
+    try:
+        with open("static/terms.html", "r", encoding="utf-8") as f:
+            return HTMLResponse(content=f.read())
+    except FileNotFoundError:
+        return RedirectResponse(url="/", status_code=302)
+
 if __name__ == "__main__":
     import uvicorn
     # Ensure we're using port 5000 as required by Replit

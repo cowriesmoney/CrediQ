@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - CrediQ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .auth-btn {
+            min-width: 48px;
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            text-decoration: none;
+            touch-action: manipulation;
+        }
+
+        .auth-btn:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+
+        .auth-btn-primary {
+            background-color: #2563eb;
+            color: white;
+            padding: 0.5rem 1.5rem;
+        }
+
+        .auth-btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .auth-btn-secondary {
+            border: 1px solid #2563eb;
+            color: #2563eb;
+            background-color: transparent;
+            padding: 0.5rem 1.5rem;
+        }
+
+        .auth-btn-secondary:hover {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .nav-btn-text { 
+            display: inline-block; 
+        }
+        .nav-btn-icon { 
+            display: none; 
+        }
+
+        @media (max-width: 767px) {
+            .nav-btn-text { 
+                display: none; 
+            }
+            .nav-btn-icon { 
+                display: inline-block; 
+            }
+            .auth-btn-primary,
+            .auth-btn-secondary {
+                padding: 0.75rem;
+                width: 48px;
+                height: 48px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center">
+                        <i class="fas fa-chart-line text-2xl text-blue-600 mr-3"></i>
+                        <span class="text-xl font-bold text-gray-800">CrediQ</span>
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <div id="desktop-auth-buttons" class="flex items-center space-x-3">
+                        <a href="/signin" class="auth-btn auth-btn-secondary">
+                            <span class="nav-btn-text">Sign In</span>
+                            <i class="fas fa-sign-in-alt nav-btn-icon"></i>
+                        </a>
+                        <a href="/signup" class="auth-btn auth-btn-primary">
+                            <span class="nav-btn-text">Sign Up</span>
+                            <i class="fas fa-user-plus nav-btn-icon"></i>
+                        </a>
+                    </div>
+                    
+                    <div id="desktop-user-menu" class="hidden flex items-center space-x-3">
+                        <span id="desktop-user-name" class="text-gray-700 font-medium"></span>
+                        <a href="/dashboard" class="auth-btn auth-btn-primary">
+                            <span class="nav-btn-text">Dashboard</span>
+                            <i class="fas fa-tachometer-alt nav-btn-icon"></i>
+                        </a>
+                        <button id="desktop-logout-btn" class="auth-btn auth-btn-secondary">
+                            <span class="nav-btn-text">Logout</span>
+                            <i class="fas fa-sign-out-alt nav-btn-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-gray-800 focus:outline-none focus:text-gray-800">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="hidden md:hidden fixed inset-0 z-40 bg-black bg-opacity-50">
+            <div class="fixed top-0 right-0 h-full w-64 bg-white shadow-xl transform transition-transform">
+                <div class="p-4">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Menu</h3>
+                        <button id="close-mobile-menu" class="text-gray-600 hover:text-gray-800">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Mobile Auth Buttons -->
+                    <div id="mobile-auth-buttons" class="space-y-3">
+                        <button id="mobile-signin-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg transition-colors font-medium">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+                        </button>
+                        <button id="mobile-signup-btn" class="w-full border border-blue-600 text-blue-600 hover:bg-blue-50 py-3 px-4 rounded-lg transition-colors font-medium">
+                            <i class="fas fa-user-plus mr-2"></i>Sign Up
+                        </button>
+                    </div>
+                    
+                    <!-- Mobile User Menu -->
+                    <div id="mobile-user-menu" class="hidden space-y-3">
+                        <div class="p-3 bg-gray-50 rounded-lg">
+                            <p class="text-sm text-gray-600">Signed in as</p>
+                            <p id="mobile-user-name" class="font-medium text-gray-800">User</p>
+                        </div>
+                        <button id="mobile-dashboard-btn" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg transition-colors font-medium">
+                            <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                        </button>
+                        <button id="mobile-logout-btn" class="w-full bg-red-600 hover:bg-red-700 text-white py-3 px-4 rounded-lg transition-colors font-medium">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-900 mb-4">Privacy Policy</h1>
+                <p class="text-gray-600">Effective Date: June 14, 2025</p>
+            </div>
+
+            <!-- Content -->
+            <div class="prose max-w-none">
+                <!-- Introduction -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">1. Introduction</h2>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        CrediQ, operated by Kang FinTech Solutions ("we," "our," or "us"), is committed to protecting your privacy and ensuring the security of your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our credit scoring platform and services.
+                    </p>
+                    <p class="text-gray-700 leading-relaxed">
+                        By using CrediQ, you consent to the data practices described in this policy. This policy applies to all users of our platform in Cameroon and complies with applicable data protection laws, including BEAC regulations and COBAC standards.
+                    </p>
+                </section>
+
+                <!-- Information We Collect -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">2. Information We Collect</h2>
+                    
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">2.1 Personal Information</h3>
+                    <ul class="list-disc pl-6 text-gray-700 mb-4 space-y-2">
+                        <li>Full name, email address, and phone number</li>
+                        <li>Date of birth and identification information</li>
+                        <li>Employment details and income information</li>
+                        <li>Banking and financial account information</li>
+                        <li>Mobile money transaction history (MTN, Orange Money)</li>
+                        <li>Utility bill payment records</li>
+                        <li>Location and residence information</li>
+                    </ul>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">2.2 Financial Data</h3>
+                    <ul class="list-disc pl-6 text-gray-700 mb-4 space-y-2">
+                        <li>Credit history and loan repayment records</li>
+                        <li>Current outstanding debts and obligations</li>
+                        <li>Savings and investment account information</li>
+                        <li>Business ownership and income sources</li>
+                        <li>Payment behavior and transaction patterns</li>
+                    </ul>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">2.3 Technical Information</h3>
+                    <ul class="list-disc pl-6 text-gray-700 space-y-2">
+                        <li>Device information and browser type</li>
+                        <li>IP address and location data</li>
+                        <li>Usage patterns and platform interactions</li>
+                        <li>Cookies and similar tracking technologies</li>
+                    </ul>
+                </section>
+
+                <!-- How We Use Information -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">3. How We Use Your Information</h2>
+                    <ul class="list-disc pl-6 text-gray-700 space-y-2">
+                        <li>Calculate and provide personalized credit scores</li>
+                        <li>Generate financial health assessments and recommendations</li>
+                        <li>Verify your identity and prevent fraud</li>
+                        <li>Improve our credit scoring algorithms and services</li>
+                        <li>Comply with regulatory requirements and legal obligations</li>
+                        <li>Communicate with you about your account and services</li>
+                        <li>Provide customer support and respond to inquiries</li>
+                        <li>Conduct research and analytics to enhance our platform</li>
+                    </ul>
+                </section>
+
+                <!-- Information Sharing -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">4. Information Sharing and Disclosure</h2>
+                    
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">4.1 Authorized Disclosures</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        We may share your information with:
+                    </p>
+                    <ul class="list-disc pl-6 text-gray-700 mb-4 space-y-2">
+                        <li>Financial institutions for credit assessment purposes</li>
+                        <li>BEAC and COBAC for regulatory compliance</li>
+                        <li>Third-party service providers who assist in our operations</li>
+                        <li>Credit bureaus and financial data aggregators</li>
+                        <li>Legal authorities when required by law</li>
+                    </ul>
+
+                    <h3 class="text-xl font-medium text-gray-800 mb-3">4.2 Your Consent</h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        We will not sell, rent, or trade your personal information to third parties for marketing purposes without your explicit consent. Any sharing for credit assessment purposes will be clearly disclosed and require your authorization.
+                    </p>
+                </section>
+
+                <!-- Data Security -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">5. Data Security</h2>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        We implement robust security measures to protect your personal and financial information:
+                    </p>
+                    <ul class="list-disc pl-6 text-gray-700 space-y-2">
+                        <li>End-to-end encryption for all data transmission</li>
+                        <li>Secure data storage with regular backups</li>
+                        <li>Multi-factor authentication and access controls</li>
+                        <li>Regular security audits and vulnerability assessments</li>
+                        <li>Compliance with international data security standards</li>
+                        <li>Employee training on data protection practices</li>
+                    </ul>
+                </section>
+
+                <!-- Your Rights -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">6. Your Rights and Choices</h2>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        You have the following rights regarding your personal information:
+                    </p>
+                    <ul class="list-disc pl-6 text-gray-700 space-y-2">
+                        <li><strong>Access:</strong> Request copies of your personal data</li>
+                        <li><strong>Correction:</strong> Update or correct inaccurate information</li>
+                        <li><strong>Deletion:</strong> Request deletion of your data (subject to legal requirements)</li>
+                        <li><strong>Portability:</strong> Obtain your data in a structured format</li>
+                        <li><strong>Opt-out:</strong> Withdraw consent for certain data processing activities</li>
+                        <li><strong>Complaint:</strong> File complaints with relevant data protection authorities</li>
+                    </ul>
+                </section>
+
+                <!-- Data Retention -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">7. Data Retention</h2>
+                    <p class="text-gray-700 leading-relaxed">
+                        We retain your personal information for as long as necessary to provide our services and comply with legal obligations. Financial data may be retained for up to 7 years as required by Cameroonian banking regulations. You may request data deletion, subject to our legal and regulatory obligations.
+                    </p>
+                </section>
+
+                <!-- International Transfers -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">8. International Data Transfers</h2>
+                    <p class="text-gray-700 leading-relaxed">
+                        Your data is primarily processed within Cameroon and the Central African Economic and Monetary Union (CEMAC). Any international transfers will be conducted with appropriate safeguards and in compliance with applicable data protection laws.
+                    </p>
+                </section>
+
+                <!-- Children's Privacy -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">9. Children's Privacy</h2>
+                    <p class="text-gray-700 leading-relaxed">
+                        CrediQ is not intended for individuals under 18 years of age. We do not knowingly collect personal information from children under 18. If we become aware that we have collected such information, we will take steps to delete it promptly.
+                    </p>
+                </section>
+
+                <!-- Updates to Privacy Policy -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">10. Updates to This Privacy Policy</h2>
+                    <p class="text-gray-700 leading-relaxed">
+                        We may update this Privacy Policy periodically to reflect changes in our practices or applicable laws. We will notify you of material changes via email or through our platform. The effective date at the top of this policy indicates when it was last updated.
+                    </p>
+                </section>
+
+                <!-- Contact Information -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">11. Contact Us</h2>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        If you have questions about this Privacy Policy or wish to exercise your rights, please contact us:
+                    </p>
+                    <div class="bg-blue-50 rounded-lg p-6 border border-blue-200">
+                        <div class="space-y-2">
+                            <p class="text-gray-800"><strong>Email:</strong> <a href="mailto:crediq@kangfintechsolutions.com" class="text-blue-600 hover:text-blue-800">crediq@kangfintechsolutions.com</a></p>
+                            <p class="text-gray-800"><strong>Contact Form:</strong> <a href="https://kangfintechsolutions.com/contact" target="_blank" class="text-blue-600 hover:text-blue-800">kangfintechsolutions.com/contact</a></p>
+                            <p class="text-gray-800"><strong>Company:</strong> Kang FinTech Solutions</p>
+                            <p class="text-gray-800"><strong>Platform:</strong> CrediQ Credit Scoring Platform</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Regulatory Compliance -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">12. Regulatory Compliance</h2>
+                    <p class="text-gray-700 leading-relaxed">
+                        CrediQ operates in compliance with Cameroonian data protection laws, BEAC regulations, and COBAC banking standards. We are committed to maintaining the highest standards of data protection and financial privacy as required by Central African regulatory authorities.
+                    </p>
+                </section>
+            </div>
+
+            <!-- Back to Home -->
+            <div class="mt-12 text-center">
+                <a href="/" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg transition-colors font-medium inline-flex items-center">
+                    <i class="fas fa-home mr-2"></i>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 right-4 z-50 hidden">
+        <div id="toast-content" class="px-6 py-3 rounded-lg shadow-lg text-white">
+            <span id="toast-message">Success!</span>
+        </div>
+    </div>
+
+    <script>
+        // Navigation functionality
+        let currentUser = null;
+        let authToken = localStorage.getItem('auth_token');
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthStatus();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Mobile menu toggle
+            document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+            document.getElementById('close-mobile-menu').addEventListener('click', toggleMobileMenu);
+            
+            // Auth button listeners
+            document.getElementById('mobile-signin-btn').addEventListener('click', () => window.location.href = '/signin');
+            document.getElementById('mobile-signup-btn').addEventListener('click', () => window.location.href = '/signup');
+            document.getElementById('mobile-dashboard-btn').addEventListener('click', () => window.location.href = '/dashboard');
+            
+            // Logout buttons
+            document.getElementById('desktop-logout-btn').addEventListener('click', logout);
+            document.getElementById('mobile-logout-btn').addEventListener('click', logout);
+        }
+
+        async function checkAuthStatus() {
+            if (!authToken) {
+                showUnauthenticatedState();
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/users/me', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    currentUser = await response.json();
+                    showAuthenticatedState();
+                } else {
+                    localStorage.removeItem('auth_token');
+                    authToken = null;
+                    showUnauthenticatedState();
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                showUnauthenticatedState();
+            }
+        }
+
+        function showAuthenticatedState() {
+            // Desktop
+            document.getElementById('desktop-auth-buttons').classList.add('hidden');
+            document.getElementById('desktop-user-menu').classList.remove('hidden');
+            document.getElementById('desktop-user-name').textContent = currentUser.username;
+            
+            // Mobile
+            document.getElementById('mobile-auth-buttons').classList.add('hidden');
+            document.getElementById('mobile-user-menu').classList.remove('hidden');
+            document.getElementById('mobile-user-name').textContent = currentUser.username;
+        }
+
+        function showUnauthenticatedState() {
+            // Desktop
+            document.getElementById('desktop-auth-buttons').classList.remove('hidden');
+            document.getElementById('desktop-user-menu').classList.add('hidden');
+            
+            // Mobile
+            document.getElementById('mobile-auth-buttons').classList.remove('hidden');
+            document.getElementById('mobile-user-menu').classList.add('hidden');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function logout() {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('current_user');
+            authToken = null;
+            currentUser = null;
+            showToast('Logged out successfully', 'info');
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 1000);
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastContent = document.getElementById('toast-content');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            
+            toastContent.className = `px-6 py-3 rounded-lg shadow-lg text-white ${
+                type === 'success' ? 'bg-green-500' :
+                type === 'error' ? 'bg-red-500' :
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            }`;
+            
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
