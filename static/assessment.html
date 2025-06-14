@@ -620,6 +620,18 @@
             box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
         }
         
+        .step-nav-btn.submit {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: 2px solid #059669;
+        }
+        
+        .step-nav-btn.submit:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+        
         .step-nav-btn:disabled {
             opacity: 0.4;
             cursor: not-allowed;
@@ -1265,6 +1277,10 @@
         <button type="button" id="next-step" class="step-nav-btn next">
             Next<i class="fas fa-chevron-right ml-2"></i>
         </button>
+        
+        <button type="submit" id="final-submit" class="step-nav-btn submit" style="display: none;">
+            <i class="fas fa-calculator mr-2"></i>Calculate Score
+        </button>
     </div>
 
     <!-- Loading Modal -->
@@ -1348,6 +1364,10 @@
             // Handle step navigation
             document.getElementById('next-step').addEventListener('click', nextStep);
             document.getElementById('prev-step').addEventListener('click', prevStep);
+            document.getElementById('final-submit').addEventListener('click', function(e) {
+                e.preventDefault();
+                handleFormSubmit(e);
+            });
             
             // Handle checkbox interactions
             document.getElementById('no-savings-business').addEventListener('change', function() {
@@ -1673,8 +1693,113 @@
         }
         
         function nextStep() {
+            // Validate current step before advancing
+            if (!validateCurrentStep()) {
+                return; // Don't advance if validation fails
+            }
+            
             if (window.currentStep < window.totalSteps) {
                 showStep(window.currentStep + 1);
+            }
+        }
+        
+        function validateCurrentStep() {
+            const currentCard = document.querySelector(`.form-card-item[data-step="${window.currentStep}"]`);
+            if (!currentCard) return true;
+            
+            const requiredInputs = currentCard.querySelectorAll('input[required], select[required]');
+            const emptyFields = [];
+            
+            requiredInputs.forEach(input => {
+                if (!input.value.trim()) {
+                    emptyFields.push(getFieldLabel(input));
+                    input.classList.add('border-red-500');
+                    input.classList.remove('border-gray-300');
+                } else {
+                    input.classList.remove('border-red-500');
+                    input.classList.add('border-gray-300');
+                }
+            });
+            
+            if (emptyFields.length > 0) {
+                showValidationError(`Please complete all required fields in Step ${window.currentStep}:`, emptyFields);
+                return false;
+            }
+            
+            return true;
+        }
+        
+        function getFieldLabel(input) {
+            const label = input.previousElementSibling;
+            if (label && label.tagName === 'LABEL') {
+                return label.textContent.replace(' *', '');
+            }
+            return input.name || input.id || 'Unknown field';
+        }
+        
+        function showValidationError(message, fields) {
+            const errorHtml = `
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+                    <div class="flex items-center mb-2">
+                        <i class="fas fa-exclamation-triangle text-red-500 mr-2"></i>
+                        <h4 class="text-red-800 font-semibold">${message}</h4>
+                    </div>
+                    <ul class="text-red-700 text-sm ml-6">
+                        ${fields.map(field => `<li>• ${field}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            showToast('Please complete all required fields before proceeding', 'error');
+            
+            // Also show inline validation
+            const currentCard = document.querySelector(`.form-card-item[data-step="${window.currentStep}"]`);
+            let existingError = currentCard.querySelector('.validation-error');
+            if (existingError) {
+                existingError.remove();
+            }
+            
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'validation-error';
+            errorDiv.innerHTML = errorHtml;
+            currentCard.querySelector('.form-card-content').insertBefore(errorDiv, currentCard.querySelector('.form-card-content').firstChild);
+            
+            // Remove error after 5 seconds
+            setTimeout(() => {
+                if (errorDiv.parentNode) {
+                    errorDiv.remove();
+                }
+            }, 5000);
+        }
+        
+        function validateAllSteps() {
+            for (let step = 1; step <= window.totalSteps; step++) {
+                const currentStepBackup = window.currentStep;
+                window.currentStep = step;
+                
+                if (!validateCurrentStep()) {
+                    window.currentStep = currentStepBackup;
+                    showStep(step); // Go to the incomplete step
+                    return false;
+                }
+                
+                window.currentStep = currentStepBackup;
+            }
+            return true;
+        }
+        
+        function goToIncompleteStep() {
+            for (let step = 1; step <= window.totalSteps; step++) {
+                const card = document.querySelector(`.form-card-item[data-step="${step}"]`);
+                if (!card) continue;
+                
+                const requiredInputs = card.querySelectorAll('input[required], select[required]');
+                const hasEmptyFields = Array.from(requiredInputs).some(input => !input.value.trim());
+                
+                if (hasEmptyFields) {
+                    showStep(step);
+                    return;
+                }
             }
         }
         
@@ -1694,6 +1819,11 @@
 
         async function handleFormSubmit(e) {
             e.preventDefault();
+            
+            // Validate all steps before submission
+            if (!validateAllSteps()) {
+                return;
+            }
             
             const formData = new FormData(e.target);
             const data = {};
@@ -1716,12 +1846,14 @@
             if (!data.savings_account) data.savings_account = false;
             if (!data.business_ownership) data.business_ownership = false;
             
-            // Validate required fields
+            // Final validation of required fields
             const requiredFields = ['monthly_income', 'age', 'loan_repayment_history', 'mobile_money_usage', 'utility_bill_consistency'];
             const missingFields = requiredFields.filter(field => !data[field]);
             
             if (missingFields.length > 0) {
-                showToast('Please fill in all required fields', 'error');
+                showToast('Please complete all required fields before submitting', 'error');
+                // Go back to first incomplete step
+                goToIncompleteStep();
                 return;
             }
             
