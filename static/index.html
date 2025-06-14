@@ -74,6 +74,18 @@
         .progress-bar {
             transition: width 0.5s ease;
         }
+        
+        .mobile-nav-visible {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .touch-target {
+                min-height: 44px;
+                min-width: 44px;
+            }
+        }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
@@ -81,37 +93,52 @@
     <nav class="bg-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0">
-                        <i class="fas fa-chart-line text-2xl text-blue-600 mr-3"></i>
-                        <span class="text-2xl font-bold text-gray-800">CrediQ</span>
-                    </div>
+                <!-- Logo -->
+                <div class="flex items-center flex-shrink-0">
+                    <i class="fas fa-chart-line text-xl sm:text-2xl text-blue-600 mr-2 sm:mr-3"></i>
+                    <span class="text-xl sm:text-2xl font-bold text-gray-800">CrediQ</span>
                 </div>
                 
+                <!-- Mobile and Desktop Navigation -->
                 <div class="flex items-center">
-                    <!-- Mobile Menu Button -->
-                    <button id="mobile-menu-btn" class="md:hidden bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg transition-colors mr-2">
-                        <i class="fas fa-bars text-lg"></i>
-                    </button>
+                    <!-- Mobile Auth Buttons (Visible on small screens) -->
+                    <div id="mobile-auth-buttons" class="flex md:hidden space-x-2">
+                        <button id="mobile-signin-btn-nav" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg transition-colors text-sm font-medium touch-manipulation">
+                            <i class="fas fa-sign-in-alt"></i>
+                        </button>
+                        <button id="mobile-signup-btn-nav" class="border border-blue-600 text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg transition-colors text-sm font-medium touch-manipulation">
+                            <i class="fas fa-user-plus"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Mobile User Menu (Visible when authenticated) -->
+                    <div id="mobile-user-menu-nav" class="hidden md:hidden space-x-2">
+                        <button id="mobile-dashboard-btn-nav" class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg transition-colors text-sm font-medium touch-manipulation">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </button>
+                        <button id="mobile-logout-btn-nav" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg transition-colors text-sm font-medium touch-manipulation">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
                     
                     <!-- Desktop Auth Buttons -->
                     <div id="auth-buttons" class="hidden md:flex space-x-3">
-                        <button id="signin-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors whitespace-nowrap">
+                        <button id="signin-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors whitespace-nowrap touch-manipulation">
                             <i class="fas fa-sign-in-alt mr-2"></i>Sign In
                         </button>
-                        <button id="signup-btn" class="border border-blue-600 text-blue-600 hover:bg-blue-50 px-6 py-2 rounded-lg transition-colors whitespace-nowrap">
+                        <button id="signup-btn" class="border border-blue-600 text-blue-600 hover:bg-blue-50 px-6 py-2 rounded-lg transition-colors whitespace-nowrap touch-manipulation">
                             <i class="fas fa-user-plus mr-2"></i>Sign Up
                         </button>
                     </div>
                     
                     <!-- Desktop User Menu -->
-                    <div id="user-menu" class="hidden md:flex items-center space-x-4">
-                        <span id="user-name" class="text-gray-700 font-medium hidden sm:inline"></span>
-                        <button id="dashboard-btn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors whitespace-nowrap">
-                            <i class="fas fa-tachometer-alt mr-2"></i><span class="hidden sm:inline">Dashboard</span>
+                    <div id="user-menu" class="hidden md:flex items-center space-x-3">
+                        <span id="user-name" class="text-gray-700 font-medium hidden lg:inline"></span>
+                        <button id="dashboard-btn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors whitespace-nowrap touch-manipulation">
+                            <i class="fas fa-tachometer-alt mr-2"></i><span class="hidden lg:inline">Dashboard</span>
                         </button>
-                        <button id="logout-btn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors whitespace-nowrap">
-                            <i class="fas fa-sign-out-alt mr-2"></i><span class="hidden sm:inline">Logout</span>
+                        <button id="logout-btn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors whitespace-nowrap touch-manipulation">
+                            <i class="fas fa-sign-out-alt mr-2"></i><span class="hidden lg:inline">Logout</span>
                         </button>
                     </div>
                 </div>
@@ -553,8 +580,13 @@
             document.getElementById('logout-btn').addEventListener('click', logout);
             document.getElementById('dashboard-btn').addEventListener('click', () => window.location.href = '/dashboard');
             
-            // Mobile menu buttons
-            document.getElementById('mobile-menu-btn').addEventListener('click', openMobileMenu);
+            // Mobile navigation buttons
+            document.getElementById('mobile-signin-btn-nav').addEventListener('click', () => window.location.href = '/signin');
+            document.getElementById('mobile-signup-btn-nav').addEventListener('click', () => window.location.href = '/signup');
+            document.getElementById('mobile-logout-btn-nav').addEventListener('click', logout);
+            document.getElementById('mobile-dashboard-btn-nav').addEventListener('click', () => window.location.href = '/dashboard');
+            
+            // Mobile menu overlay buttons
             document.getElementById('close-mobile-menu').addEventListener('click', closeMobileMenu);
             document.getElementById('mobile-signin-btn').addEventListener('click', () => window.location.href = '/signin');
             document.getElementById('mobile-signup-btn').addEventListener('click', () => window.location.href = '/signup');
@@ -598,7 +630,9 @@
             const authButtons = document.getElementById('auth-buttons');
             const userMenu = document.getElementById('user-menu');
             const mobileAuthButtons = document.getElementById('mobile-auth-buttons');
-            const mobileUserMenu = document.getElementById('mobile-user-menu');
+            const mobileUserMenuNav = document.getElementById('mobile-user-menu-nav');
+            const mobileAuthButtonsOverlay = document.getElementById('mobile-auth-buttons');
+            const mobileUserMenuOverlay = document.getElementById('mobile-user-menu');
             const saveScoreBtn = document.getElementById('save-score-btn');
 
             if (isAuthenticated && currentUser) {
@@ -608,10 +642,19 @@
                 userMenu.classList.add('md:flex');
                 document.getElementById('user-name').textContent = currentUser.username;
                 
-                // Mobile UI
+                // Mobile Navigation UI
                 mobileAuthButtons.classList.add('hidden');
-                mobileUserMenu.classList.remove('hidden');
-                document.getElementById('mobile-user-name').textContent = currentUser.username;
+                mobileUserMenuNav.classList.remove('hidden');
+                mobileUserMenuNav.classList.add('flex');
+                
+                // Mobile Overlay UI
+                if (mobileAuthButtonsOverlay) {
+                    mobileAuthButtonsOverlay.classList.add('hidden');
+                }
+                if (mobileUserMenuOverlay) {
+                    mobileUserMenuOverlay.classList.remove('hidden');
+                    document.getElementById('mobile-user-name').textContent = currentUser.username;
+                }
                 
                 if (saveScoreBtn) {
                     saveScoreBtn.classList.remove('hidden');
@@ -623,9 +666,19 @@
                 userMenu.classList.add('hidden');
                 userMenu.classList.remove('md:flex');
                 
-                // Mobile UI
+                // Mobile Navigation UI
                 mobileAuthButtons.classList.remove('hidden');
-                mobileUserMenu.classList.add('hidden');
+                mobileAuthButtons.classList.add('flex');
+                mobileUserMenuNav.classList.add('hidden');
+                mobileUserMenuNav.classList.remove('flex');
+                
+                // Mobile Overlay UI
+                if (mobileAuthButtonsOverlay) {
+                    mobileAuthButtonsOverlay.classList.remove('hidden');
+                }
+                if (mobileUserMenuOverlay) {
+                    mobileUserMenuOverlay.classList.add('hidden');
+                }
                 
                 if (saveScoreBtn) {
                     saveScoreBtn.classList.add('hidden');
