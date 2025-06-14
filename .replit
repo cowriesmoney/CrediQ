@@ -5,7 +5,7 @@ channel = "stable-24_05"
 packages = ["glibcLocales", "libxcrypt"]
 
 [workflows]
-runButton = "CrediQ Premium"
+runButton = "Project"
 
 [[workflows.workflow]]
 name = "Project"
@@ -23,6 +23,10 @@ args = "Enhanced CrediQ"
 [[workflows.workflow.tasks]]
 task = "workflow.run"
 args = "Enhanced CrediQ Fixed"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "CrediQ Rebuilt"
 
 [[workflows.workflow]]
 name = "CrediQ Full Stack"
@@ -59,6 +63,15 @@ mode = "sequential"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python main.py"
+
+[[workflows.workflow]]
+name = "CrediQ Rebuilt"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python app.py"
+waitForPort = 8000
 
 [deployment]
 run = ["sh", "-c", "python -m pip install fastapi uvicorn python-multipart && python main.py"]

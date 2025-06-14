@@ -1,0 +1,539 @@
+"""
+CrediQ - Modern Credit Scoring Platform for Cameroon
+Complete rebuild with enhanced UI, robust database, and comprehensive API
+"""
+
+import os
+import json
+import asyncio
+from datetime import datetime, timedelta
+from typing import Dict, List, Optional, Any
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Depends, HTTPException, Request, Form, File, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import JSONResponse, HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, EmailStr
+from sqlalchemy import create_engine, Column, Integer, String, Float, Boolean, DateTime, Text, ForeignKey
+from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm import sessionmaker, Session, relationship
+from passlib.context import CryptContext
+from jose import JWTError, jwt
+import secrets
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Database setup
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://user:password@localhost/crediq")
+engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=300)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
+
+# Security setup
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+SECRET_KEY = os.getenv("SECRET_KEY", secrets.token_hex(32))
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
+
+security = HTTPBearer()
+
+# Database Models
+class User(Base):
+    __tablename__ = "users"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, unique=True, index=True, nullable=False)
+    email = Column(String, unique=True, index=True, nullable=False)
+    hashed_password = Column(String, nullable=False)
+    full_name = Column(String, nullable=True)
+    phone_number = Column(String, nullable=True)
+    is_active = Column(Boolean, default=True)
+    is_admin = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Relationships
+    credit_scores = relationship("CreditScore", back_populates="user")
+    user_profile = relationship("UserProfile", back_populates="user", uselist=False)
+
+class UserProfile(Base):
+    __tablename__ = "user_profiles"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    date_of_birth = Column(DateTime, nullable=True)
+    gender = Column(String, nullable=True)
+    region = Column(String, nullable=True)
+    city = Column(String, nullable=True)
+    occupation = Column(String, nullable=True)
+    employer = Column(String, nullable=True)
+    employment_years = Column(Float, nullable=True)
+    education_level = Column(String, nullable=True)
+    marital_status = Column(String, nullable=True)
+    dependents = Column(Integer, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Relationship
+    user = relationship("User", back_populates="user_profile")
+
+class CreditScore(Base):
+    __tablename__ = "credit_scores"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    score = Column(Integer, nullable=False)
+    category = Column(String, nullable=False)
+    
+    # Financial Data
+    monthly_income = Column(Float, nullable=False)
+    loan_repayment_history = Column(String, nullable=False)
+    mobile_money_usage = Column(String, nullable=False)
+    utility_bill_consistency = Column(String, nullable=False)
+    rent_payment_consistency = Column(String, nullable=True)
+    current_loans = Column(Text, nullable=True)
+    savings_frequency = Column(String, nullable=True)
+    banking_relationship_months = Column(Integer, nullable=True)
+    
+    # Enhanced Data
+    employment_years = Column(Float, nullable=True)
+    education_level = Column(Integer, nullable=True)
+    region = Column(String, nullable=True)
+    urban_rural = Column(String, nullable=True)
+    savings_account = Column(Boolean, default=False)
+    business_ownership = Column(Boolean, default=False)
+    
+    # Metadata
+    breakdown = Column(Text, nullable=False)  # JSON string
+    recommendations = Column(Text, nullable=False)  # JSON string
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    # Relationship
+    user = relationship("User", back_populates="credit_scores")
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    action = Column(String, nullable=False)
+    resource = Column(String, nullable=True)
+    details = Column(Text, nullable=True)
+    ip_address = Column(String, nullable=True)
+    user_agent = Column(String, nullable=True)
+    timestamp = Column(DateTime, default=datetime.utcnow)
+
+# Pydantic Models
+class UserCreate(BaseModel):
+    username: str = Field(..., min_length=3, max_length=50)
+    email: EmailStr
+    password: str = Field(..., min_length=8)
+    full_name: Optional[str] = None
+    phone_number: Optional[str] = None
+
+class UserLogin(BaseModel):
+    username: str
+    password: str
+
+class UserResponse(BaseModel):
+    id: int
+    username: str
+    email: str
+    full_name: Optional[str]
+    phone_number: Optional[str]
+    is_active: bool
+    created_at: datetime
+    
+    class Config:
+        from_attributes = True
+
+class CreditScoreRequest(BaseModel):
+    monthly_income: float = Field(..., gt=0)
+    age: int = Field(..., ge=18, le=100)
+    loan_repayment_history: str = Field(..., pattern="^(always_on_time|occasionally_late|often_late)$")
+    mobile_money_usage: str = Field(..., pattern="^(high|medium|low)$")
+    utility_bill_consistency: str = Field(..., pattern="^(always|sometimes|rarely)$")
+    rent_payment_consistency: Optional[str] = None
+    current_loans: Optional[str] = None
+    savings_frequency: Optional[str] = None
+    employment_years: Optional[float] = Field(None, ge=0)
+    education_level: Optional[int] = Field(None, ge=0, le=4)
+    banking_relationship_months: Optional[int] = Field(None, ge=0)
+    region: Optional[str] = None
+    urban_rural: Optional[str] = Field(None, pattern="^(urban|rural)$")
+    savings_account: bool = False
+    business_ownership: bool = False
+
+class CreditScoreResponse(BaseModel):
+    id: int
+    score: int
+    category: str
+    breakdown: Dict[str, Any]
+    recommendations: List[str]
+    created_at: datetime
+    
+    class Config:
+        from_attributes = True
+
+# Utility Functions
+def get_password_hash(password: str) -> str:
+    return pwd_context.hash(password)
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return pwd_context.verify(plain_password, hashed_password)
+
+def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
+    to_encode = data.copy()
+    if expires_delta:
+        expire = datetime.utcnow() + expires_delta
+    else:
+        expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security), db: Session = Depends(get_db)):
+    try:
+        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
+        username: str = payload.get("sub")
+        if username is None:
+            raise HTTPException(status_code=401, detail="Invalid authentication credentials")
+    except JWTError:
+        raise HTTPException(status_code=401, detail="Invalid authentication credentials")
+    
+    user = db.query(User).filter(User.username == username).first()
+    if user is None:
+        raise HTTPException(status_code=401, detail="User not found")
+    return user
+
+def calculate_credit_score(data: CreditScoreRequest) -> Dict[str, Any]:
+    """Enhanced credit scoring algorithm for Cameroon"""
+    
+    # Base scoring components (0-100 each)
+    payment_scores = {"always_on_time": 95, "occasionally_late": 70, "often_late": 40}
+    mobile_money_scores = {"high": 90, "medium": 75, "low": 50}
+    utility_scores = {"always": 85, "sometimes": 65, "rarely": 35}
+    
+    payment_score = payment_scores.get(data.loan_repayment_history, 50)
+    mobile_money_score = mobile_money_scores.get(data.mobile_money_usage, 50)
+    utility_score = utility_scores.get(data.utility_bill_consistency, 50)
+    
+    # Income score (scaled for Cameroon XAF)
+    income_score = min(100, (data.monthly_income / 500000) * 100)
+    
+    # Age factor
+    age_score = min(100, max(50, 70 + (data.age - 25) * 2))
+    
+    # Enhanced factors
+    employment_score = min(100, 60 + (data.employment_years or 2) * 8)
+    education_score = 60 + (data.education_level or 2) * 10
+    banking_score = min(100, 50 + (data.banking_relationship_months or 24) * 2)
+    
+    # Regional adjustments
+    regional_multipliers = {
+        "centre": 1.0, "littoral": 1.05, "west": 0.98, 
+        "northwest": 0.95, "southwest": 0.97, "adamawa": 0.93,
+        "north": 0.90, "far_north": 0.88, "east": 0.91, "south": 0.94
+    }
+    regional_multiplier = regional_multipliers.get(data.region or "centre", 1.0)
+    urban_multiplier = 1.02 if data.urban_rural == "urban" else 0.98
+    
+    # Calculate weighted scores
+    base_score = (
+        payment_score * 0.35 +
+        mobile_money_score * 0.25 +
+        utility_score * 0.20 +
+        income_score * 0.20
+    )
+    
+    enhanced_score = (
+        age_score * 0.25 +
+        employment_score * 0.25 +
+        education_score * 0.20 +
+        banking_score * 0.15 +
+        (90 if data.savings_account else 50) * 0.10 +
+        (85 if data.business_ownership else 60) * 0.05
+    )
+    
+    # Combine and adjust
+    combined_score = (base_score * 0.65 + enhanced_score * 0.35)
+    adjusted_score = combined_score * regional_multiplier * urban_multiplier
+    
+    # Scale to credit score range (300-850)
+    final_score = int(300 + (adjusted_score / 100) * 550)
+    final_score = max(300, min(850, final_score))
+    
+    # Determine category
+    if final_score >= 800:
+        category = "Excellent"
+    elif final_score >= 750:
+        category = "Very Good"
+    elif final_score >= 700:
+        category = "Good"
+    elif final_score >= 650:
+        category = "Fair"
+    else:
+        category = "Poor"
+    
+    # Generate breakdown
+    breakdown = {
+        "payment_history": payment_score,
+        "mobile_money": mobile_money_score,
+        "utility_bills": utility_score,
+        "income_stability": income_score,
+        "age_factor": age_score,
+        "employment": employment_score,
+        "education": education_score,
+        "banking_relationship": banking_score,
+        "regional_adjustment": regional_multiplier,
+        "location_type": urban_multiplier
+    }
+    
+    # Generate recommendations
+    recommendations = []
+    if payment_score < 80:
+        recommendations.append("Improve loan repayment consistency to boost your credit score")
+    if mobile_money_score < 75:
+        recommendations.append("Increase mobile money usage for better financial activity tracking")
+    if utility_score < 70:
+        recommendations.append("Pay utility bills on time to demonstrate reliability")
+    if income_score < 60:
+        recommendations.append("Consider additional income sources to improve financial stability")
+    if not data.savings_account:
+        recommendations.append("Open a savings account to show financial planning")
+    if (data.banking_relationship_months or 0) < 12:
+        recommendations.append("Build longer banking relationships for better credit history")
+    
+    if not recommendations:
+        recommendations.append("Excellent financial profile! Maintain current habits for continued success")
+    
+    return {
+        "score": final_score,
+        "category": category,
+        "breakdown": breakdown,
+        "recommendations": recommendations
+    }
+
+# App Lifespan
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    Base.metadata.create_all(bind=engine)
+    logger.info("Database tables created")
+    
+    # Create demo user if not exists
+    db = SessionLocal()
+    try:
+        demo_user = db.query(User).filter(User.username == "demo_user").first()
+        if not demo_user:
+            demo_user = User(
+                username="demo_user",
+                email="demo@crediq.com",
+                hashed_password=get_password_hash("demo123"),
+                full_name="Demo User",
+                is_active=True
+            )
+            db.add(demo_user)
+            db.commit()
+            logger.info("Demo user created")
+    finally:
+        db.close()
+    
+    yield
+    
+    # Shutdown
+    logger.info("Application shutdown")
+
+# FastAPI App
+app = FastAPI(
+    title="CrediQ - Credit Scoring Platform",
+    description="Advanced credit scoring platform for Cameroon",
+    version="3.0.0",
+    lifespan=lifespan
+)
+
+# CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Static files
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+# API Routes
+@app.post("/api/register", response_model=UserResponse)
+async def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
+    """Register a new user"""
+    # Check if user exists
+    existing_user = db.query(User).filter(
+        (User.username == user_data.username) | (User.email == user_data.email)
+    ).first()
+    
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Username or email already registered")
+    
+    # Create user
+    hashed_password = get_password_hash(user_data.password)
+    user = User(
+        username=user_data.username,
+        email=user_data.email,
+        hashed_password=hashed_password,
+        full_name=user_data.full_name,
+        phone_number=user_data.phone_number
+    )
+    
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    
+    return user
+
+@app.post("/api/login")
+async def login_user(login_data: UserLogin, db: Session = Depends(get_db)):
+    """Authenticate user and return access token"""
+    user = db.query(User).filter(User.username == login_data.username).first()
+    
+    if not user or not verify_password(login_data.password, user.hashed_password):
+        raise HTTPException(status_code=401, detail="Incorrect username or password")
+    
+    if not user.is_active:
+        raise HTTPException(status_code=400, detail="Inactive user")
+    
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user.username}, expires_delta=access_token_expires
+    )
+    
+    return {
+        "access_token": access_token,
+        "token_type": "bearer",
+        "user": UserResponse.model_validate(user)
+    }
+
+@app.get("/api/me", response_model=UserResponse)
+async def get_current_user_info(current_user: User = Depends(get_current_user)):
+    """Get current user information"""
+    return current_user
+
+@app.post("/api/calculate-score", response_model=CreditScoreResponse)
+async def calculate_score(
+    score_data: CreditScoreRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Calculate credit score for authenticated user"""
+    # Calculate score
+    result = calculate_credit_score(score_data)
+    
+    # Save to database
+    credit_score = CreditScore(
+        user_id=current_user.id,
+        score=result["score"],
+        category=result["category"],
+        monthly_income=score_data.monthly_income,
+        loan_repayment_history=score_data.loan_repayment_history,
+        mobile_money_usage=score_data.mobile_money_usage,
+        utility_bill_consistency=score_data.utility_bill_consistency,
+        rent_payment_consistency=score_data.rent_payment_consistency,
+        current_loans=score_data.current_loans,
+        savings_frequency=score_data.savings_frequency,
+        employment_years=score_data.employment_years,
+        education_level=score_data.education_level,
+        banking_relationship_months=score_data.banking_relationship_months,
+        region=score_data.region,
+        urban_rural=score_data.urban_rural,
+        savings_account=score_data.savings_account,
+        business_ownership=score_data.business_ownership,
+        breakdown=json.dumps(result["breakdown"]),
+        recommendations=json.dumps(result["recommendations"])
+    )
+    
+    db.add(credit_score)
+    db.commit()
+    db.refresh(credit_score)
+    
+    # Create audit log
+    audit_log = AuditLog(
+        user_id=current_user.id,
+        action="CREDIT_SCORE_CALCULATED",
+        resource="credit_score",
+        details=f"Score: {result['score']}, Category: {result['category']}"
+    )
+    db.add(audit_log)
+    db.commit()
+    
+    return CreditScoreResponse(
+        id=credit_score.id,
+        score=result["score"],
+        category=result["category"],
+        breakdown=result["breakdown"],
+        recommendations=result["recommendations"],
+        created_at=credit_score.created_at
+    )
+
+@app.get("/api/credit-history")
+async def get_credit_history(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Get user's credit score history"""
+    scores = db.query(CreditScore).filter(
+        CreditScore.user_id == current_user.id
+    ).order_by(CreditScore.created_at.desc()).limit(10).all()
+    
+    return [
+        {
+            "id": score.id,
+            "score": score.score,
+            "category": score.category,
+            "created_at": score.created_at,
+            "breakdown": json.loads(score.breakdown) if score.breakdown else {},
+            "recommendations": json.loads(score.recommendations) if score.recommendations else []
+        }
+        for score in scores
+    ]
+
+# HTML Routes
+@app.get("/", response_class=HTMLResponse)
+async def home():
+    """Serve the main application"""
+    with open("static/index.html", "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
+
+@app.get("/signin", response_class=HTMLResponse)
+async def signin_page():
+    """Serve sign-in page"""
+    with open("static/signin.html", "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
+
+@app.get("/signup", response_class=HTMLResponse)
+async def signup_page():
+    """Serve sign-up page"""
+    with open("static/signup.html", "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
+
+@app.get("/dashboard", response_class=HTMLResponse)
+async def dashboard_page():
+    """Serve dashboard page"""
+    with open("static/dashboard.html", "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)

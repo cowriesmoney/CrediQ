@@ -3,226 +3,820 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CrediQ - Your Credit Score for Cameroon</title>
+    <title>CrediQ - Advanced Credit Scoring Platform</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://unpkg.com/feather-icons"></script>
-    <link rel="stylesheet" href="/static/style.css">
-    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-600: #2563eb;
+            --primary-700: #1d4ed8;
+            --success-500: #10b981;
+            --warning-500: #f59e0b;
+            --error-500: #ef4444;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .step-indicator {
+            transition: all 0.3s ease;
+        }
+
+        .step-indicator.active {
+            background: var(--primary-600);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .step-indicator.completed {
+            background: var(--success-500);
+            color: white;
+        }
+
+        .form-step {
+            display: none;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.4s ease;
+        }
+
+        .form-step.active {
+            display: block;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+    </style>
 </head>
-<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+<body class="bg-gray-50 min-h-screen">
     <!-- Navigation -->
-    <nav class="bg-white shadow-sm border-b border-gray-200">
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <div class="flex items-center">
                     <div class="flex-shrink-0">
-                        <h1 class="text-2xl font-bold text-indigo-600">CrediQ</h1>
-                    </div>
-                    <div class="ml-4">
-                        <span class="text-sm text-gray-500">Credit Score for Cameroon</span>
+                        <i class="fas fa-chart-line text-2xl text-blue-600 mr-3"></i>
+                        <span class="text-2xl font-bold text-gray-800">CrediQ</span>
                     </div>
                 </div>
+                
                 <div class="flex items-center space-x-4">
-                    <span class="text-sm text-gray-600">Powered by local financial data</span>
+                    <div id="auth-buttons" class="space-x-3">
+                        <button id="signin-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+                        </button>
+                        <button id="signup-btn" class="border border-blue-600 text-blue-600 hover:bg-blue-50 px-6 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-user-plus mr-2"></i>Sign Up
+                        </button>
+                    </div>
+                    
+                    <div id="user-menu" class="hidden items-center space-x-4">
+                        <span id="user-name" class="text-gray-700 font-medium"></span>
+                        <button id="dashboard-btn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                        </button>
+                        <button id="logout-btn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </nav>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <!-- Header Section -->
-        <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-gray-900 mb-2">Check Your Credit Score</h2>
-            <p class="text-lg text-gray-600">Get your personalized credit score based on Cameroon's financial landscape</p>
+    <!-- Hero Section -->
+    <section class="gradient-bg text-white py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="w-24 h-24 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-8 animate-float">
+                    <i class="fas fa-shield-alt text-4xl"></i>
+                </div>
+                <h1 class="text-5xl font-bold mb-6">Get Your Credit Score</h1>
+                <p class="text-xl mb-8 max-w-2xl mx-auto">Professional credit assessment for Cameroon with AI-powered insights and personalized recommendations</p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button id="start-assessment-btn" class="bg-white text-blue-600 px-8 py-4 rounded-lg font-semibold hover:bg-gray-100 transition-colors shadow-lg">
+                        <i class="fas fa-calculator mr-2"></i>Start Free Assessment
+                    </button>
+                    <button class="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors">
+                        <i class="fas fa-info-circle mr-2"></i>Learn More
+                    </button>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <!-- Input Form -->
-            <div class="bg-white rounded-2xl shadow-lg p-6">
-                <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-                    <i data-feather="edit-3" class="w-5 h-5 mr-2 text-indigo-600"></i>
-                    Your Financial Information
-                </h3>
+    <!-- Features Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Why Choose CrediQ?</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Advanced credit scoring designed specifically for Cameroon's financial landscape</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center p-6 card-hover bg-white rounded-xl shadow-lg">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-mobile-alt text-2xl text-blue-600"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Mobile Money Integration</h3>
+                    <p class="text-gray-600">Includes MTN Mobile Money and Orange Money transaction history for comprehensive assessment</p>
+                </div>
                 
-                <form id="creditForm" class="space-y-6">
-                    <!-- Monthly Income -->
-                    <div>
-                        <label for="monthlyIncome" class="block text-sm font-medium text-gray-700 mb-2">
-                            Monthly Income (XAF)
-                        </label>
-                        <div class="relative">
-                            <input type="number" id="monthlyIncome" name="monthly_income" 
-                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                                   placeholder="e.g., 250000" min="0" required>
-                            <div class="absolute right-3 top-3 text-gray-400">
-                                <i data-feather="dollar-sign" class="w-5 h-5"></i>
+                <div class="text-center p-6 card-hover bg-white rounded-xl shadow-lg">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-shield-check text-2xl text-green-600"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">BEAC Compliant</h3>
+                    <p class="text-gray-600">Compatible with BEAC regulations and COBAC standards for financial institutions</p>
+                </div>
+                
+                <div class="text-center p-6 card-hover bg-white rounded-xl shadow-lg">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-brain text-2xl text-purple-600"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">AI-Powered Insights</h3>
+                    <p class="text-gray-600">Advanced algorithms provide personalized recommendations for credit improvement</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Credit Assessment Form -->
+    <section id="assessment-section" class="py-16 bg-gray-50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">Credit Score Assessment</h2>
+                    <p class="text-gray-600">Complete the following steps to get your personalized credit score</p>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="step-indicator active w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold bg-gray-200 text-gray-600" data-step="1">1</div>
+                        <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold bg-gray-200 text-gray-600" data-step="2">2</div>
+                        <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold bg-gray-200 text-gray-600" data-step="3">3</div>
+                        <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold bg-gray-200 text-gray-600" data-step="4">4</div>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div id="progress-bar" class="progress-bar bg-blue-600 h-2 rounded-full" style="width: 25%"></div>
+                    </div>
+                </div>
+
+                <form id="credit-form" class="space-y-6">
+                    <!-- Step 1: Personal Information -->
+                    <div class="form-step active" data-step="1">
+                        <h3 class="text-xl font-semibold mb-6 flex items-center">
+                            <i class="fas fa-user mr-3 text-blue-600"></i>Personal Information
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Monthly Income (XAF)</label>
+                                <input type="number" id="monthly_income" required min="50000" step="10000" 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="e.g., 250,000">
                             </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Age</label>
+                                <input type="number" id="age" required min="18" max="100" 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="e.g., 30">
+                            </div>
+                        </div>
+                        <div class="flex justify-end mt-6">
+                            <button type="button" onclick="nextStep()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors">
+                                Next <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Loan Repayment History -->
-                    <div>
-                        <label for="loanRepayment" class="block text-sm font-medium text-gray-700 mb-2">
-                            Loan Repayment History
-                        </label>
-                        <select id="loanRepayment" name="loan_repayment_history" 
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
-                            <option value="">Select your repayment pattern</option>
-                            <option value="always_on_time">Always on time</option>
-                            <option value="occasionally_late">Occasionally late</option>
-                            <option value="often_late">Often late</option>
-                        </select>
+                    <!-- Step 2: Payment History -->
+                    <div class="form-step" data-step="2">
+                        <h3 class="text-xl font-semibold mb-6 flex items-center">
+                            <i class="fas fa-history mr-3 text-blue-600"></i>Payment History
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-3">Loan Repayment History</label>
+                                <div class="space-y-3">
+                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
+                                        <input type="radio" name="loan_repayment_history" value="always_on_time" required class="mr-4">
+                                        <div>
+                                            <div class="font-medium text-green-700">Always on time</div>
+                                            <div class="text-sm text-gray-500">Never missed payments</div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
+                                        <input type="radio" name="loan_repayment_history" value="occasionally_late" class="mr-4">
+                                        <div>
+                                            <div class="font-medium text-yellow-600">Occasionally late</div>
+                                            <div class="text-sm text-gray-500">Few late payments</div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
+                                        <input type="radio" name="loan_repayment_history" value="often_late" class="mr-4">
+                                        <div>
+                                            <div class="font-medium text-red-600">Often late</div>
+                                            <div class="text-sm text-gray-500">Frequent delays</div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between mt-6">
+                            <button type="button" onclick="prevStep()" class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 py-3 rounded-lg transition-colors">
+                                <i class="fas fa-arrow-left mr-2"></i>Previous
+                            </button>
+                            <button type="button" onclick="nextStep()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors">
+                                Next <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- Mobile Money Usage -->
-                    <div>
-                        <label for="mobileMoneyUsage" class="block text-sm font-medium text-gray-700 mb-2">
-                            Mobile Money Usage (MTN, Orange Money)
-                        </label>
-                        <select id="mobileMoneyUsage" name="mobile_money_usage" 
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
-                            <option value="">Select usage level</option>
-                            <option value="high">High - Daily transactions</option>
-                            <option value="medium">Medium - Weekly transactions</option>
-                            <option value="low">Low - Monthly or less</option>
-                        </select>
+                    <!-- Step 3: Financial Behavior -->
+                    <div class="form-step" data-step="3">
+                        <h3 class="text-xl font-semibold mb-6 flex items-center">
+                            <i class="fas fa-mobile-alt mr-3 text-blue-600"></i>Financial Behavior
+                        </h3>
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-3">Mobile Money Usage</label>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
+                                        <input type="radio" name="mobile_money_usage" value="high" required class="mr-3">
+                                        <div class="text-center">
+                                            <div class="font-medium text-green-600">High</div>
+                                            <div class="text-xs text-gray-500">Daily use</div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
+                                        <input type="radio" name="mobile_money_usage" value="medium" class="mr-3">
+                                        <div class="text-center">
+                                            <div class="font-medium text-yellow-600">Medium</div>
+                                            <div class="text-xs text-gray-500">Weekly use</div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
+                                        <input type="radio" name="mobile_money_usage" value="low" class="mr-3">
+                                        <div class="text-center">
+                                            <div class="font-medium text-red-600">Low</div>
+                                            <div class="text-xs text-gray-500">Rare use</div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-3">Utility Bill Consistency</label>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
+                                        <input type="radio" name="utility_bill_consistency" value="always" required class="mr-3">
+                                        <div class="text-center">
+                                            <div class="font-medium text-green-600">Always</div>
+                                            <div class="text-xs text-gray-500">On time</div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
+                                        <input type="radio" name="utility_bill_consistency" value="sometimes" class="mr-3">
+                                        <div class="text-center">
+                                            <div class="font-medium text-yellow-600">Sometimes</div>
+                                            <div class="text-xs text-gray-500">Occasional delays</div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
+                                        <input type="radio" name="utility_bill_consistency" value="rarely" class="mr-3">
+                                        <div class="text-center">
+                                            <div class="font-medium text-red-600">Rarely</div>
+                                            <div class="text-xs text-gray-500">Frequent delays</div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between mt-6">
+                            <button type="button" onclick="prevStep()" class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 py-3 rounded-lg transition-colors">
+                                <i class="fas fa-arrow-left mr-2"></i>Previous
+                            </button>
+                            <button type="button" onclick="nextStep()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors">
+                                Next <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- Utility Bill Consistency -->
-                    <div>
-                        <label for="utilityBills" class="block text-sm font-medium text-gray-700 mb-2">
-                            Utility Bill Payment (ENEO, CAMWATER)
-                        </label>
-                        <select id="utilityBills" name="utility_bill_consistency" 
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required>
-                            <option value="">Select payment consistency</option>
-                            <option value="always">Always on time</option>
-                            <option value="sometimes">Sometimes late</option>
-                            <option value="rarely">Rarely on time</option>
-                        </select>
+                    <!-- Step 4: Additional Information -->
+                    <div class="form-step" data-step="4">
+                        <h3 class="text-xl font-semibold mb-6 flex items-center">
+                            <i class="fas fa-plus-circle mr-3 text-blue-600"></i>Additional Information
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Employment Years</label>
+                                <input type="number" id="employment_years" min="0" step="0.5" 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="e.g., 3.5">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Education Level</label>
+                                <select id="education_level" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="0">No formal education</option>
+                                    <option value="1">Primary education</option>
+                                    <option value="2" selected>Secondary education</option>
+                                    <option value="3">Higher education</option>
+                                    <option value="4">Advanced degree</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Banking Relationship (Months)</label>
+                                <input type="number" id="banking_relationship_months" min="0" 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="e.g., 24">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Region</label>
+                                <select id="region" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="centre" selected>Centre</option>
+                                    <option value="littoral">Littoral</option>
+                                    <option value="west">West</option>
+                                    <option value="northwest">Northwest</option>
+                                    <option value="southwest">Southwest</option>
+                                    <option value="adamawa">Adamawa</option>
+                                    <option value="north">North</option>
+                                    <option value="far_north">Far North</option>
+                                    <option value="east">East</option>
+                                    <option value="south">South</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 space-y-4">
+                            <div class="flex items-center space-x-6">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" id="savings_account" class="mr-3 w-5 h-5 text-blue-600">
+                                    <span class="font-medium">I have a savings account</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" id="business_ownership" class="mr-3 w-5 h-5 text-blue-600">
+                                    <span class="font-medium">I own a business</span>
+                                </label>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-3">Location Type</label>
+                                <div class="flex space-x-6">
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="radio" name="urban_rural" value="urban" checked class="mr-3">
+                                        <span class="font-medium">Urban</span>
+                                    </label>
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="radio" name="urban_rural" value="rural" class="mr-3">
+                                        <span class="font-medium">Rural</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between mt-8">
+                            <button type="button" onclick="prevStep()" class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 py-3 rounded-lg transition-colors">
+                                <i class="fas fa-arrow-left mr-2"></i>Previous
+                            </button>
+                            <button type="submit" id="calculate-btn" class="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg transition-colors font-semibold">
+                                <i class="fas fa-calculator mr-2"></i>Calculate Score
+                            </button>
+                        </div>
                     </div>
-
-                    <button type="submit" 
-                            class="w-full bg-indigo-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-indigo-700 transition duration-200 flex items-center justify-center">
-                        <i data-feather="calculator" class="w-5 h-5 mr-2"></i>
-                        Calculate My Score
-                    </button>
                 </form>
             </div>
+        </div>
+    </section>
 
-            <!-- Results Dashboard -->
-            <div id="resultsSection" class="bg-white rounded-2xl shadow-lg p-6 hidden">
-                <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-                    <i data-feather="trending-up" class="w-5 h-5 mr-2 text-indigo-600"></i>
-                    Your Credit Score
-                </h3>
-
-                <!-- Score Display -->
+    <!-- Results Section -->
+    <section id="results-section" class="hidden py-16 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
                 <div class="text-center mb-8">
-                    <div class="relative inline-block">
-                        <canvas id="scoreGauge" width="200" height="200"></canvas>
-                        <div class="absolute inset-0 flex items-center justify-center">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">Your Credit Score</h2>
+                    <div class="flex justify-center items-center mb-6">
+                        <div id="score-circle" class="w-48 h-48 rounded-full flex items-center justify-center text-white shadow-2xl">
                             <div class="text-center">
-                                <div id="scoreValue" class="text-4xl font-bold text-gray-900">--</div>
-                                <div id="scoreCategory" class="text-sm font-medium text-gray-600">--</div>
+                                <div id="score-display" class="text-5xl font-bold">750</div>
+                                <div class="text-lg">Credit Score</div>
                             </div>
                         </div>
                     </div>
-                    <div class="mt-4">
-                        <span class="text-sm text-gray-500">Score Range: 0 - 850</span>
+                    <div class="text-center">
+                        <p id="score-category" class="text-2xl font-semibold mb-2 text-green-600">Very Good</p>
+                        <p id="score-description" class="text-gray-600">Your credit profile shows strong financial responsibility</p>
                     </div>
                 </div>
 
-                <!-- Score Breakdown -->
-                <div id="scoreBreakdown" class="space-y-4 mb-6">
-                    <!-- Breakdown items will be inserted here -->
+                <div id="score-breakdown" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Breakdown items will be populated by JavaScript -->
                 </div>
 
-                <!-- Recommendations -->
-                <div id="recommendationsSection" class="bg-blue-50 rounded-lg p-4">
-                    <h4 class="font-semibold text-gray-900 mb-2 flex items-center">
-                        <i data-feather="zap" class="w-4 h-4 mr-2 text-blue-600"></i>
-                        Recommendations
-                    </h4>
-                    <ul id="recommendationsList" class="space-y-1 text-sm text-gray-700">
-                        <!-- Recommendations will be inserted here -->
+                <div class="bg-blue-50 rounded-xl p-6 mb-8">
+                    <h3 class="text-xl font-semibold text-blue-900 mb-4">
+                        <i class="fas fa-lightbulb mr-2"></i>Recommendations
+                    </h3>
+                    <ul id="recommendations-list" class="space-y-2">
+                        <!-- Recommendations will be populated by JavaScript -->
                     </ul>
                 </div>
-            </div>
 
-            <!-- Loading State -->
-            <div id="loadingSection" class="bg-white rounded-2xl shadow-lg p-6 hidden">
-                <div class="text-center py-12">
-                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-                    <p class="text-gray-600">Calculating your credit score...</p>
-                </div>
-            </div>
-
-            <!-- Error State -->
-            <div id="errorSection" class="bg-white rounded-2xl shadow-lg p-6 hidden">
-                <div class="text-center py-8">
-                    <i data-feather="alert-circle" class="w-12 h-12 text-red-500 mx-auto mb-4"></i>
-                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Something went wrong</h3>
-                    <p id="errorMessage" class="text-gray-600 mb-4">Please try again later</p>
-                    <button onclick="resetForm()" class="bg-indigo-600 text-white py-2 px-4 rounded-lg hover:bg-indigo-700 transition duration-200">
-                        Try Again
+                <div class="text-center">
+                    <button onclick="resetForm()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg transition-colors mr-4">
+                        <i class="fas fa-redo mr-2"></i>Calculate Again
+                    </button>
+                    <button id="save-score-btn" class="hidden bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg transition-colors">
+                        <i class="fas fa-save mr-2"></i>Save to History
                     </button>
                 </div>
             </div>
         </div>
+    </section>
 
-        <!-- Info Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
-            <div class="bg-white rounded-xl shadow-sm p-6 text-center">
-                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <i data-feather="shield" class="w-6 h-6 text-green-600"></i>
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex justify-center items-center mb-4">
+                    <i class="fas fa-chart-line text-2xl mr-3"></i>
+                    <span class="text-2xl font-bold">CrediQ</span>
                 </div>
-                <h3 class="font-semibold text-gray-900 mb-2">Secure & Private</h3>
-                <p class="text-sm text-gray-600">Your financial data is processed securely and never stored</p>
+                <p class="text-gray-400 mb-2">© CrediQ. Powered by Kang FS & Cowries Money</p>
+                <p class="text-gray-500 text-sm">Compatible with BEAC regulations and COBAC</p>
             </div>
-            
-            <div class="bg-white rounded-xl shadow-sm p-6 text-center">
-                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <i data-feather="map-pin" class="w-6 h-6 text-blue-600"></i>
-                </div>
-                <h3 class="font-semibold text-gray-900 mb-2">Cameroon-Specific</h3>
-                <p class="text-sm text-gray-600">Tailored for local banks, mobile money, and utility providers</p>
-            </div>
-            
-            <div class="bg-white rounded-xl shadow-sm p-6 text-center">
-                <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <i data-feather="trending-up" class="w-6 h-6 text-purple-600"></i>
-                </div>
-                <h3 class="font-semibold text-gray-900 mb-2">Instant Results</h3>
-                <p class="text-sm text-gray-600">Get your credit score and recommendations immediately</p>
-            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 right-4 z-50 hidden">
+        <div class="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg">
+            <span id="toast-message">Success!</span>
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="bg-white border-t border-gray-200 mt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div class="text-center">
-                <p class="text-sm text-gray-500">
-                    CrediQ - Empowering financial inclusion in Cameroon
-                </p>
-                <p class="text-xs text-gray-400 mt-1">
-                    Compatible with BEAC regulations and local financial institutions
-                </p>
-            </div>
-        </div>
-    </footer>
-
-    <script src="/static/app.js"></script>
     <script>
-        // Initialize Feather icons
-        feather.replace();
-    </script>
+        // Global state
+        let currentStep = 1;
+        let currentUser = null;
+        let authToken = localStorage.getItem('auth_token');
 
-    <!-- Credit Footer -->
-    <footer class="text-center py-1">
-        <p class="text-sm text-white">From Kang FS & Cowries Money</p>
-    </footer>
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthStatus();
+            setupEventListeners();
+            
+            // Check for demo login
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('demo') === 'true') {
+                demoLogin();
+            }
+        });
+
+        function setupEventListeners() {
+            document.getElementById('signin-btn').addEventListener('click', () => window.location.href = '/signin');
+            document.getElementById('signup-btn').addEventListener('click', () => window.location.href = '/signup');
+            document.getElementById('logout-btn').addEventListener('click', logout);
+            document.getElementById('dashboard-btn').addEventListener('click', () => window.location.href = '/dashboard');
+            document.getElementById('start-assessment-btn').addEventListener('click', () => {
+                document.getElementById('assessment-section').scrollIntoView({ behavior: 'smooth' });
+            });
+            document.getElementById('credit-form').addEventListener('submit', handleFormSubmit);
+        }
+
+        function checkAuthStatus() {
+            if (authToken) {
+                const userData = localStorage.getItem('current_user');
+                if (userData) {
+                    currentUser = JSON.parse(userData);
+                    updateUI(true);
+                }
+            } else {
+                updateUI(false);
+            }
+        }
+
+        function updateUI(isAuthenticated) {
+            const authButtons = document.getElementById('auth-buttons');
+            const userMenu = document.getElementById('user-menu');
+            const saveScoreBtn = document.getElementById('save-score-btn');
+
+            if (isAuthenticated && currentUser) {
+                authButtons.classList.add('hidden');
+                userMenu.classList.remove('hidden');
+                userMenu.classList.add('flex');
+                document.getElementById('user-name').textContent = currentUser.username;
+                if (saveScoreBtn) {
+                    saveScoreBtn.classList.remove('hidden');
+                }
+            } else {
+                authButtons.classList.remove('hidden');
+                userMenu.classList.add('hidden');
+                userMenu.classList.remove('flex');
+                if (saveScoreBtn) {
+                    saveScoreBtn.classList.add('hidden');
+                }
+            }
+        }
+
+        function demoLogin() {
+            authToken = 'demo_token_123';
+            currentUser = {
+                id: 1,
+                username: 'demo_user',
+                email: 'demo@crediq.com',
+                full_name: 'Demo User'
+            };
+            localStorage.setItem('auth_token', authToken);
+            localStorage.setItem('current_user', JSON.stringify(currentUser));
+            updateUI(true);
+            showToast('Demo login successful!', 'success');
+        }
+
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('current_user');
+            updateUI(false);
+            showToast('Logged out successfully', 'info');
+            window.location.href = '/';
+        }
+
+        function nextStep() {
+            if (validateCurrentStep()) {
+                if (currentStep < 4) {
+                    // Hide current step
+                    document.querySelector(`.form-step[data-step="${currentStep}"]`).classList.remove('active');
+                    document.querySelector(`.step-indicator[data-step="${currentStep}"]`).classList.remove('active');
+                    document.querySelector(`.step-indicator[data-step="${currentStep}"]`).classList.add('completed');
+
+                    currentStep++;
+
+                    // Show next step
+                    document.querySelector(`.form-step[data-step="${currentStep}"]`).classList.add('active');
+                    document.querySelector(`.step-indicator[data-step="${currentStep}"]`).classList.add('active');
+
+                    // Update progress bar
+                    const progress = (currentStep / 4) * 100;
+                    document.getElementById('progress-bar').style.width = `${progress}%`;
+                }
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                // Hide current step
+                document.querySelector(`.form-step[data-step="${currentStep}"]`).classList.remove('active');
+                document.querySelector(`.step-indicator[data-step="${currentStep}"]`).classList.remove('active');
+
+                currentStep--;
+
+                // Show previous step
+                document.querySelector(`.form-step[data-step="${currentStep}"]`).classList.add('active');
+                document.querySelector(`.step-indicator[data-step="${currentStep}"]`).classList.remove('completed');
+                document.querySelector(`.step-indicator[data-step="${currentStep}"]`).classList.add('active');
+
+                // Update progress bar
+                const progress = (currentStep / 4) * 100;
+                document.getElementById('progress-bar').style.width = `${progress}%`;
+            }
+        }
+
+        function validateCurrentStep() {
+            const currentStepElement = document.querySelector(`.form-step[data-step="${currentStep}"]`);
+            const requiredFields = currentStepElement.querySelectorAll('input[required], select[required]');
+            
+            for (let field of requiredFields) {
+                if (field.type === 'radio') {
+                    const radioGroup = currentStepElement.querySelectorAll(`input[name="${field.name}"]`);
+                    const isChecked = Array.from(radioGroup).some(radio => radio.checked);
+                    if (!isChecked) {
+                        showToast('Please complete all required fields', 'error');
+                        return false;
+                    }
+                } else if (!field.value.trim()) {
+                    showToast('Please complete all required fields', 'error');
+                    field.focus();
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            if (!validateCurrentStep()) {
+                return;
+            }
+
+            const submitBtn = document.getElementById('calculate-btn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Calculating...';
+            submitBtn.disabled = true;
+
+            try {
+                const formData = {
+                    monthly_income: parseFloat(document.getElementById('monthly_income').value),
+                    age: parseInt(document.getElementById('age').value),
+                    loan_repayment_history: document.querySelector('input[name="loan_repayment_history"]:checked').value,
+                    mobile_money_usage: document.querySelector('input[name="mobile_money_usage"]:checked').value,
+                    utility_bill_consistency: document.querySelector('input[name="utility_bill_consistency"]:checked').value,
+                    employment_years: parseFloat(document.getElementById('employment_years').value) || null,
+                    education_level: parseInt(document.getElementById('education_level').value) || null,
+                    banking_relationship_months: parseInt(document.getElementById('banking_relationship_months').value) || null,
+                    region: document.getElementById('region').value || null,
+                    urban_rural: document.querySelector('input[name="urban_rural"]:checked').value,
+                    savings_account: document.getElementById('savings_account').checked,
+                    business_ownership: document.getElementById('business_ownership').checked
+                };
+
+                let result;
+                if (authToken && currentUser) {
+                    // Authenticated calculation
+                    const response = await fetch('/api/calculate-score', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        },
+                        body: JSON.stringify(formData)
+                    });
+
+                    if (response.ok) {
+                        result = await response.json();
+                    } else {
+                        throw new Error('Score calculation failed');
+                    }
+                } else {
+                    // Mock calculation for non-authenticated users
+                    result = mockCalculateScore(formData);
+                }
+
+                displayResults(result);
+                document.getElementById('results-section').classList.remove('hidden');
+                document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                console.error('Calculation error:', error);
+                showToast('Calculation failed. Please try again.', 'error');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        function mockCalculateScore(data) {
+            // Simple mock calculation for demo purposes
+            const score = Math.floor(Math.random() * 200) + 650;
+            let category = 'Fair';
+            
+            if (score >= 800) category = 'Excellent';
+            else if (score >= 750) category = 'Very Good';
+            else if (score >= 700) category = 'Good';
+            else if (score >= 650) category = 'Fair';
+            else category = 'Poor';
+
+            return {
+                id: Date.now(),
+                score: score,
+                category: category,
+                breakdown: {
+                    payment_history: 85,
+                    mobile_money: 78,
+                    utility_bills: 82,
+                    income_stability: 75,
+                    banking_relationship: 70
+                },
+                recommendations: [
+                    'Maintain consistent payment history',
+                    'Consider increasing mobile money usage',
+                    'Build longer banking relationships'
+                ],
+                created_at: new Date().toISOString()
+            };
+        }
+
+        function displayResults(result) {
+            // Update score display
+            document.getElementById('score-display').textContent = result.score;
+            document.getElementById('score-category').textContent = result.category;
+            
+            // Update score circle color
+            const scoreCircle = document.getElementById('score-circle');
+            let color = '#ef4444'; // red
+            if (result.score >= 800) color = '#10b981'; // green
+            else if (result.score >= 750) color = '#059669'; // dark green
+            else if (result.score >= 700) color = '#f59e0b'; // yellow
+            else if (result.score >= 650) color = '#f97316'; // orange
+            
+            scoreCircle.style.background = `linear-gradient(135deg, ${color}, ${color}dd)`;
+
+            // Update breakdown
+            const breakdownContainer = document.getElementById('score-breakdown');
+            breakdownContainer.innerHTML = '';
+            
+            Object.entries(result.breakdown).forEach(([key, value]) => {
+                const item = document.createElement('div');
+                item.className = 'bg-gray-50 p-4 rounded-lg text-center';
+                item.innerHTML = `
+                    <div class="text-2xl font-bold text-gray-800">${value}</div>
+                    <div class="text-sm text-gray-600 capitalize">${key.replace('_', ' ')}</div>
+                `;
+                breakdownContainer.appendChild(item);
+            });
+
+            // Update recommendations
+            const recommendationsList = document.getElementById('recommendations-list');
+            recommendationsList.innerHTML = '';
+            
+            result.recommendations.forEach(recommendation => {
+                const item = document.createElement('li');
+                item.className = 'flex items-start';
+                item.innerHTML = `
+                    <i class="fas fa-check-circle text-blue-500 mr-3 mt-1"></i>
+                    <span class="text-blue-800">${recommendation}</span>
+                `;
+                recommendationsList.appendChild(item);
+            });
+
+            // Update description
+            let description = 'Your credit profile needs improvement';
+            if (result.score >= 800) description = 'Outstanding credit profile with exceptional financial responsibility';
+            else if (result.score >= 750) description = 'Very strong credit profile with excellent payment history';
+            else if (result.score >= 700) description = 'Good credit profile with solid financial management';
+            else if (result.score >= 650) description = 'Fair credit profile with room for improvement';
+            
+            document.getElementById('score-description').textContent = description;
+        }
+
+        function resetForm() {
+            document.getElementById('credit-form').reset();
+            document.getElementById('results-section').classList.add('hidden');
+            
+            // Reset to first step
+            currentStep = 1;
+            document.querySelectorAll('.form-step').forEach(step => step.classList.remove('active'));
+            document.querySelectorAll('.step-indicator').forEach(indicator => {
+                indicator.classList.remove('active', 'completed');
+            });
+            
+            document.querySelector('.form-step[data-step="1"]').classList.add('active');
+            document.querySelector('.step-indicator[data-step="1"]').classList.add('active');
+            document.getElementById('progress-bar').style.width = '25%';
+            
+            document.getElementById('assessment-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            
+            // Update toast color based on type
+            const toastDiv = toast.querySelector('div');
+            toastDiv.className = `px-6 py-3 rounded-lg shadow-lg text-white ${
+                type === 'success' ? 'bg-green-500' :
+                type === 'error' ? 'bg-red-500' :
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            }`;
+            
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 5000);
+        }
+    </script>
 </body>
 </html>

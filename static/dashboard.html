@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CrediQ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .score-animation {
+            animation: scoreUp 2s ease-out;
+        }
+        
+        @keyframes scoreUp {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-chart-line text-2xl text-blue-600 mr-3"></i>
+                        <span class="text-2xl font-bold text-gray-800">CrediQ Dashboard</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <span id="user-name" class="text-gray-700 font-medium">Loading...</span>
+                    <button onclick="window.location.href='/'" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-home mr-2"></i>Home
+                    </button>
+                    <button id="logout-btn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Welcome Section -->
+        <div class="gradient-bg rounded-2xl p-8 text-white mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">Welcome back!</h1>
+                    <p class="text-blue-100">Here's your credit profile overview</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-sm text-blue-200">Last updated</div>
+                    <div id="last-updated" class="text-lg font-semibold">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-chart-line text-2xl text-green-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Current Score</p>
+                        <p id="current-score" class="text-2xl font-bold text-gray-900 score-animation">--</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-trophy text-2xl text-blue-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Credit Category</p>
+                        <p id="credit-category" class="text-2xl font-bold text-gray-900">--</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-history text-2xl text-purple-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Assessments</p>
+                        <p id="total-assessments" class="text-2xl font-bold text-gray-900">--</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-trend-up text-2xl text-yellow-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Score Change</p>
+                        <p id="score-change" class="text-2xl font-bold text-gray-900">--</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Score History Chart -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold text-gray-900">Score History</h3>
+                    <button onclick="loadCreditHistory()" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        <i class="fas fa-refresh mr-1"></i>Refresh
+                    </button>
+                </div>
+                <div class="h-64">
+                    <canvas id="scoreChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-6">Recent Activity</h3>
+                <div id="recent-activity" class="space-y-4">
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fas fa-clock text-3xl mb-4"></i>
+                        <p>Loading recent activity...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Credit Score Breakdown -->
+        <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <h3 class="text-xl font-bold text-gray-900 mb-6">Latest Score Breakdown</h3>
+            <div id="score-breakdown" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="text-center text-gray-500 py-8">
+                    <i class="fas fa-chart-pie text-3xl mb-4"></i>
+                    <p>No score data available</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <h3 class="text-xl font-bold text-gray-900 mb-6">Personalized Recommendations</h3>
+            <div id="recommendations" class="space-y-4">
+                <div class="text-center text-gray-500 py-8">
+                    <i class="fas fa-lightbulb text-3xl mb-4"></i>
+                    <p>Complete a credit assessment to get personalized recommendations</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="mt-8 text-center">
+            <button onclick="window.location.href='/#assessment-section'" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold mr-4 transition-colors">
+                <i class="fas fa-calculator mr-2"></i>New Assessment
+            </button>
+            <button onclick="exportData()" class="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors">
+                <i class="fas fa-download mr-2"></i>Export Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 right-4 z-50 hidden">
+        <div id="toast-content" class="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg">
+            <span id="toast-message">Success!</span>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let authToken = localStorage.getItem('auth_token');
+        let scoreChart = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthStatus();
+            loadDashboardData();
+        });
+
+        function checkAuthStatus() {
+            if (!authToken) {
+                window.location.href = '/signin';
+                return;
+            }
+
+            const userData = localStorage.getItem('current_user');
+            if (userData) {
+                currentUser = JSON.parse(userData);
+                document.getElementById('user-name').textContent = currentUser.username || 'User';
+            } else {
+                window.location.href = '/signin';
+            }
+        }
+
+        async function loadDashboardData() {
+            try {
+                await loadCreditHistory();
+                updateLastUpdated();
+            } catch (error) {
+                console.error('Dashboard loading error:', error);
+                showToast('Failed to load dashboard data', 'error');
+            }
+        }
+
+        async function loadCreditHistory() {
+            try {
+                const response = await fetch('/api/credit-history', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const history = await response.json();
+                    updateDashboardStats(history);
+                    updateScoreChart(history);
+                    updateRecentActivity(history);
+                    if (history.length > 0) {
+                        updateScoreBreakdown(history[0]);
+                        updateRecommendations(history[0]);
+                    }
+                } else if (response.status === 401) {
+                    window.location.href = '/signin';
+                } else {
+                    showToast('Failed to load credit history', 'error');
+                }
+            } catch (error) {
+                console.error('Credit history loading error:', error);
+                showToast('Failed to load credit history', 'error');
+            }
+        }
+
+        function updateDashboardStats(history) {
+            const currentScoreEl = document.getElementById('current-score');
+            const categoryEl = document.getElementById('credit-category');
+            const totalAssessmentsEl = document.getElementById('total-assessments');
+            const scoreChangeEl = document.getElementById('score-change');
+
+            if (history.length > 0) {
+                const latestScore = history[0];
+                currentScoreEl.textContent = latestScore.score;
+                categoryEl.textContent = latestScore.category;
+                totalAssessmentsEl.textContent = history.length;
+
+                // Calculate score change
+                if (history.length > 1) {
+                    const change = latestScore.score - history[1].score;
+                    scoreChangeEl.textContent = change > 0 ? `+${change}` : change.toString();
+                    scoreChangeEl.className = `text-2xl font-bold ${change >= 0 ? 'text-green-600' : 'text-red-600'}`;
+                } else {
+                    scoreChangeEl.textContent = 'New';
+                    scoreChangeEl.className = 'text-2xl font-bold text-blue-600';
+                }
+            } else {
+                currentScoreEl.textContent = 'No data';
+                categoryEl.textContent = 'No data';
+                totalAssessmentsEl.textContent = '0';
+                scoreChangeEl.textContent = '--';
+            }
+        }
+
+        function updateScoreChart(history) {
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            
+            if (scoreChart) {
+                scoreChart.destroy();
+            }
+
+            const labels = history.slice().reverse().map((_, index) => `Assessment ${index + 1}`);
+            const data = history.slice().reverse().map(item => item.score);
+
+            scoreChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Credit Score',
+                        data: data,
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 300,
+                            max: 850
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateRecentActivity(history) {
+            const activityContainer = document.getElementById('recent-activity');
+            
+            if (history.length === 0) {
+                activityContainer.innerHTML = `
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fas fa-clock text-3xl mb-4"></i>
+                        <p>No recent activity</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const recentItems = history.slice(0, 5);
+            activityContainer.innerHTML = recentItems.map((item, index) => `
+                <div class="flex items-center p-4 bg-gray-50 rounded-lg">
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-calculator text-blue-600"></i>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <div class="font-medium text-gray-900">Credit Score Assessment</div>
+                        <div class="text-sm text-gray-500">Score: ${item.score} (${item.category})</div>
+                    </div>
+                    <div class="text-sm text-gray-400">
+                        ${new Date(item.created_at).toLocaleDateString()}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateScoreBreakdown(latestScore) {
+            const breakdownContainer = document.getElementById('score-breakdown');
+            
+            if (!latestScore.breakdown) {
+                breakdownContainer.innerHTML = `
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fas fa-chart-pie text-3xl mb-4"></i>
+                        <p>No breakdown data available</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const breakdown = latestScore.breakdown;
+            breakdownContainer.innerHTML = Object.entries(breakdown).map(([key, value]) => `
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <div class="text-3xl font-bold text-gray-800">${Math.round(value)}</div>
+                    <div class="text-sm text-gray-600 capitalize mt-2">${key.replace('_', ' ')}</div>
+                    <div class="w-full bg-gray-200 rounded-full h-2 mt-3">
+                        <div class="bg-blue-600 h-2 rounded-full" style="width: ${value}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateRecommendations(latestScore) {
+            const recommendationsContainer = document.getElementById('recommendations');
+            
+            if (!latestScore.recommendations || latestScore.recommendations.length === 0) {
+                recommendationsContainer.innerHTML = `
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fas fa-lightbulb text-3xl mb-4"></i>
+                        <p>No recommendations available</p>
+                    </div>
+                `;
+                return;
+            }
+
+            recommendationsContainer.innerHTML = latestScore.recommendations.map(recommendation => `
+                <div class="flex items-start p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <i class="fas fa-lightbulb text-blue-600 mt-1 mr-3"></i>
+                    <p class="text-blue-800">${recommendation}</p>
+                </div>
+            `).join('');
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            document.getElementById('last-updated').textContent = now.toLocaleString();
+        }
+
+        function exportData() {
+            if (!authToken) {
+                showToast('Please sign in to export data', 'error');
+                return;
+            }
+
+            // Create a simple data export
+            const userData = {
+                user: currentUser,
+                exportDate: new Date().toISOString(),
+                note: 'Credit score data export from CrediQ'
+            };
+
+            const dataStr = JSON.stringify(userData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `crediq-data-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+
+            showToast('Data exported successfully', 'success');
+        }
+
+        document.getElementById('logout-btn').addEventListener('click', function() {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('current_user');
+            showToast('Logged out successfully', 'info');
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 1000);
+        });
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastContent = document.getElementById('toast-content');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            
+            toastContent.className = `px-6 py-3 rounded-lg shadow-lg text-white ${
+                type === 'success' ? 'bg-green-500' :
+                type === 'error' ? 'bg-red-500' :
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            }`;
+            
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
