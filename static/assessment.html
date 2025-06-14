@@ -1424,13 +1424,24 @@
             // Handle form submission
             form.addEventListener('submit', handleFormSubmit);
             
-            // Handle submit button click
+            // Handle submit button clicks with multiple selectors
             document.addEventListener('click', function(e) {
-                if (e.target && e.target.id === 'submit-assessment') {
+                if (e.target && (e.target.id === 'submit-assessment' || e.target.id === 'final-submit')) {
                     e.preventDefault();
+                    console.log('Submit button clicked:', e.target.id);
                     handleFormSubmit(e);
                 }
             });
+            
+            // Direct event listener for the main submit button
+            const submitAssessmentBtn = document.getElementById('submit-assessment');
+            if (submitAssessmentBtn) {
+                submitAssessmentBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Direct submit button click');
+                    handleFormSubmit(e);
+                });
+            }
             
             // Handle mobile menu with null safety
             const mobileMenuBtn = document.getElementById('mobile-menu-btn');
@@ -1712,6 +1723,12 @@
                 if (stepNumber === window.totalSteps) {
                     nextBtn.style.display = 'none';
                     finalSubmit.style.display = 'flex';
+                    // Make sure the final submit button triggers form submission
+                    finalSubmit.onclick = function(e) {
+                        e.preventDefault();
+                        console.log('Final submit button clicked');
+                        handleFormSubmit(e);
+                    };
                 } else {
                     nextBtn.style.display = 'flex';
                     finalSubmit.style.display = 'none';
@@ -1889,23 +1906,25 @@
         }
         
         function validateAllSteps() {
-            for (let step = 1; step <= window.totalSteps; step++) {
-                const currentStepBackup = window.currentStep;
-                window.currentStep = step;
+            // Only validate steps 1-5, as step 6 is the review step
+            for (let step = 1; step <= 5; step++) {
+                const card = document.querySelector(`.form-card-item[data-step="${step}"]`);
+                if (!card) continue;
                 
-                if (!validateCurrentStep()) {
-                    window.currentStep = currentStepBackup;
+                const requiredInputs = card.querySelectorAll('input[required], select[required]');
+                const hasEmptyFields = Array.from(requiredInputs).some(input => !input.value.trim());
+                
+                if (hasEmptyFields) {
                     showStep(step); // Go to the incomplete step
+                    showToast(`Please complete all required fields in Step ${step}`, 'error');
                     return false;
                 }
-                
-                window.currentStep = currentStepBackup;
             }
             return true;
         }
         
         function goToIncompleteStep() {
-            for (let step = 1; step <= window.totalSteps; step++) {
+            for (let step = 1; step <= 5; step++) { // Only check steps 1-5
                 const card = document.querySelector(`.form-card-item[data-step="${step}"]`);
                 if (!card) continue;
                 
@@ -1936,45 +1955,51 @@
         async function handleFormSubmit(e) {
             e.preventDefault();
             
+            console.log('Form submission started');
+            
             // Validate all steps before submission
             if (!validateAllSteps()) {
+                console.log('Validation failed');
                 return;
             }
             
-            const formData = new FormData(e.target);
-            const data = {};
+            console.log('Validation passed, collecting form data');
             
-            // Convert form data to object
-            for (let [key, value] of formData.entries()) {
-                if (value !== '') {
-                    if (key === 'monthly_income' || key === 'age' || key === 'employment_years' || 
-                        key === 'education_level' || key === 'banking_relationship_months') {
-                        data[key] = parseFloat(value);
-                    } else if (key === 'savings_account' || key === 'business_ownership') {
-                        data[key] = true;
-                    } else {
-                        data[key] = value;
-                    }
-                }
-            }
+            // Collect form data manually from all steps
+            const data = {
+                monthly_income: parseFloat(document.getElementById('monthly-income').value) || 0,
+                age: parseInt(document.getElementById('age').value) || 0,
+                employment_years: parseFloat(document.getElementById('employment-years').value) || 0,
+                education_level: parseInt(document.getElementById('education-level').value) || 0,
+                loan_repayment_history: document.getElementById('loan-repayment').value,
+                utility_bill_consistency: document.getElementById('utility-bills').value,
+                rent_payment_consistency: document.getElementById('rent-payment').value || null,
+                mobile_money_usage: document.getElementById('mobile-money').value,
+                current_loans: document.getElementById('current-loans').value || null,
+                savings_frequency: document.getElementById('savings-frequency').value || null,
+                banking_relationship_months: parseInt(document.getElementById('banking-relationship').value) || 0,
+                region: document.getElementById('region').value || null,
+                urban_rural: document.getElementById('urban-rural').value || null,
+                savings_account: document.getElementById('savings-account').checked,
+                business_ownership: document.getElementById('business-ownership').checked
+            };
             
-            // Set default values for checkboxes if not checked
-            if (!data.savings_account) data.savings_account = false;
-            if (!data.business_ownership) data.business_ownership = false;
+            console.log('Collected form data:', data);
             
             // Final validation of required fields
             const requiredFields = ['monthly_income', 'age', 'loan_repayment_history', 'mobile_money_usage', 'utility_bill_consistency'];
-            const missingFields = requiredFields.filter(field => !data[field]);
+            const missingFields = requiredFields.filter(field => !data[field] || data[field] === '');
             
             if (missingFields.length > 0) {
+                console.log('Missing required fields:', missingFields);
                 showToast('Please complete all required fields before submitting', 'error');
-                // Go back to first incomplete step
                 goToIncompleteStep();
                 return;
             }
             
             try {
                 showLoadingModal(true);
+                console.log('Sending request to calculate score...');
                 
                 const response = await fetch('/api/calculate-score', {
                     method: 'POST',
@@ -1985,16 +2010,24 @@
                     body: JSON.stringify(data)
                 });
                 
+                console.log('Response status:', response.status);
+                
                 if (response.ok) {
                     const result = await response.json();
+                    console.log('Score calculated successfully:', result);
                     showToast('Credit score calculated successfully!', 'success');
                     setTimeout(() => {
                         window.location.href = '/dashboard';
                     }, 1500);
                 } else if (response.status === 401) {
-                    window.location.href = '/signin';
+                    console.log('Unauthorized - redirecting to signin');
+                    showToast('Please sign in to calculate your credit score', 'error');
+                    setTimeout(() => {
+                        window.location.href = '/signin';
+                    }, 1000);
                 } else {
                     const error = await response.json();
+                    console.error('Server error:', error);
                     showToast(error.detail || 'Failed to calculate credit score', 'error');
                 }
             } catch (error) {
