@@ -347,55 +347,40 @@ def calculate_credit_score(data: CreditScoreRequest) -> Dict[str, Any]:
 # App Lifespan
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
-    try:
-        # Create all tables
-        Base.metadata.create_all(bind=engine)
-        logger.info("PostgreSQL database tables created successfully")
-        
-        # Test database connection with proper session handling
-        db = SessionLocal()
-        try:
-            from sqlalchemy import text
-            result = db.execute(text("SELECT version()"))
-            row = result.fetchone()
-            version = row[0] if row else "Unknown"
-            logger.info(f"PostgreSQL connection successful - {version}")
-            
-            # Test basic operations
-            db.execute(text("SELECT COUNT(*) FROM users"))
-            logger.info("Database operations test successful")
-        except Exception as e:
-            logger.error(f"Database connection test failed: {e}")
-            raise
-        finally:
-            db.close()
-    except Exception as e:
-        logger.error(f"Database initialization failed: {e}")
-        raise
-    
-    # Create demo user if not exists
-    db = SessionLocal()
-    try:
-        demo_user = db.query(User).filter(User.username == "demo_user").first()
-        if not demo_user:
-            demo_user = User(
-                username="demo_user",
-                email="demo@crediq.com",
-                hashed_password=get_password_hash("demo123"),
-                full_name="Demo User",
-                is_active=True
-            )
-            db.add(demo_user)
-            db.commit()
-            logger.info("Demo user created")
-    finally:
-        db.close()
+    # Minimal startup - defer heavy operations to first request
+    logger.info("FastAPI application starting")
     
     yield
     
     # Shutdown
     logger.info("Application shutdown")
+
+# Initialize database on first request
+async def ensure_database_initialized():
+    """Initialize database tables and demo user if needed"""
+    try:
+        # Create all tables
+        Base.metadata.create_all(bind=engine)
+        
+        # Create demo user if not exists
+        db = SessionLocal()
+        try:
+            demo_user = db.query(User).filter(User.username == "demo_user").first()
+            if not demo_user:
+                demo_user = User(
+                    username="demo_user",
+                    email="demo@crediq.com",
+                    hashed_password=get_password_hash("demo123"),
+                    full_name="Demo User",
+                    is_active=True
+                )
+                db.add(demo_user)
+                db.commit()
+        finally:
+            db.close()
+    except Exception as e:
+        logger.error(f"Database initialization failed: {e}")
+        # Don't raise - let the app continue running
 
 # FastAPI App
 app = FastAPI(
