@@ -170,10 +170,10 @@
                     localStorage.setItem('auth_token', data.access_token);
                     localStorage.setItem('current_user', JSON.stringify(data.user));
                     
-                    showToast('Login successful! Redirecting...', 'success');
+                    showToast('Login successful! Redirecting to dashboard...', 'success');
                     
                     setTimeout(() => {
-                        window.location.href = '/?demo=true';
+                        window.location.href = '/dashboard';
                     }, 1000);
                 } else {
                     const error = await response.json();

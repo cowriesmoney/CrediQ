@@ -648,51 +648,52 @@
             const userMenu = document.getElementById('user-menu');
             const mobileAuthButtons = document.getElementById('mobile-auth-buttons');
             const mobileUserMenuNav = document.getElementById('mobile-user-menu-nav');
-            const mobileAuthButtonsOverlay = document.getElementById('mobile-auth-buttons');
             const mobileUserMenuOverlay = document.getElementById('mobile-user-menu');
             const saveScoreBtn = document.getElementById('save-score-btn');
 
             if (isAuthenticated && currentUser) {
-                // Desktop UI
+                // Hide all authentication buttons
                 authButtons.classList.add('hidden');
+                mobileAuthButtons.classList.add('hidden');
+                
+                // Show user menus
                 userMenu.classList.remove('hidden');
                 userMenu.classList.add('md:flex');
-                document.getElementById('user-name').textContent = currentUser.username;
-                
-                // Mobile Navigation UI
-                mobileAuthButtons.classList.add('hidden');
                 mobileUserMenuNav.classList.remove('hidden');
                 mobileUserMenuNav.classList.add('flex');
                 
-                // Mobile Overlay UI
-                if (mobileAuthButtonsOverlay) {
-                    mobileAuthButtonsOverlay.classList.add('hidden');
+                // Update user names
+                const userNameElement = document.getElementById('user-name');
+                if (userNameElement) {
+                    userNameElement.textContent = currentUser.username;
                 }
+                
+                // Mobile overlay menu
                 if (mobileUserMenuOverlay) {
                     mobileUserMenuOverlay.classList.remove('hidden');
-                    document.getElementById('mobile-user-name').textContent = currentUser.username;
+                    const mobileUserNameElement = document.getElementById('mobile-user-name');
+                    if (mobileUserNameElement) {
+                        mobileUserNameElement.textContent = currentUser.username;
+                    }
                 }
                 
                 if (saveScoreBtn) {
                     saveScoreBtn.classList.remove('hidden');
                 }
             } else {
-                // Desktop UI
+                // Show authentication buttons
                 authButtons.classList.remove('hidden');
                 authButtons.classList.add('md:flex');
-                userMenu.classList.add('hidden');
-                userMenu.classList.remove('md:flex');
-                
-                // Mobile Navigation UI
                 mobileAuthButtons.classList.remove('hidden');
                 mobileAuthButtons.classList.add('flex');
+                
+                // Hide user menus
+                userMenu.classList.add('hidden');
+                userMenu.classList.remove('md:flex');
                 mobileUserMenuNav.classList.add('hidden');
                 mobileUserMenuNav.classList.remove('flex');
                 
-                // Mobile Overlay UI
-                if (mobileAuthButtonsOverlay) {
-                    mobileAuthButtonsOverlay.classList.remove('hidden');
-                }
+                // Hide mobile overlay menu
                 if (mobileUserMenuOverlay) {
                     mobileUserMenuOverlay.classList.add('hidden');
                 }
