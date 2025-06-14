@@ -1,9 +1,9 @@
-from fastapi import FastAPI, HTTPException, Depends, status, Response
+from fastapi import FastAPI, HTTPException, Depends, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from datetime import timedelta, datetime
+from datetime import timedelta
 from typing import Dict, List
 from pydantic import BaseModel
 import json
@@ -20,7 +20,7 @@ from models import (
     CreditScoreResponse, CreditScoreHistory, AdminUserResponse, 
     AdminScoreResponse, AdminStats, UserSettingsUpdate, UserSettingsResponse,
     UserProfileUpdate, AdminLogResponse, DataExportRequest, NotificationCreate,
-    NotificationResponse, GrowthSimulationRequest, GrowthSimulationResponse
+    NotificationResponse
 )
 
 app = FastAPI(title="CrediQ - Cameroon Credit Score Simulator")
@@ -659,35 +659,23 @@ async def simulate_credit_score(request: SimulatorRequest):
         raise HTTPException(status_code=500, detail=f"Simulation error: {str(e)}")
 
 @app.get("/")
-async def read_index(response: Response):
+async def read_index():
     """Serve the animated scorecard application"""
-    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    response.headers["Pragma"] = "no-cache"
-    response.headers["Expires"] = "0"
     return FileResponse('static/animated_scorecard.html')
 
 @app.get("/app")
-async def read_app(response: Response):
+async def read_app():
     """Serve the full CrediQ application"""
-    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    response.headers["Pragma"] = "no-cache"
-    response.headers["Expires"] = "0"
     return FileResponse('static/crediq_app.html')
 
 @app.get("/admin")
-async def read_admin(response: Response):
+async def read_admin():
     """Serve the admin dashboard"""
-    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    response.headers["Pragma"] = "no-cache"
-    response.headers["Expires"] = "0"
     return FileResponse('static/admin_dashboard.html')
 
 @app.get("/classic")
-async def read_classic(response: Response):
+async def read_classic():
     """Serve the classic application"""
-    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    response.headers["Pragma"] = "no-cache"
-    response.headers["Expires"] = "0"
     return FileResponse('static/app_full.html')
 
 @app.get("/enhanced")
@@ -695,170 +683,6 @@ async def read_enhanced():
     """Redirect to enhanced version on port 8001"""
     from fastapi.responses import RedirectResponse
     return RedirectResponse(url="http://localhost:8001", status_code=302)
-
-@app.post("/api/refresh-cache")
-async def refresh_cache():
-    """Force browser cache refresh"""
-    return {"message": "Cache refresh triggered", "timestamp": "2025-06-12T16:30:00Z"}
-
-@app.get("/simulator")
-async def read_simulator(response: Response):
-    """Serve the credit growth simulator"""
-    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    response.headers["Pragma"] = "no-cache"
-    response.headers["Expires"] = "0"
-    return FileResponse('static/credit_growth_simulator.html')
-
-@app.post("/api/growth-simulation", response_model=GrowthSimulationResponse)
-async def simulate_growth(
-    request: GrowthSimulationRequest,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    """Simulate credit score growth based on selected improvement actions"""
-    
-    # Get user's latest credit score
-    latest_score = db.query(CreditScore).filter(
-        CreditScore.user_id == current_user.id
-    ).order_by(CreditScore.created_at.desc()).first()
-    
-    if not latest_score:
-        raise HTTPException(status_code=404, detail="No credit score found. Please calculate your score first.")
-    
-    current_score = latest_score.score
-    
-    # Define action impacts and timelines
-    action_definitions = {
-        "payment_history": {
-            "name": "Improve Payment History",
-            "base_impact": 45 if current_score < 650 else 25,
-            "timeline_months": 3,
-            "description": "Set up automatic payments for all bills"
-        },
-        "mobile_money": {
-            "name": "Increase Mobile Money Usage", 
-            "base_impact": 20,
-            "timeline_months": 2,
-            "description": "Use MTN/Orange Money for daily transactions"
-        },
-        "utility_bills": {
-            "name": "Pay Utility Bills Consistently",
-            "base_impact": 35,
-            "timeline_months": 2,
-            "description": "Ensure ENEO, CAMWATER bills are always on time"
-        },
-        "income_stability": {
-            "name": "Stabilize Income Sources",
-            "base_impact": 30,
-            "timeline_months": 9,
-            "description": "Maintain consistent monthly income"
-        },
-        "savings": {
-            "name": "Build Emergency Savings",
-            "base_impact": 25,
-            "timeline_months": 18,
-            "description": "Save 3-6 months of expenses"
-        },
-        "debt_reduction": {
-            "name": "Reduce Outstanding Debt",  
-            "base_impact": 50 if current_score < 600 else 30,
-            "timeline_months": 12,
-            "description": "Pay down existing loans and credit"
-        }
-    }
-    
-    # Calculate projected scores over time
-    timeline = [0, 1, 3, 6, 12, 24]
-    projected_scores = {}
-    selected_action_details = []
-    
-    # Process selected actions
-    total_impact = 0
-    for action_id in request.actions:
-        if action_id in action_definitions:
-            action = action_definitions[action_id]
-            total_impact += action["base_impact"]
-            selected_action_details.append({
-                "id": action_id,
-                "name": action["name"],
-                "description": action["description"],
-                "impact": action["base_impact"],
-                "timeline_months": action["timeline_months"]
-            })
-    
-    # Generate month-by-month projections
-    for month in timeline:
-        cumulative_gain = 0
-        
-        for action_id in request.actions:
-            if action_id in action_definitions:
-                action = action_definitions[action_id]
-                
-                if month >= action["timeline_months"]:
-                    # Full impact achieved
-                    cumulative_gain += action["base_impact"]
-                elif month > 0:
-                    # Partial impact based on time elapsed
-                    progress_ratio = month / action["timeline_months"]
-                    cumulative_gain += action["base_impact"] * progress_ratio * 0.7
-        
-        # Apply diminishing returns for very high scores
-        if current_score + cumulative_gain > 800:
-            cumulative_gain *= 0.8
-        
-        projected_score = min(850, max(300, current_score + cumulative_gain))
-        projected_scores[f"{month}_months"] = round(projected_score)
-    
-    # Generate personalized recommendations
-    recommendations = []
-    
-    if current_score < 600:
-        recommendations.extend([
-            {
-                "type": "urgent",
-                "title": "Focus on Payment History",
-                "description": "Your biggest opportunity is establishing consistent payment patterns"
-            },
-            {
-                "type": "quick_win", 
-                "title": "Clear Outstanding Bills",
-                "description": "Pay any overdue utility or mobile money bills immediately"
-            }
-        ])
-    elif current_score < 700:
-        recommendations.extend([
-            {
-                "type": "improvement",
-                "title": "Diversify Credit Types",
-                "description": "Consider adding different types of credit accounts"
-            },
-            {
-                "type": "stability",
-                "title": "Build Savings Habits", 
-                "description": "Start saving regularly to show financial stability"
-            }
-        ])
-    else:
-        recommendations.extend([
-            {
-                "type": "optimization",
-                "title": "Maintain Excellence",
-                "description": "Continue current practices and avoid new debt"
-            },
-            {
-                "type": "growth",
-                "title": "Long-term Planning",
-                "description": "Focus on long-term financial goals and investments"
-            }
-        ])
-    
-    return GrowthSimulationResponse(
-        current_score=current_score,
-        projected_scores=projected_scores,
-        total_improvement=projected_scores["24_months"] - current_score,
-        selected_actions=selected_action_details,
-        recommendations=recommendations
-    )
 
 # User Settings and Profile Endpoints
 @app.get("/api/user/settings", response_model=UserSettingsResponse)
@@ -1156,302 +980,6 @@ async def initialize_demo_data(db: Session = Depends(get_db)):
         db.commit()
     
     return {"message": "Demo data initialized successfully"}
-
-# Mobile Money Integration Endpoints
-@app.post("/api/mobile-money/mtn/connect")
-async def connect_mtn_mobile_money(
-    phone_data: dict,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    """Connect MTN Mobile Money account"""
-    phone_number = phone_data.get("phone_number")
-    
-    if not phone_number:
-        raise HTTPException(status_code=400, detail="Phone number required")
-    
-    return {
-        "status": "connected",
-        "provider": "MTN",
-        "phone_number": phone_number,
-        "account_status": "verified",
-        "last_transaction": "2024-06-11 14:30:00",
-        "transaction_count": 45,
-        "average_monthly_volume": 125000,
-        "message": "MTN Mobile Money account connected successfully"
-    }
-
-@app.post("/api/mobile-money/orange/connect")
-async def connect_orange_money(
-    phone_data: dict,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    """Connect Orange Money account"""
-    phone_number = phone_data.get("phone_number")
-    
-    if not phone_number:
-        raise HTTPException(status_code=400, detail="Phone number required")
-    
-    return {
-        "status": "connected",
-        "provider": "Orange",
-        "phone_number": phone_number,
-        "account_status": "verified",
-        "last_transaction": "2024-06-11 16:45:00",
-        "transaction_count": 38,
-        "average_monthly_volume": 98000,
-        "message": "Orange Money account connected successfully"
-    }
-
-# Financial Tools
-@app.post("/api/tools/savings-calculator")
-async def savings_calculator(
-    calculation_data: dict,
-    current_user: User = Depends(get_current_user)
-):
-    """Calculate savings projections with Cameroon-specific parameters"""
-    monthly_amount = float(calculation_data.get("monthly_amount", 0))
-    duration_months = int(calculation_data.get("duration_months", 12))
-    interest_rate = float(calculation_data.get("interest_rate", 2.5))
-    
-    if monthly_amount <= 0:
-        raise HTTPException(status_code=400, detail="Monthly amount must be positive")
-    
-    total_saved = 0
-    monthly_breakdown = []
-    
-    for month in range(1, duration_months + 1):
-        total_saved += monthly_amount
-        monthly_interest = (total_saved * interest_rate / 100) / 12
-        total_saved += monthly_interest
-        
-        monthly_breakdown.append({
-            "month": month,
-            "deposit": monthly_amount,
-            "interest": round(monthly_interest, 2),
-            "total": round(total_saved, 2)
-        })
-    
-    total_deposits = monthly_amount * duration_months
-    interest_earned = total_saved - total_deposits
-    
-    return {
-        "calculation": {
-            "monthly_deposit": monthly_amount,
-            "duration_months": duration_months,
-            "interest_rate": interest_rate,
-            "total_deposits": total_deposits,
-            "interest_earned": round(interest_earned, 2),
-            "final_amount": round(total_saved, 2)
-        },
-        "monthly_breakdown": monthly_breakdown[-6:],
-        "recommendations": [
-            f"Save {monthly_amount:,.0f} XAF monthly to reach {total_saved:,.0f} XAF",
-            "Consider Afriland First Bank's savings account (2.5% annual)",
-            "Join a tontine group for additional savings discipline",
-            "Set up automatic transfers on payday for consistency"
-        ]
-    }
-
-@app.get("/api/tools/investment-guide")
-async def get_investment_guide(current_user: User = Depends(get_current_user)):
-    """Get comprehensive investment options for Cameroon"""
-    return {
-        "investment_options": [
-            {
-                "type": "Treasury Bonds (Government)",
-                "risk_level": "Very Low",
-                "expected_return": "3.5-4.5%",
-                "minimum_investment": 100000,
-                "currency": "XAF",
-                "description": "Cameroon government bonds issued by Ministry of Finance",
-                "pros": ["Government guaranteed", "Stable returns", "Tax advantages"],
-                "cons": ["Low returns", "Long-term commitment", "Inflation risk"],
-                "recommended_for": "Conservative investors seeking security"
-            },
-            {
-                "type": "Microfinance Investments",
-                "risk_level": "Medium",
-                "expected_return": "6-10%",
-                "minimum_investment": 25000,
-                "currency": "XAF",
-                "description": "Investments in microfinance institutions supporting SMEs",
-                "pros": ["Social impact", "Higher returns", "Support local economy"],
-                "cons": ["Credit risk", "Limited liquidity", "Regulatory changes"],
-                "recommended_for": "Impact-conscious investors"
-            },
-            {
-                "type": "Real Estate",
-                "risk_level": "Medium-High",
-                "expected_return": "8-15%",
-                "minimum_investment": 2000000,
-                "currency": "XAF",
-                "description": "Property investment in Douala, Yaoundé growth areas",
-                "pros": ["Inflation hedge", "Rental income", "Capital appreciation"],
-                "cons": ["High capital", "Illiquid", "Property taxes"],
-                "recommended_for": "Long-term wealth builders"
-            }
-        ],
-        "getting_started": [
-            "Emergency fund first (3-6 months expenses)",
-            "Assess risk tolerance and investment timeline",
-            "Start with government bonds for safety",
-            "Diversify across asset classes",
-            "Consult COSUMAF-licensed advisors"
-        ]
-    }
-
-@app.get("/api/tools/mobile-money-guide")
-async def get_mobile_money_guide(current_user: User = Depends(get_current_user)):
-    """Get comprehensive mobile money usage guide for Cameroon"""
-    return {
-        "providers": [
-            {
-                "name": "MTN Mobile Money",
-                "market_share": "65%",
-                "features": [
-                    "Send/Receive money",
-                    "Bill payments (ENEO, CAMWATER)",
-                    "Airtime purchase",
-                    "Merchant payments",
-                    "Bank transfers"
-                ],
-                "daily_limits": {
-                    "level_1": "50,000 XAF",
-                    "level_2": "200,000 XAF",
-                    "level_3": "1,000,000 XAF"
-                }
-            },
-            {
-                "name": "Orange Money",
-                "market_share": "30%",
-                "features": [
-                    "Money transfers",
-                    "Bill payments",
-                    "Airtime top-up",
-                    "Merchant payments",
-                    "Savings accounts"
-                ],
-                "daily_limits": {
-                    "basic": "50,000 XAF",
-                    "premium": "300,000 XAF",
-                    "gold": "2,000,000 XAF"
-                }
-            }
-        ],
-        "credit_score_impact": {
-            "positive_behaviors": [
-                "Regular bill payments via mobile money",
-                "Consistent money transfers",
-                "Maintaining positive balance",
-                "Using savings features"
-            ],
-            "negative_behaviors": [
-                "Failed transactions due to insufficient funds",
-                "Irregular usage patterns",
-                "Maxing out daily limits frequently"
-            ]
-        }
-    }
-
-# Data Export and Reporting
-@app.get("/api/user/export")
-async def export_user_data(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Export comprehensive user data in BEAC-compliant format"""
-    from fastapi.responses import Response
-    
-    scores = db.query(CreditScore).filter(CreditScore.user_id == current_user.id).order_by(CreditScore.created_at.desc()).all()
-    settings = db.query(UserSettings).filter(UserSettings.user_id == current_user.id).first()
-    
-    export_data = {
-        "user_profile": {
-            "user_id": current_user.id,
-            "username": current_user.username,
-            "email": current_user.email,
-            "account_type": "administrator" if current_user.is_admin else "standard_user",
-            "member_since": current_user.created_at.isoformat(),
-            "total_scores_calculated": len(scores)
-        },
-        "credit_history": [
-            {
-                "score_id": score.id,
-                "credit_score": score.score,
-                "score_category": score.category,
-                "calculation_date": score.created_at.isoformat()
-            }
-            for score in scores
-        ],
-        "export_metadata": {
-            "export_timestamp": datetime.utcnow().isoformat(),
-            "compliance_standard": "BEAC_CAMEROON_2024"
-        }
-    }
-    
-    export_json = json.dumps(export_data, indent=2, ensure_ascii=False)
-    filename = f"crediq_export_{current_user.username}_{datetime.utcnow().strftime('%Y%m%d')}.json"
-    
-    return Response(
-        content=export_json,
-        media_type="application/json",
-        headers={"Content-Disposition": f"attachment; filename={filename}"}
-    )
-
-@app.get("/api/user/credit-report")
-async def generate_credit_report(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Generate comprehensive credit report"""
-    from fastapi.responses import Response
-    
-    latest_score = db.query(CreditScore).filter(CreditScore.user_id == current_user.id).order_by(CreditScore.created_at.desc()).first()
-    
-    if not latest_score:
-        raise HTTPException(status_code=404, detail="No credit scores found")
-    
-    report_content = f"""
-CREDIQ CREDIT REPORT
-Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')}
-BEAC Compliant Credit Assessment for Cameroon
-
-USER INFORMATION
-Name: {current_user.username}
-Email: {current_user.email}
-Member Since: {current_user.created_at.strftime('%Y-%m-%d')}
-
-CREDIT SCORE SUMMARY
-Current Score: {latest_score.score}/850
-Category: {latest_score.category}
-Last Updated: {latest_score.created_at.strftime('%Y-%m-%d')}
-
-FINANCIAL PROFILE
-Monthly Income: {latest_score.monthly_income:,.0f} XAF
-Loan Repayment History: {latest_score.loan_repayment_history}
-Mobile Money Usage: {latest_score.mobile_money_usage}
-Utility Bill Consistency: {latest_score.utility_bill_consistency}
-
-Report ID: CR-{current_user.id}-{latest_score.id}-{datetime.utcnow().strftime('%Y%m%d')}
-"""
-    
-    filename = f"crediq_report_{current_user.username}_{datetime.utcnow().strftime('%Y%m%d')}.txt"
-    
-    return Response(
-        content=report_content,
-        media_type="text/plain",
-        headers={"Content-Disposition": f"attachment; filename={filename}"}
-    )
-
-@app.delete("/api/user/account")
-async def delete_user_account(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Permanently delete user account and all associated data"""
-    if current_user.is_admin:
-        raise HTTPException(status_code=400, detail="Administrator accounts cannot be self-deleted")
-    
-    db.query(UserSettings).filter(UserSettings.user_id == current_user.id).delete()
-    db.query(CreditScore).filter(CreditScore.user_id == current_user.id).delete()
-    db.query(AdminLog).filter(AdminLog.target_user_id == current_user.id).delete()
-    db.delete(current_user)
-    db.commit()
-    
-    return {"message": "Account successfully deleted"}
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)

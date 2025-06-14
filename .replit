@@ -1,20 +1,11 @@
-modules = ["python-3.11", "postgresql-16", "nodejs-20", "python3"]
+modules = ["python-3.11", "postgresql-16"]
 
 [nix]
 channel = "stable-24_05"
-packages = ["cargo", "glibcLocales", "libiconv", "libxcrypt", "nodejs", "rustc"]
+packages = ["glibcLocales", "libxcrypt"]
 
 [workflows]
 runButton = "Project"
-
-[[workflows.workflow]]
-name = "CrediQ Main App"
-author = 43398807
-mode = "sequential"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python main.py"
 
 [[workflows.workflow]]
 name = "Project"
@@ -23,23 +14,45 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "CrediQ Flask App"
+args = "CrediQ Full Stack"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Enhanced CrediQ"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Enhanced CrediQ Fixed"
 
 [[workflows.workflow]]
-name = "CrediQ Flask App"
+name = "CrediQ Full Stack"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "python run.py"
-waitForPort = 5000
+args = "python main.py"
+waitForPort = 8000
+
+[[workflows.workflow]]
+name = "Enhanced CrediQ"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python enhanced_main.py"
+waitForPort = 8000
+
+[[workflows.workflow]]
+name = "Enhanced CrediQ Fixed"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python enhanced_main_simplified.py"
+waitForPort = 8001
 
 [deployment]
 run = ["sh", "-c", "python -m pip install fastapi uvicorn python-multipart && python main.py"]
-
-[[ports]]
-localPort = 5000
-externalPort = 5000
 
 [[ports]]
 localPort = 8000

@@ -1826,14 +1826,14 @@
         document.addEventListener('DOMContentLoaded', () => {
             window.creditForm = new AnimatedCreditForm();
             
-            // Register service worker for PWA functionality (only once)
-            if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) {
+            // Register service worker for PWA functionality
+            if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('/static/sw.js')
                     .then(function(registration) {
                         console.log('Service Worker registered successfully');
                     })
                     .catch(function(error) {
-                        console.log('Service Worker registration failed:', error);
+                        console.log('Service Worker registration failed');
                     });
             }
             
@@ -2048,8 +2048,10 @@
     </script>
 
     <!-- Credit Footer -->
-    <div class="w-full text-center py-2 mt-auto">
-        <p class="text-xs text-gray-500">From Kang FS & Cowries Money</p>
-    </div>
+    <footer class="bg-gray-800 text-white py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm">From Kang FS & Cowries Money</p>
+        </div>
+    </footer>
 </body>
 </html>
