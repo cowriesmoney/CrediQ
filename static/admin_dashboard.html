@@ -28,22 +28,37 @@
             <div class="flex justify-between h-16">
                 <div class="flex items-center">
                     <div class="flex-shrink-0">
-                        <h1 class="text-white text-2xl font-bold">CrediQ Admin</h1>
+                        <h1 class="text-white text-xl md:text-2xl font-bold">CrediQ Admin</h1>
                     </div>
+                    <!-- Mobile Menu Button -->
+                    <button id="admin-mobile-menu-btn" class="md:hidden ml-4 text-white hover:text-blue-200 focus:outline-none">
+                        <i class="fas fa-bars text-lg"></i>
+                    </button>
+                    <!-- Desktop Navigation -->
                     <div class="hidden md:block ml-10">
-                        <div class="flex items-baseline space-x-4">
-                            <a href="#" onclick="showSection('overview')" class="nav-link text-white hover:text-blue-200 px-3 py-2 rounded-md text-sm font-medium">Overview</a>
-                            <a href="#" onclick="showSection('users')" class="nav-link text-white hover:text-blue-200 px-3 py-2 rounded-md text-sm font-medium">Users</a>
-                            <a href="#" onclick="showSection('scores')" class="nav-link text-white hover:text-blue-200 px-3 py-2 rounded-md text-sm font-medium">Scores</a>
-                            <a href="#" onclick="showSection('logs')" class="nav-link text-white hover:text-blue-200 px-3 py-2 rounded-md text-sm font-medium">Audit Logs</a>
+                        <div class="flex items-baseline space-x-2 lg:space-x-4">
+                            <a href="#" onclick="showSection('overview')" class="nav-link text-white hover:text-blue-200 px-2 lg:px-3 py-2 rounded-md text-xs lg:text-sm font-medium">Overview</a>
+                            <a href="#" onclick="showSection('users')" class="nav-link text-white hover:text-blue-200 px-2 lg:px-3 py-2 rounded-md text-xs lg:text-sm font-medium">Users</a>
+                            <a href="#" onclick="showSection('scores')" class="nav-link text-white hover:text-blue-200 px-2 lg:px-3 py-2 rounded-md text-xs lg:text-sm font-medium">Scores</a>
+                            <a href="#" onclick="showSection('logs')" class="nav-link text-white hover:text-blue-200 px-2 lg:px-3 py-2 rounded-md text-xs lg:text-sm font-medium">Audit Logs</a>
                         </div>
                     </div>
                 </div>
-                <div class="flex items-center space-x-4">
-                    <span class="text-white text-sm" id="admin-name">Admin User</span>
+                <div class="flex items-center space-x-2 md:space-x-4">
+                    <span class="text-white text-xs md:text-sm" id="admin-name">Admin User</span>
                     <button onclick="logout()" class="text-white hover:text-blue-200">
-                        <i class="fas fa-sign-out-alt text-xl"></i>
+                        <i class="fas fa-sign-out-alt text-lg md:text-xl"></i>
                     </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Navigation Menu -->
+            <div id="admin-mobile-menu" class="md:hidden hidden bg-blue-700 border-t border-blue-600">
+                <div class="px-2 pt-2 pb-3 space-y-1">
+                    <a href="#" onclick="showSection('overview')" class="block text-white hover:text-blue-200 px-3 py-2 rounded-md text-base font-medium">Overview</a>
+                    <a href="#" onclick="showSection('users')" class="block text-white hover:text-blue-200 px-3 py-2 rounded-md text-base font-medium">Users</a>
+                    <a href="#" onclick="showSection('scores')" class="block text-white hover:text-blue-200 px-3 py-2 rounded-md text-base font-medium">Scores</a>
+                    <a href="#" onclick="showSection('logs')" class="block text-white hover:text-blue-200 px-3 py-2 rounded-md text-base font-medium">Audit Logs</a>
                 </div>
             </div>
         </div>

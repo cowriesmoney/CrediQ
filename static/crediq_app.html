@@ -31,31 +31,47 @@
             <div class="flex justify-between h-16">
                 <div class="flex items-center">
                     <div class="flex-shrink-0">
-                        <h1 class="text-white text-2xl font-bold">CrediQ</h1>
+                        <h1 class="text-white text-xl md:text-2xl font-bold">CrediQ</h1>
                     </div>
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="md:hidden ml-4 text-white hover:text-green-200 focus:outline-none">
+                        <i class="fas fa-bars text-lg"></i>
+                    </button>
+                    <!-- Desktop Navigation -->
                     <div class="hidden md:block ml-10">
-                        <div class="flex items-baseline space-x-4">
-                            <a href="#" onclick="showPage('dashboard')" class="nav-link text-white hover:text-green-200 px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
-                            <a href="#" onclick="showPage('score')" class="nav-link text-white hover:text-green-200 px-3 py-2 rounded-md text-sm font-medium">Score</a>
-                            <a href="#" onclick="showPage('history')" class="nav-link text-white hover:text-green-200 px-3 py-2 rounded-md text-sm font-medium">History</a>
-                            <a href="#" onclick="showPage('tips')" class="nav-link text-white hover:text-green-200 px-3 py-2 rounded-md text-sm font-medium">Tips</a>
-                            <a href="#" onclick="showPage('about')" class="nav-link text-white hover:text-green-200 px-3 py-2 rounded-md text-sm font-medium">About</a>
+                        <div class="flex items-baseline space-x-2 lg:space-x-4">
+                            <a href="#" onclick="showPage('dashboard')" class="nav-link text-white hover:text-green-200 px-2 lg:px-3 py-2 rounded-md text-xs lg:text-sm font-medium">Dashboard</a>
+                            <a href="#" onclick="showPage('score')" class="nav-link text-white hover:text-green-200 px-2 lg:px-3 py-2 rounded-md text-xs lg:text-sm font-medium">Score</a>
+                            <a href="#" onclick="showPage('history')" class="nav-link text-white hover:text-green-200 px-2 lg:px-3 py-2 rounded-md text-xs lg:text-sm font-medium">History</a>
+                            <a href="#" onclick="showPage('tips')" class="nav-link text-white hover:text-green-200 px-2 lg:px-3 py-2 rounded-md text-xs lg:text-sm font-medium">Tips</a>
+                            <a href="#" onclick="showPage('about')" class="nav-link text-white hover:text-green-200 px-2 lg:px-3 py-2 rounded-md text-xs lg:text-sm font-medium">About</a>
                         </div>
                     </div>
                 </div>
-                <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2 md:space-x-4">
                     <div id="user-menu" class="hidden">
                         <button onclick="showPage('profile')" class="text-white hover:text-green-200">
-                            <i class="fas fa-user-circle text-xl"></i>
+                            <i class="fas fa-user-circle text-lg md:text-xl"></i>
                         </button>
-                        <button onclick="logout()" class="text-white hover:text-green-200 ml-4">
-                            <i class="fas fa-sign-out-alt text-xl"></i>
+                        <button onclick="logout()" class="text-white hover:text-green-200 ml-2 md:ml-4">
+                            <i class="fas fa-sign-out-alt text-lg md:text-xl"></i>
                         </button>
                     </div>
                     <div id="auth-buttons">
-                        <button onclick="showPage('login')" class="text-white hover:text-green-200 px-3 py-2 rounded-md text-sm font-medium">Login</button>
-                        <button onclick="showPage('register')" class="bg-white text-green-600 hover:bg-green-50 px-4 py-2 rounded-md text-sm font-medium">Register</button>
+                        <button onclick="showPage('login')" class="text-white hover:text-green-200 px-2 md:px-3 py-1 md:py-2 rounded-md text-xs md:text-sm font-medium">Login</button>
+                        <button onclick="showPage('register')" class="bg-white text-green-600 hover:bg-green-50 px-2 md:px-4 py-1 md:py-2 rounded-md text-xs md:text-sm font-medium">Register</button>
                     </div>
+                </div>
+            </div>
+            
+            <!-- Mobile Navigation Menu -->
+            <div id="mobile-menu" class="md:hidden hidden bg-green-700 border-t border-green-600">
+                <div class="px-2 pt-2 pb-3 space-y-1">
+                    <a href="#" onclick="showPage('dashboard')" class="block text-white hover:text-green-200 px-3 py-2 rounded-md text-base font-medium">Dashboard</a>
+                    <a href="#" onclick="showPage('score')" class="block text-white hover:text-green-200 px-3 py-2 rounded-md text-base font-medium">Score</a>
+                    <a href="#" onclick="showPage('history')" class="block text-white hover:text-green-200 px-3 py-2 rounded-md text-base font-medium">History</a>
+                    <a href="#" onclick="showPage('tips')" class="block text-white hover:text-green-200 px-3 py-2 rounded-md text-base font-medium">Tips</a>
+                    <a href="#" onclick="showPage('about')" class="block text-white hover:text-green-200 px-3 py-2 rounded-md text-base font-medium">About</a>
                 </div>
             </div>
         </div>
@@ -65,20 +81,20 @@
     <main class="max-w-7xl mx-auto py-4 sm:px-6 lg:px-8">
         
         <!-- Welcome Page -->
-        <div id="welcome-page" class="page">
+        <div id="welcome-page" class="page px-4 sm:px-6">
             <div class="text-center">
-                <div class="animate-float mb-8">
-                    <i class="fas fa-chart-line text-6xl text-green-600"></i>
+                <div class="animate-float mb-6 md:mb-8">
+                    <i class="fas fa-chart-line text-4xl sm:text-5xl md:text-6xl text-green-600"></i>
                 </div>
-                <h1 class="text-4xl font-bold text-gray-900 mb-4">Welcome to CrediQ</h1>
-                <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3 md:mb-4">Welcome to CrediQ</h1>
+                <p class="text-base sm:text-lg md:text-xl text-gray-600 mb-6 md:mb-8 max-w-2xl mx-auto px-2">
                     Cameroon's first localized credit scoring platform. Track your financial health with insights tailored for the Cameroonian market.
                 </p>
-                <div class="space-x-4">
-                    <button onclick="showPage('score')" class="gradient-bg text-white px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition-all">
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center justify-center">
+                    <button onclick="showPage('score')" class="w-full sm:w-auto gradient-bg text-white px-6 sm:px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition-all">
                         Calculate Score
                     </button>
-                    <button onclick="showPage('about')" class="border border-green-600 text-green-600 px-8 py-3 rounded-lg font-semibold hover:bg-green-50 transition-all">
+                    <button onclick="showPage('about')" class="w-full sm:w-auto border border-green-600 text-green-600 px-6 sm:px-8 py-3 rounded-lg font-semibold hover:bg-green-50 transition-all">
                         Learn More
                     </button>
                 </div>
@@ -86,17 +102,17 @@
         </div>
 
         <!-- Login Page -->
-        <div id="login-page" class="page hidden">
-            <div class="max-w-md mx-auto bg-white rounded-lg shadow-lg p-8">
-                <h2 class="text-2xl font-bold text-center mb-6">Login to CrediQ</h2>
+        <div id="login-page" class="page hidden px-4 sm:px-6">
+            <div class="max-w-md mx-auto bg-white rounded-lg shadow-lg p-4 sm:p-6 md:p-8">
+                <h2 class="text-xl sm:text-2xl font-bold text-center mb-4 sm:mb-6">Login to CrediQ</h2>
                 <form id="login-form" onsubmit="handleLogin(event)">
-                    <div class="mb-4">
+                    <div class="mb-3 sm:mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">Username</label>
-                        <input type="text" id="login-username" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                        <input type="text" id="login-username" required class="w-full px-3 py-2 sm:py-3 text-base border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
                     </div>
-                    <div class="mb-6">
+                    <div class="mb-4 sm:mb-6">
                         <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
-                        <input type="password" id="login-password" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                        <input type="password" id="login-password" required class="w-full px-3 py-2 sm:py-3 text-base border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
                     </div>
                     <button type="submit" class="w-full gradient-bg text-white py-2 px-4 rounded-md hover:shadow-lg transition-all">
                         <span id="login-btn-text">Login</span>
@@ -1079,6 +1095,26 @@
         function viewScoreDetails(index) {
             showToast('Score details feature coming soon!', 'info');
         }
+
+        // Mobile menu toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            if (mobileMenuBtn && mobileMenu) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    mobileMenu.classList.toggle('hidden');
+                });
+                
+                // Close mobile menu when clicking on a link
+                const mobileLinks = mobileMenu.querySelectorAll('a');
+                mobileLinks.forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.add('hidden');
+                    });
+                });
+            }
+        });
     </script>
 
     <!-- Credit Footer -->
