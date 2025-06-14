@@ -5,7 +5,7 @@ channel = "stable-24_05"
 packages = ["glibcLocales", "libxcrypt"]
 
 [workflows]
-runButton = "CrediQ Fixed"
+runButton = "Project"
 
 [[workflows.workflow]]
 name = "Project"
@@ -15,6 +15,10 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "workflow.run"
 args = "CrediQ Rebuilt"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "CrediQ Server"
 
 [[workflows.workflow]]
 name = "CrediQ Premium"
@@ -42,6 +46,15 @@ mode = "sequential"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python app.py"
+
+[[workflows.workflow]]
+name = "CrediQ Server"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python app.py"
+waitForPort = 5000
 
 [deployment]
 run = ["sh", "-c", "python app.py"]

@@ -634,43 +634,61 @@
         });
 
         function setupEventListeners() {
-            // Desktop buttons
-            document.getElementById('signin-btn').addEventListener('click', () => window.location.href = '/signin');
-            document.getElementById('signup-btn').addEventListener('click', () => window.location.href = '/signup');
-            document.getElementById('logout-btn').addEventListener('click', logout);
-            document.getElementById('dashboard-btn').addEventListener('click', () => window.location.href = '/dashboard');
+            // Responsive auth buttons
+            const signinBtn = document.getElementById('signin-btn');
+            const signupBtn = document.getElementById('signup-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            const dashboardBtn = document.getElementById('dashboard-btn');
             
-            // Mobile navigation buttons
-            document.getElementById('mobile-signin-btn-nav').addEventListener('click', () => window.location.href = '/signin');
-            document.getElementById('mobile-signup-btn-nav').addEventListener('click', () => window.location.href = '/signup');
-            document.getElementById('mobile-logout-btn-nav').addEventListener('click', logout);
-            document.getElementById('mobile-dashboard-btn-nav').addEventListener('click', () => window.location.href = '/dashboard');
+            if (signinBtn) signinBtn.addEventListener('click', (e) => { e.preventDefault(); window.location.href = '/signin'; });
+            if (signupBtn) signupBtn.addEventListener('click', (e) => { e.preventDefault(); window.location.href = '/signup'; });
+            if (logoutBtn) logoutBtn.addEventListener('click', logout);
+            if (dashboardBtn) dashboardBtn.addEventListener('click', (e) => { e.preventDefault(); window.location.href = '/dashboard'; });
             
-            // Mobile menu overlay buttons
-            document.getElementById('close-mobile-menu').addEventListener('click', closeMobileMenu);
-            document.getElementById('mobile-signin-btn').addEventListener('click', () => window.location.href = '/signin');
-            document.getElementById('mobile-signup-btn').addEventListener('click', () => window.location.href = '/signup');
-            document.getElementById('mobile-logout-btn').addEventListener('click', logout);
-            document.getElementById('mobile-dashboard-btn').addEventListener('click', () => window.location.href = '/dashboard');
+            // Mobile menu overlay buttons (if they exist)
+            const closeMobileMenuBtn = document.getElementById('close-mobile-menu');
+            const mobileSigninBtn = document.getElementById('mobile-signin-btn');
+            const mobileSignupBtn = document.getElementById('mobile-signup-btn');
+            const mobileLogoutBtn = document.getElementById('mobile-logout-btn');
+            const mobileDashboardBtn = document.getElementById('mobile-dashboard-btn');
             
-            // Close mobile menu when clicking overlay
-            document.getElementById('mobile-menu').addEventListener('click', (e) => {
-                if (e.target.id === 'mobile-menu') {
-                    closeMobileMenu();
-                }
-            });
+            if (closeMobileMenuBtn) closeMobileMenuBtn.addEventListener('click', closeMobileMenu);
+            if (mobileSigninBtn) mobileSigninBtn.addEventListener('click', () => window.location.href = '/signin');
+            if (mobileSignupBtn) mobileSignupBtn.addEventListener('click', () => window.location.href = '/signup');
+            if (mobileLogoutBtn) mobileLogoutBtn.addEventListener('click', logout);
+            if (mobileDashboardBtn) mobileDashboardBtn.addEventListener('click', () => window.location.href = '/dashboard');
             
-            document.getElementById('start-assessment-btn').addEventListener('click', () => {
-                window.location.href = '/assessment';
-            });
-            document.getElementById('credit-form').addEventListener('submit', handleFormSubmit);
+            // Close mobile menu when clicking overlay (if exists)
+            const mobileMenuOverlay = document.getElementById('mobile-menu');
+            if (mobileMenuOverlay) {
+                mobileMenuOverlay.addEventListener('click', (e) => {
+                    if (e.target.id === 'mobile-menu') {
+                        closeMobileMenu();
+                    }
+                });
+            }
+            
+            const startAssessmentBtn = document.getElementById('start-assessment-btn');
+            if (startAssessmentBtn) {
+                startAssessmentBtn.addEventListener('click', () => {
+                    window.location.href = '/assessment';
+                });
+            }
+            
+            const creditForm = document.getElementById('credit-form');
+            if (creditForm) {
+                creditForm.addEventListener('submit', handleFormSubmit);
+            }
             
             // Additional direct event listener for calculate button
-            document.getElementById('calculate-btn').addEventListener('click', (e) => {
-                e.preventDefault();
-                console.log('Calculate button clicked directly');
-                handleFormSubmit(e);
-            });
+            const calculateBtn = document.getElementById('calculate-btn');
+            if (calculateBtn) {
+                calculateBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    console.log('Calculate button clicked directly');
+                    handleFormSubmit(e);
+                });
+            }
         }
 
         function openMobileMenu() {
@@ -696,29 +714,26 @@
         function updateUI(isAuthenticated) {
             const authButtons = document.getElementById('auth-buttons');
             const userMenu = document.getElementById('user-menu');
-            const mobileAuthButtons = document.getElementById('mobile-auth-buttons');
-            const mobileUserMenuNav = document.getElementById('mobile-user-menu-nav');
-            const mobileUserMenuOverlay = document.getElementById('mobile-user-menu');
             const saveScoreBtn = document.getElementById('save-score-btn');
 
             if (isAuthenticated && currentUser) {
-                // Hide all authentication buttons
-                authButtons.classList.add('hidden');
-                mobileAuthButtons.classList.add('hidden');
+                // Hide authentication buttons, show user menu
+                if (authButtons) {
+                    authButtons.classList.add('hidden');
+                }
+                if (userMenu) {
+                    userMenu.classList.remove('hidden');
+                    userMenu.classList.add('flex');
+                }
                 
-                // Show user menus
-                userMenu.classList.remove('hidden');
-                userMenu.classList.add('md:flex');
-                mobileUserMenuNav.classList.remove('hidden');
-                mobileUserMenuNav.classList.add('flex');
-                
-                // Update user names
+                // Update user name
                 const userNameElement = document.getElementById('user-name');
                 if (userNameElement) {
                     userNameElement.textContent = currentUser.username;
                 }
                 
-                // Mobile overlay menu
+                // Mobile overlay menu (if exists)
+                const mobileUserMenuOverlay = document.getElementById('mobile-user-menu');
                 if (mobileUserMenuOverlay) {
                     mobileUserMenuOverlay.classList.remove('hidden');
                     const mobileUserNameElement = document.getElementById('mobile-user-name');
@@ -731,19 +746,18 @@
                     saveScoreBtn.classList.remove('hidden');
                 }
             } else {
-                // Show authentication buttons
-                authButtons.classList.remove('hidden');
-                authButtons.classList.add('md:flex');
-                mobileAuthButtons.classList.remove('hidden');
-                mobileAuthButtons.classList.add('flex');
+                // Show authentication buttons, hide user menu
+                if (authButtons) {
+                    authButtons.classList.remove('hidden');
+                    authButtons.classList.add('flex');
+                }
+                if (userMenu) {
+                    userMenu.classList.add('hidden');
+                    userMenu.classList.remove('flex');
+                }
                 
-                // Hide user menus
-                userMenu.classList.add('hidden');
-                userMenu.classList.remove('md:flex');
-                mobileUserMenuNav.classList.add('hidden');
-                mobileUserMenuNav.classList.remove('flex');
-                
-                // Hide mobile overlay menu
+                // Hide mobile overlay menu (if exists)
+                const mobileUserMenuOverlay = document.getElementById('mobile-user-menu');
                 if (mobileUserMenuOverlay) {
                     mobileUserMenuOverlay.classList.add('hidden');
                 }
