@@ -169,6 +169,227 @@
             visibility: visible;
             opacity: 1;
         }
+        
+        /* Milestone Badges */
+        .milestone-badge {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            font-weight: bold;
+            font-size: 0.875rem;
+            text-align: center;
+            animation: pulse 2s infinite;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .milestone-badge.completed {
+            background: linear-gradient(135deg, #10b981, #059669);
+            animation: none;
+        }
+        
+        .milestone-badge.locked {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .milestone-badge:hover:not(.locked) {
+            transform: scale(1.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* Health Snapshot */
+        .health-snapshot {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .health-snapshot:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        }
+        
+        .health-snapshot::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Sparkline */
+        .sparkline-container {
+            position: relative;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 8px;
+            margin: 1rem 0;
+        }
+        
+        .sparkline {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Enhanced Card Stack */
+        .form-card-stack {
+            perspective: 1000px;
+        }
+        
+        .form-card-item {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        
+        .form-card-item:hover {
+            transform: translateY(-8px) rotateX(2deg);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .form-card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .form-card-header::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .form-card-content {
+            padding: 2rem;
+        }
+        
+        .card-enter {
+            animation: cardSlideIn 0.6s ease-out forwards;
+        }
+        
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) rotateX(-10deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateX(0);
+            }
+        }
+        
+        /* Enhanced Input Animations */
+        .input-group input:focus,
+        .input-group select:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);
+        }
+        
+        .input-group label {
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus + label,
+        .input-group select:focus + label {
+            color: #3b82f6;
+            transform: translateY(-2px);
+        }
+        
+        /* Floating Action Elements */
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* Score Visualization */
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #ef4444 0deg 120deg, #f59e0b 120deg 240deg, #10b981 240deg 360deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: scoreRotate 2s ease-in-out;
+        }
+        
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+        }
+        
+        @keyframes scoreRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Trend Indicators */
+        .trend-up {
+            color: #10b981;
+            animation: trendBounce 1s infinite;
+        }
+        
+        .trend-down {
+            color: #ef4444;
+            animation: trendBounce 1s infinite reverse;
+        }
+        
+        @keyframes trendBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
@@ -222,12 +443,83 @@
 
     <!-- Main Content -->
     <div class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <!-- Header -->
+        <!-- Enhanced Header with Milestone Badges -->
         <div class="text-center mb-8">
             <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Credit Score Assessment</h1>
-            <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto mb-8">
                 Complete this comprehensive assessment to receive your personalized credit score and recommendations for Cameroon's financial landscape.
             </p>
+            
+            <!-- Milestone Badges -->
+            <div class="flex justify-center items-center space-x-4 mb-8">
+                <div class="milestone-badge completed" data-milestone="start" title="Assessment Started">
+                    <i class="fas fa-play"></i>
+                </div>
+                <div class="w-8 h-1 bg-gray-300 rounded"></div>
+                <div class="milestone-badge" id="milestone-25" data-milestone="25" title="25% Complete">
+                    25%
+                </div>
+                <div class="w-8 h-1 bg-gray-300 rounded"></div>
+                <div class="milestone-badge locked" id="milestone-50" data-milestone="50" title="50% Complete">
+                    50%
+                </div>
+                <div class="w-8 h-1 bg-gray-300 rounded"></div>
+                <div class="milestone-badge locked" id="milestone-75" data-milestone="75" title="75% Complete">
+                    75%
+                </div>
+                <div class="w-8 h-1 bg-gray-300 rounded"></div>
+                <div class="milestone-badge locked" id="milestone-complete" data-milestone="100" title="Assessment Complete">
+                    <i class="fas fa-trophy"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial Health Snapshot -->
+        <div class="health-snapshot mb-8" id="health-snapshot" onclick="toggleHealthSnapshot()">
+            <div class="relative z-10">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold">Financial Health Snapshot</h3>
+                    <div class="score-circle floating-element">
+                        <div class="relative z-10 text-lg font-bold" id="current-estimate">
+                            ?
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold" id="income-indicator">--</div>
+                        <div class="text-sm opacity-75">Income Level</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold" id="payment-indicator">--</div>
+                        <div class="text-sm opacity-75">Payment History</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold" id="usage-indicator">--</div>
+                        <div class="text-sm opacity-75">Financial Activity</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold" id="stability-indicator">--</div>
+                        <div class="text-sm opacity-75">Stability Score</div>
+                    </div>
+                </div>
+                
+                <!-- Credit Score Trend Sparkline -->
+                <div class="sparkline-container">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium">Estimated Score Trend</span>
+                        <span class="text-sm" id="trend-direction">
+                            <i class="fas fa-chart-line trend-up"></i> Improving
+                        </span>
+                    </div>
+                    <canvas id="sparkline-chart" class="sparkline"></canvas>
+                </div>
+                
+                <div class="text-center">
+                    <p class="text-sm opacity-75">Click to view detailed breakdown</p>
+                </div>
+            </div>
         </div>
 
         <!-- Progress Bar -->
@@ -235,198 +527,227 @@
             <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
         </div>
 
-        <!-- Assessment Form -->
-        <div class="form-card p-6 sm:p-8">
+        <!-- Enhanced Assessment Form with Card Stack -->
+        <div class="form-card-stack">
             <form id="assessment-form">
-                <!-- Section 1: Basic Financial Information -->
-                <div class="form-section">
-                    <h2 class="section-title">
-                        <i class="fas fa-wallet"></i>
-                        Basic Financial Information
-                    </h2>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="input-group">
-                            <label for="monthly-income">Monthly Income (XAF) *</label>
-                            <input type="number" id="monthly-income" name="monthly_income" required min="0" step="1000" placeholder="250000">
-                        </div>
-                        
-                        <div class="input-group">
-                            <label for="age">Age *</label>
-                            <input type="number" id="age" name="age" required min="18" max="100" placeholder="30">
-                        </div>
-                        
-                        <div class="input-group">
-                            <label for="employment-years">Years of Employment</label>
-                            <input type="number" id="employment-years" name="employment_years" min="0" step="0.5" placeholder="5">
-                        </div>
-                        
-                        <div class="input-group">
-                            <label for="education-level">Education Level</label>
-                            <select id="education-level" name="education_level">
-                                <option value="">Select education level</option>
-                                <option value="0">No formal education</option>
-                                <option value="1">Primary education</option>
-                                <option value="2">Secondary education</option>
-                                <option value="3">Higher education (Bachelor's)</option>
-                                <option value="4">Advanced degree (Master's/PhD)</option>
-                            </select>
+                <!-- Card 1: Basic Financial Information -->
+                <div class="form-card-item card-enter">
+                    <div class="form-card-header">
+                        <h2 class="text-xl font-bold flex items-center">
+                            <i class="fas fa-wallet mr-3"></i>
+                            Basic Financial Information
+                        </h2>
+                        <p class="text-blue-100 mt-2">Tell us about your income and background</p>
+                    </div>
+                    <div class="form-card-content">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="input-group">
+                                <label for="monthly-income">Monthly Income (XAF) *</label>
+                                <input type="number" id="monthly-income" name="monthly_income" required min="0" step="1000" placeholder="250000">
+                            </div>
+                            
+                            <div class="input-group">
+                                <label for="age">Age *</label>
+                                <input type="number" id="age" name="age" required min="18" max="100" placeholder="30">
+                            </div>
+                            
+                            <div class="input-group">
+                                <label for="employment-years">Years of Employment</label>
+                                <input type="number" id="employment-years" name="employment_years" min="0" step="0.5" placeholder="5">
+                            </div>
+                            
+                            <div class="input-group">
+                                <label for="education-level">Education Level</label>
+                                <select id="education-level" name="education_level">
+                                    <option value="">Select education level</option>
+                                    <option value="0">No formal education</option>
+                                    <option value="1">Primary education</option>
+                                    <option value="2">Secondary education</option>
+                                    <option value="3">Higher education (Bachelor's)</option>
+                                    <option value="4">Advanced degree (Master's/PhD)</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Section 2: Payment History -->
-                <div class="form-section">
-                    <h2 class="section-title">
-                        <i class="fas fa-history"></i>
-                        Payment History & Reliability
-                    </h2>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="input-group">
-                            <label for="loan-repayment">Loan Repayment History *</label>
-                            <select id="loan-repayment" name="loan_repayment_history" required>
-                                <option value="">Select repayment history</option>
-                                <option value="always_on_time">Always pay on time</option>
-                                <option value="occasionally_late">Occasionally late</option>
-                                <option value="often_late">Often late</option>
-                            </select>
-                        </div>
-                        
-                        <div class="input-group">
-                            <label for="utility-bills">Utility Bill Payment Consistency *</label>
-                            <select id="utility-bills" name="utility_bill_consistency" required>
-                                <option value="">Select consistency</option>
-                                <option value="always">Always pay on time</option>
-                                <option value="sometimes">Sometimes late</option>
-                                <option value="rarely">Rarely on time</option>
-                            </select>
-                        </div>
-                        
-                        <div class="input-group">
-                            <label for="rent-payment">Rent Payment Consistency</label>
-                            <select id="rent-payment" name="rent_payment_consistency">
-                                <option value="">Select if applicable</option>
-                                <option value="always">Always pay on time</option>
-                                <option value="sometimes">Sometimes late</option>
-                                <option value="rarely">Rarely on time</option>
-                                <option value="not_applicable">Not applicable</option>
-                            </select>
-                        </div>
-                        
-                        <div class="input-group">
-                            <label for="mobile-money">Mobile Money Usage *</label>
-                            <select id="mobile-money" name="mobile_money_usage" required>
-                                <option value="">Select usage level</option>
-                                <option value="high">High usage (daily/weekly)</option>
-                                <option value="medium">Medium usage (monthly)</option>
-                                <option value="low">Low usage (rarely)</option>
-                            </select>
+                <!-- Card 2: Payment History -->
+                <div class="form-card-item card-enter" style="animation-delay: 0.2s;">
+                    <div class="form-card-header">
+                        <h2 class="text-xl font-bold flex items-center">
+                            <i class="fas fa-history mr-3"></i>
+                            Payment History & Reliability
+                        </h2>
+                        <p class="text-blue-100 mt-2">Your track record with payments and financial obligations</p>
+                    </div>
+                    <div class="form-card-content">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="input-group">
+                                <label for="loan-repayment">Loan Repayment History *</label>
+                                <select id="loan-repayment" name="loan_repayment_history" required>
+                                    <option value="">Select repayment history</option>
+                                    <option value="always_on_time">Always pay on time</option>
+                                    <option value="occasionally_late">Occasionally late</option>
+                                    <option value="often_late">Often late</option>
+                                </select>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label for="utility-bills">Utility Bill Payment Consistency *</label>
+                                <select id="utility-bills" name="utility_bill_consistency" required>
+                                    <option value="">Select consistency</option>
+                                    <option value="always">Always pay on time</option>
+                                    <option value="sometimes">Sometimes late</option>
+                                    <option value="rarely">Rarely on time</option>
+                                </select>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label for="rent-payment">Rent Payment Consistency</label>
+                                <select id="rent-payment" name="rent_payment_consistency">
+                                    <option value="">Select if applicable</option>
+                                    <option value="always">Always pay on time</option>
+                                    <option value="sometimes">Sometimes late</option>
+                                    <option value="rarely">Rarely on time</option>
+                                    <option value="not_applicable">Not applicable</option>
+                                </select>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label for="mobile-money">Mobile Money Usage *</label>
+                                <select id="mobile-money" name="mobile_money_usage" required>
+                                    <option value="">Select usage level</option>
+                                    <option value="high">High usage (daily/weekly)</option>
+                                    <option value="medium">Medium usage (monthly)</option>
+                                    <option value="low">Low usage (rarely)</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Section 3: Current Financial Status -->
-                <div class="form-section">
-                    <h2 class="section-title">
-                        <i class="fas fa-chart-line"></i>
-                        Current Financial Status
-                    </h2>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="input-group">
-                            <label for="current-loans">Current Loans/Debts</label>
-                            <select id="current-loans" name="current_loans">
-                                <option value="">Select your situation</option>
-                                <option value="none">No current loans</option>
-                                <option value="small">Small loans (under 500,000 XAF)</option>
-                                <option value="medium">Medium loans (500,000 - 2,000,000 XAF)</option>
-                                <option value="large">Large loans (over 2,000,000 XAF)</option>
-                            </select>
-                        </div>
-                        
-                        <div class="input-group">
-                            <label for="savings-frequency">Savings Frequency</label>
-                            <select id="savings-frequency" name="savings_frequency">
-                                <option value="">Select frequency</option>
-                                <option value="monthly">Monthly</option>
-                                <option value="quarterly">Quarterly</option>
-                                <option value="yearly">Yearly</option>
-                                <option value="rarely">Rarely</option>
-                                <option value="never">Never</option>
-                            </select>
-                        </div>
-                        
-                        <div class="input-group">
-                            <label for="banking-relationship">Banking Relationship (months)</label>
-                            <input type="number" id="banking-relationship" name="banking_relationship_months" min="0" placeholder="24">
+                <!-- Card 3: Current Financial Status -->
+                <div class="form-card-item card-enter" style="animation-delay: 0.4s;">
+                    <div class="form-card-header">
+                        <h2 class="text-xl font-bold flex items-center">
+                            <i class="fas fa-chart-line mr-3"></i>
+                            Current Financial Status
+                        </h2>
+                        <p class="text-blue-100 mt-2">Tell us about your current financial obligations and savings</p>
+                    </div>
+                    <div class="form-card-content">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="input-group">
+                                <label for="current-loans">Current Loans/Debts</label>
+                                <select id="current-loans" name="current_loans">
+                                    <option value="">Select your situation</option>
+                                    <option value="none">No current loans</option>
+                                    <option value="small">Small loans (under 500,000 XAF)</option>
+                                    <option value="medium">Medium loans (500,000 - 2,000,000 XAF)</option>
+                                    <option value="large">Large loans (over 2,000,000 XAF)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label for="savings-frequency">Savings Frequency</label>
+                                <select id="savings-frequency" name="savings_frequency">
+                                    <option value="">Select frequency</option>
+                                    <option value="monthly">Monthly</option>
+                                    <option value="quarterly">Quarterly</option>
+                                    <option value="yearly">Yearly</option>
+                                    <option value="rarely">Rarely</option>
+                                    <option value="never">Never</option>
+                                </select>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label for="banking-relationship">Banking Relationship (months)</label>
+                                <input type="number" id="banking-relationship" name="banking_relationship_months" min="0" placeholder="24">
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Section 4: Geographic & Personal Information -->
-                <div class="form-section">
-                    <h2 class="section-title">
-                        <i class="fas fa-map-marker-alt"></i>
-                        Location & Background
-                    </h2>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="input-group">
-                            <label for="region">Region</label>
-                            <select id="region" name="region">
-                                <option value="">Select your region</option>
-                                <option value="centre">Centre</option>
-                                <option value="littoral">Littoral</option>
-                                <option value="west">West</option>
-                                <option value="northwest">Northwest</option>
-                                <option value="southwest">Southwest</option>
-                                <option value="east">East</option>
-                                <option value="north">North</option>
-                                <option value="adamawa">Adamawa</option>
-                                <option value="far_north">Far North</option>
-                                <option value="south">South</option>
-                            </select>
-                        </div>
-                        
-                        <div class="input-group">
-                            <label for="urban-rural">Area Type</label>
-                            <select id="urban-rural" name="urban_rural">
-                                <option value="">Select area type</option>
-                                <option value="urban">Urban</option>
-                                <option value="rural">Rural</option>
-                            </select>
+                <!-- Card 4: Location & Background -->
+                <div class="form-card-item card-enter" style="animation-delay: 0.6s;">
+                    <div class="form-card-header">
+                        <h2 class="text-xl font-bold flex items-center">
+                            <i class="fas fa-map-marker-alt mr-3"></i>
+                            Location & Background
+                        </h2>
+                        <p class="text-blue-100 mt-2">Your geographic and demographic information</p>
+                    </div>
+                    <div class="form-card-content">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="input-group">
+                                <label for="region">Region</label>
+                                <select id="region" name="region">
+                                    <option value="">Select your region</option>
+                                    <option value="centre">Centre</option>
+                                    <option value="littoral">Littoral</option>
+                                    <option value="west">West</option>
+                                    <option value="northwest">Northwest</option>
+                                    <option value="southwest">Southwest</option>
+                                    <option value="east">East</option>
+                                    <option value="north">North</option>
+                                    <option value="adamawa">Adamawa</option>
+                                    <option value="far_north">Far North</option>
+                                    <option value="south">South</option>
+                                </select>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label for="urban-rural">Area Type</label>
+                                <select id="urban-rural" name="urban_rural">
+                                    <option value="">Select area type</option>
+                                    <option value="urban">Urban</option>
+                                    <option value="rural">Rural</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Section 5: Additional Information -->
-                <div class="form-section">
-                    <h2 class="section-title">
-                        <i class="fas fa-plus-circle"></i>
-                        Additional Information
-                    </h2>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="input-group">
-                            <label class="flex items-center">
-                                <input type="checkbox" id="savings-account" name="savings_account" class="mr-3 h-5 w-5 text-blue-600">
-                                I have a savings account
-                            </label>
-                        </div>
-                        
-                        <div class="input-group">
-                            <label class="flex items-center">
-                                <input type="checkbox" id="business-ownership" name="business_ownership" class="mr-3 h-5 w-5 text-blue-600">
-                                I own a business
-                            </label>
-                        </div>
-                        
-                        <div class="input-group">
-                            <label class="flex items-center">
-                                <input type="checkbox" id="no-savings-business" name="no_savings_business" class="mr-3 h-5 w-5 text-blue-600">
-                                I have no savings or business
-                            </label>
+                <!-- Card 5: Additional Information -->
+                <div class="form-card-item card-enter" style="animation-delay: 0.8s;">
+                    <div class="form-card-header">
+                        <h2 class="text-xl font-bold flex items-center">
+                            <i class="fas fa-plus-circle mr-3"></i>
+                            Additional Information
+                        </h2>
+                        <p class="text-blue-100 mt-2">Optional details that help improve your score accuracy</p>
+                    </div>
+                    <div class="form-card-content">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="input-group">
+                                <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
+                                    <input type="checkbox" id="savings-account" name="savings_account" class="mr-3 h-5 w-5 text-blue-600">
+                                    <div>
+                                        <div class="font-medium">I have a savings account</div>
+                                        <div class="text-sm text-gray-500">Active bank savings account</div>
+                                    </div>
+                                </label>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
+                                    <input type="checkbox" id="business-ownership" name="business_ownership" class="mr-3 h-5 w-5 text-blue-600">
+                                    <div>
+                                        <div class="font-medium">I own a business</div>
+                                        <div class="text-sm text-gray-500">Registered or informal business</div>
+                                    </div>
+                                </label>
+                            </div>
+                            
+                            <div class="input-group md:col-span-2">
+                                <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
+                                    <input type="checkbox" id="no-savings-business" name="no_savings_business" class="mr-3 h-5 w-5 text-blue-600">
+                                    <div>
+                                        <div class="font-medium">I have no savings or business</div>
+                                        <div class="text-sm text-gray-500">Neither savings account nor business ownership</div>
+                                    </div>
+                                </label>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -496,6 +817,8 @@
             inputs.forEach(input => {
                 input.addEventListener('input', updateProgress);
                 input.addEventListener('change', updateProgress);
+                input.addEventListener('input', updateHealthSnapshot);
+                input.addEventListener('change', updateHealthSnapshot);
             });
             
             // Handle form submission
@@ -527,6 +850,12 @@
                     document.getElementById('no-savings-business').checked = false;
                 }
             });
+            
+            // Initialize sparkline chart
+            initializeSparkline();
+            
+            // Animate cards on scroll
+            observeCardAnimations();
         }
 
         function updateProgress() {
@@ -554,6 +883,173 @@
             const totalProgress = Math.min(requiredProgress + optionalProgress, 100);
             
             document.getElementById('progress-fill').style.width = totalProgress + '%';
+            
+            // Update milestone badges
+            updateMilestoneBadges(totalProgress);
+        }
+
+        function updateMilestoneBadges(progress) {
+            const milestones = [
+                { id: 'milestone-25', threshold: 25 },
+                { id: 'milestone-50', threshold: 50 },
+                { id: 'milestone-75', threshold: 75 },
+                { id: 'milestone-complete', threshold: 100 }
+            ];
+            
+            milestones.forEach(milestone => {
+                const badge = document.getElementById(milestone.id);
+                if (progress >= milestone.threshold) {
+                    badge.classList.remove('locked');
+                    badge.classList.add('completed');
+                } else if (progress >= milestone.threshold - 10) {
+                    badge.classList.remove('locked', 'completed');
+                } else {
+                    badge.classList.add('locked');
+                    badge.classList.remove('completed');
+                }
+            });
+        }
+
+        function updateHealthSnapshot() {
+            const monthlyIncome = parseFloat(document.getElementById('monthly-income').value) || 0;
+            const age = parseInt(document.getElementById('age').value) || 0;
+            const loanRepayment = document.getElementById('loan-repayment').value;
+            const mobileMoneyUsage = document.getElementById('mobile-money').value;
+            const utilityBills = document.getElementById('utility-bills').value;
+            const employmentYears = parseFloat(document.getElementById('employment-years').value) || 0;
+            
+            // Update income indicator
+            let incomeLevel = 'Low';
+            if (monthlyIncome >= 500000) incomeLevel = 'High';
+            else if (monthlyIncome >= 200000) incomeLevel = 'Medium';
+            document.getElementById('income-indicator').textContent = incomeLevel;
+            
+            // Update payment indicator
+            let paymentScore = 0;
+            if (loanRepayment === 'always_on_time') paymentScore = 100;
+            else if (loanRepayment === 'occasionally_late') paymentScore = 70;
+            else if (loanRepayment === 'often_late') paymentScore = 40;
+            document.getElementById('payment-indicator').textContent = paymentScore || '--';
+            
+            // Update usage indicator
+            let usageScore = 0;
+            if (mobileMoneyUsage === 'high') usageScore = 90;
+            else if (mobileMoneyUsage === 'medium') usageScore = 70;
+            else if (mobileMoneyUsage === 'low') usageScore = 50;
+            document.getElementById('usage-indicator').textContent = usageScore || '--';
+            
+            // Update stability indicator
+            let stabilityScore = Math.min(100, (employmentYears * 10) + (age > 25 ? 20 : 0));
+            document.getElementById('stability-indicator').textContent = Math.round(stabilityScore) || '--';
+            
+            // Calculate rough credit estimate
+            if (monthlyIncome && age && loanRepayment && mobileMoneyUsage) {
+                const estimate = Math.round((paymentScore + usageScore + stabilityScore + (incomeLevel === 'High' ? 80 : incomeLevel === 'Medium' ? 60 : 40)) / 4);
+                document.getElementById('current-estimate').textContent = estimate;
+                updateSparklineData(estimate);
+            }
+        }
+
+        function initializeSparkline() {
+            const canvas = document.getElementById('sparkline-chart');
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas size
+            canvas.width = canvas.offsetWidth * 2;
+            canvas.height = canvas.offsetHeight * 2;
+            ctx.scale(2, 2);
+            
+            // Initial data points
+            window.sparklineData = [300, 320, 315, 340, 360, 350, 370];
+            drawSparkline(ctx, canvas.offsetWidth, canvas.offsetHeight);
+        }
+
+        function drawSparkline(ctx, width, height) {
+            ctx.clearRect(0, 0, width, height);
+            
+            const data = window.sparklineData;
+            const max = Math.max(...data);
+            const min = Math.min(...data);
+            const range = max - min || 1;
+            
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            
+            data.forEach((point, index) => {
+                const x = (index / (data.length - 1)) * width;
+                const y = height - ((point - min) / range) * height;
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            
+            ctx.stroke();
+            
+            // Add gradient fill
+            ctx.globalAlpha = 0.3;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.lineTo(width, height);
+            ctx.lineTo(0, height);
+            ctx.closePath();
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+
+        function updateSparklineData(newScore) {
+            if (window.sparklineData) {
+                window.sparklineData.push(newScore);
+                if (window.sparklineData.length > 10) {
+                    window.sparklineData.shift();
+                }
+                
+                const canvas = document.getElementById('sparkline-chart');
+                const ctx = canvas.getContext('2d');
+                drawSparkline(ctx, canvas.offsetWidth, canvas.offsetHeight);
+                
+                // Update trend direction
+                const recent = window.sparklineData.slice(-3);
+                const isImproving = recent[recent.length - 1] > recent[0];
+                const trendElement = document.getElementById('trend-direction');
+                
+                if (isImproving) {
+                    trendElement.innerHTML = '<i class="fas fa-chart-line trend-up"></i> Improving';
+                } else {
+                    trendElement.innerHTML = '<i class="fas fa-chart-line-down trend-down"></i> Declining';
+                }
+            }
+        }
+
+        function toggleHealthSnapshot() {
+            const snapshot = document.getElementById('health-snapshot');
+            snapshot.style.transform = snapshot.style.transform === 'scale(1.05)' ? 'scale(1)' : 'scale(1.05)';
+            
+            // Add a pulse effect
+            snapshot.style.animation = 'pulse 0.5s ease-in-out';
+            setTimeout(() => {
+                snapshot.style.animation = '';
+            }, 500);
+        }
+
+        function observeCardAnimations() {
+            const cards = document.querySelectorAll('.form-card-item');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0) rotateX(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            cards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px) rotateX(-10deg)';
+                observer.observe(card);
+            });
         }
 
         async function handleFormSubmit(e) {
