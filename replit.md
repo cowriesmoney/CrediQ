@@ -1,0 +1,88 @@
+# CrediQ - Cameroon Credit Scoring Platform
+
+## Overview
+
+CrediQ is a comprehensive credit scoring platform specifically designed for Cameroon's financial landscape. The application provides personalized credit assessments using local financial data sources including mobile money transactions, utility payments, and traditional banking information. The platform serves both individual users seeking credit assessments and administrators managing the system.
+
+## System Architecture
+
+The application follows a modern full-stack architecture:
+
+- **Frontend**: HTML/CSS/JavaScript with TailwindCSS for responsive design
+- **Backend**: FastAPI (Python) providing RESTful APIs
+- **Database**: PostgreSQL with SQLAlchemy ORM
+- **Authentication**: JWT-based with bcrypt password hashing
+- **Deployment**: Replit-based with PostgreSQL module support
+
+## Key Components
+
+### Frontend Components
+1. **User Interface**: Multiple HTML pages including animated scorecards, admin dashboards, and user registration
+2. **Authentication System**: Complete login/register flow with session management
+3. **Credit Assessment Interface**: Interactive forms for financial data input
+4. **Admin Dashboard**: Comprehensive user and score management interface
+5. **Progressive Web App**: Mobile-optimized with manifest.json and service worker
+
+### Backend Components
+1. **Authentication Module** (`auth.py`): JWT token management and password hashing
+2. **Database Models** (`database.py`): User and CreditScore entities with relationships
+3. **API Models** (`models.py`): Pydantic schemas for request/response validation
+4. **Main Application** (`main.py`): Core FastAPI application with endpoints
+5. **Enhanced Features**: ML credit modeling, mobile money integration, BEAC compliance
+
+### Advanced Features
+1. **ML Credit Model** (`ml_credit_model.py`): Machine learning-based scoring using local financial patterns
+2. **Mobile Money Integration** (`mobile_money_api.py`): MTN and Orange Money API connections
+3. **BEAC Compliance** (`beac_compliance.py`): Regulatory compliance for Central African banking
+4. **Credit Mascot System** (`credit_mascot.py`): Gamified user experience with personality-driven guidance
+5. **Enhanced Authentication** (`enhanced_auth.py`): Advanced user management with compliance features
+
+## Data Flow
+
+1. **User Registration**: Users create accounts with username, email, and password
+2. **Authentication**: JWT tokens manage session state
+3. **Credit Assessment**: Users input financial data through interactive forms
+4. **Score Calculation**: Backend processes data using Cameroon-specific algorithms
+5. **Data Storage**: Scores and user data stored in PostgreSQL with audit trails
+6. **Admin Management**: Administrators monitor users and scores through dedicated dashboard
+
+## External Dependencies
+
+### Core Dependencies
+- **FastAPI**: Web framework for API development
+- **SQLAlchemy**: Database ORM for PostgreSQL integration
+- **Pydantic**: Data validation and serialization
+- **Passlib**: Password hashing with bcrypt
+- **Python-JOSE**: JWT token handling
+- **Psycopg2**: PostgreSQL adapter
+
+### Frontend Dependencies
+- **TailwindCSS**: CSS framework via CDN
+- **Chart.js**: Data visualization for score displays
+- **Font Awesome**: Icon library
+- **Service Worker**: PWA functionality
+
+### Machine Learning Dependencies
+- **Scikit-learn**: ML algorithms for credit scoring
+- **NumPy/Pandas**: Data processing
+- **Joblib**: Model serialization
+
+## Deployment Strategy
+
+The application is configured for Replit deployment with:
+
+1. **Multi-workflow Setup**: Three deployment configurations (main, enhanced, fixed versions)
+2. **PostgreSQL Integration**: Database module with proper connection pooling
+3. **Environment Configuration**: Secure secret management for JWT keys and database URLs
+4. **Static File Serving**: Frontend assets served through FastAPI static file mounting
+5. **Progressive Web App**: Mobile-first design with offline capabilities
+
+The deployment supports both development and production environments with proper database URL configuration and connection pooling for PostgreSQL.
+
+## Changelog
+
+- June 14, 2025. Initial setup
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
