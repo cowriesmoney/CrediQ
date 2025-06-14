@@ -248,113 +248,326 @@
             </div>
         </div>
 
-        <!-- Credit Score Calculator (For anonymous and authenticated users) -->
-        <div id="calculator-section" class="max-w-4xl mx-auto">
-            <div class="bg-white rounded-xl shadow-lg p-8">
-                <div class="text-center mb-8">
-                    <div class="w-16 h-16 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i class="fas fa-calculator text-white text-2xl"></i>
-                    </div>
-                    <h2 class="text-3xl font-bold text-gray-900 mb-4">Enhanced Credit Score Calculator</h2>
-                    <p class="text-gray-600">Get your Cameroon credit score with premium AI-powered insights</p>
+        <!-- Modern Card-Based Credit Score Calculator -->
+        <div id="calculator-section" class="max-w-5xl mx-auto">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-6 animate-float">
+                    <i class="fas fa-calculator text-white text-3xl"></i>
                 </div>
+                <h2 class="text-3xl font-bold text-gradient mb-4">Enhanced Credit Score Calculator</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Get your Cameroon credit score with premium AI-powered insights through our interactive card-based assessment</p>
+            </div>
 
-                <form id="calculator-form" class="space-y-6">
-                    <!-- Basic Information -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Monthly Income (XAF)</label>
-                            <input type="number" id="monthly-income" min="0" step="1000" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g., 250000" required>
+            <!-- Progress Indicator -->
+            <div class="form-progress mb-8">
+                <div class="step-indicator active" id="step-1">1</div>
+                <div class="form-progress-line active" id="progress-1"></div>
+                <div class="step-indicator" id="step-2">2</div>
+                <div class="form-progress-line" id="progress-2"></div>
+                <div class="step-indicator" id="step-3">3</div>
+                <div class="form-progress-line" id="progress-3"></div>
+                <div class="step-indicator" id="step-4">4</div>
+                <div class="form-progress-line" id="progress-4"></div>
+                <div class="step-indicator" id="step-5">5</div>
+            </div>
+
+            <form id="calculator-form" class="space-y-6">
+                <div class="form-card-stack">
+                    
+                    <!-- Card 1: Personal Information -->
+                    <div class="form-card active" id="card-1">
+                        <div class="form-card-header">
+                            <div class="form-card-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="form-card-title">
+                                <h3>Personal Information</h3>
+                                <p>Tell us about your income and age</p>
+                            </div>
+                            <div class="form-card-status">
+                                <i class="fas fa-circle text-xs"></i>
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Age</label>
-                            <input type="number" id="age" min="18" max="100" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g., 30" value="30">
+                        <div class="form-card-content">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="modern-label">Monthly Income (XAF)</label>
+                                    <input type="number" id="monthly-income" min="0" step="1000" class="modern-input" placeholder="e.g., 250,000" required>
+                                    <p class="text-xs text-gray-500 mt-1">Include all sources of income</p>
+                                </div>
+                                <div>
+                                    <label class="modern-label">Age</label>
+                                    <input type="number" id="age" min="18" max="100" class="modern-input" placeholder="e.g., 30" value="30">
+                                    <p class="text-xs text-gray-500 mt-1">Your current age</p>
+                                </div>
+                            </div>
+                            <div class="mt-6 flex justify-end">
+                                <button type="button" onclick="nextCard(1)" class="btn-modern">
+                                    Next <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Payment History -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-3">Loan Repayment History</label>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <label class="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-all">
-                                <input type="radio" name="loan-repayment" value="always_on_time" class="mr-3" required>
-                                <div>
-                                    <div class="font-medium text-green-700">Always on time</div>
-                                    <div class="text-sm text-gray-500">Never missed payments</div>
-                                </div>
-                            </label>
-                            <label class="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-all">
-                                <input type="radio" name="loan-repayment" value="occasionally_late" class="mr-3">
-                                <div>
-                                    <div class="font-medium text-yellow-700">Occasionally late</div>
-                                    <div class="text-sm text-gray-500">Few late payments</div>
-                                </div>
-                            </label>
-                            <label class="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-all">
-                                <input type="radio" name="loan-repayment" value="often_late" class="mr-3">
-                                <div>
-                                    <div class="font-medium text-red-700">Often late</div>
-                                    <div class="text-sm text-gray-500">Frequent delays</div>
-                                </div>
-                            </label>
+                    <!-- Card 2: Credit History -->
+                    <div class="form-card" id="card-2">
+                        <div class="form-card-header">
+                            <div class="form-card-icon">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <div class="form-card-title">
+                                <h3>Loan Repayment History</h3>
+                                <p>Your track record with loan payments</p>
+                            </div>
+                            <div class="form-card-status">
+                                <i class="fas fa-circle text-xs"></i>
+                            </div>
+                        </div>
+                        <div class="form-card-content">
+                            <div class="grid grid-cols-1 gap-4">
+                                <label class="modern-card flex items-center p-4 cursor-pointer hover:shadow-lg transition-all border-2 border-transparent">
+                                    <input type="radio" name="loan-repayment" value="always_on_time" class="mr-4 w-5 h-5 text-green-600" required>
+                                    <div class="flex-1">
+                                        <div class="font-semibold text-green-700 flex items-center">
+                                            <i class="fas fa-check-circle mr-2"></i>Always on time
+                                        </div>
+                                        <div class="text-sm text-gray-500">Never missed payments, excellent track record</div>
+                                    </div>
+                                </label>
+                                <label class="modern-card flex items-center p-4 cursor-pointer hover:shadow-lg transition-all border-2 border-transparent">
+                                    <input type="radio" name="loan-repayment" value="occasionally_late" class="mr-4 w-5 h-5 text-yellow-600">
+                                    <div class="flex-1">
+                                        <div class="font-semibold text-yellow-700 flex items-center">
+                                            <i class="fas fa-clock mr-2"></i>Occasionally late
+                                        </div>
+                                        <div class="text-sm text-gray-500">Few late payments, mostly reliable</div>
+                                    </div>
+                                </label>
+                                <label class="modern-card flex items-center p-4 cursor-pointer hover:shadow-lg transition-all border-2 border-transparent">
+                                    <input type="radio" name="loan-repayment" value="often_late" class="mr-4 w-5 h-5 text-red-600">
+                                    <div class="flex-1">
+                                        <div class="font-semibold text-red-700 flex items-center">
+                                            <i class="fas fa-exclamation-triangle mr-2"></i>Often late
+                                        </div>
+                                        <div class="text-sm text-gray-500">Frequent delays in payments</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="mt-6 flex justify-between">
+                                <button type="button" onclick="prevCard(2)" class="btn-secondary">
+                                    <i class="fas fa-arrow-left mr-2"></i> Previous
+                                </button>
+                                <button type="button" onclick="nextCard(2)" class="btn-modern">
+                                    Next <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Mobile Money Usage -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-3">Mobile Money Usage</label>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <label class="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-all">
-                                <input type="radio" name="mobile-money" value="high" class="mr-3" required>
-                                <div>
-                                    <div class="font-medium text-green-700">High usage</div>
-                                    <div class="text-sm text-gray-500">Daily transactions</div>
-                                </div>
-                            </label>
-                            <label class="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-all">
-                                <input type="radio" name="mobile-money" value="medium" class="mr-3">
-                                <div>
-                                    <div class="font-medium text-yellow-700">Medium usage</div>
-                                    <div class="text-sm text-gray-500">Weekly transactions</div>
-                                </div>
-                            </label>
-                            <label class="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-all">
-                                <input type="radio" name="mobile-money" value="low" class="mr-3">
-                                <div>
-                                    <div class="font-medium text-red-700">Low usage</div>
-                                    <div class="text-sm text-gray-500">Rare transactions</div>
-                                </div>
-                            </label>
+                    <!-- Card 3: Mobile Money Usage -->
+                    <div class="form-card" id="card-3">
+                        <div class="form-card-header">
+                            <div class="form-card-icon">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div class="form-card-title">
+                                <h3>Mobile Money Usage</h3>
+                                <p>MTN Mobile Money and Orange Money activity</p>
+                            </div>
+                            <div class="form-card-status">
+                                <i class="fas fa-circle text-xs"></i>
+                            </div>
+                        </div>
+                        <div class="form-card-content">
+                            <div class="grid grid-cols-1 gap-4">
+                                <label class="modern-card flex items-center p-4 cursor-pointer hover:shadow-lg transition-all border-2 border-transparent">
+                                    <input type="radio" name="mobile-money" value="high" class="mr-4 w-5 h-5 text-green-600" required>
+                                    <div class="flex-1">
+                                        <div class="font-semibold text-green-700 flex items-center">
+                                            <i class="fas fa-signal mr-2"></i>High usage
+                                        </div>
+                                        <div class="text-sm text-gray-500">Daily transactions, active digital wallet</div>
+                                    </div>
+                                </label>
+                                <label class="modern-card flex items-center p-4 cursor-pointer hover:shadow-lg transition-all border-2 border-transparent">
+                                    <input type="radio" name="mobile-money" value="medium" class="mr-4 w-5 h-5 text-yellow-600">
+                                    <div class="flex-1">
+                                        <div class="font-semibold text-yellow-700 flex items-center">
+                                            <i class="fas fa-chart-bar mr-2"></i>Medium usage
+                                        </div>
+                                        <div class="text-sm text-gray-500">Weekly transactions, regular user</div>
+                                    </div>
+                                </label>
+                                <label class="modern-card flex items-center p-4 cursor-pointer hover:shadow-lg transition-all border-2 border-transparent">
+                                    <input type="radio" name="mobile-money" value="low" class="mr-4 w-5 h-5 text-red-600">
+                                    <div class="flex-1">
+                                        <div class="font-semibold text-red-700 flex items-center">
+                                            <i class="fas fa-battery-quarter mr-2"></i>Low usage
+                                        </div>
+                                        <div class="text-sm text-gray-500">Rare transactions, limited activity</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="mt-6 flex justify-between">
+                                <button type="button" onclick="prevCard(3)" class="btn-secondary">
+                                    <i class="fas fa-arrow-left mr-2"></i> Previous
+                                </button>
+                                <button type="button" onclick="nextCard(3)" class="btn-modern">
+                                    Next <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Utility Bills -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-3">Utility Bill Consistency</label>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <label class="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-all">
-                                <input type="radio" name="utility-bills" value="always" class="mr-3" required>
-                                <div>
-                                    <div class="font-medium text-green-700">Always current</div>
-                                    <div class="text-sm text-gray-500">Never missed bills</div>
-                                </div>
-                            </label>
-                            <label class="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-all">
-                                <input type="radio" name="utility-bills" value="sometimes" class="mr-3">
-                                <div>
-                                    <div class="font-medium text-yellow-700">Sometimes late</div>
-                                    <div class="text-sm text-gray-500">Occasional delays</div>
-                                </div>
-                            </label>
-                            <label class="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-all">
-                                <input type="radio" name="utility-bills" value="rarely" class="mr-3">
-                                <div>
-                                    <div class="font-medium text-red-700">Rarely on time</div>
-                                    <div class="text-sm text-gray-500">Frequent delays</div>
-                                </div>
-                            </label>
+                    <!-- Card 4: Utility Bills -->
+                    <div class="form-card" id="card-4">
+                        <div class="form-card-header">
+                            <div class="form-card-icon">
+                                <i class="fas fa-receipt"></i>
+                            </div>
+                            <div class="form-card-title">
+                                <h3>Utility Bill Payments</h3>
+                                <p>ENEO, CAMWATER, and other bill consistency</p>
+                            </div>
+                            <div class="form-card-status">
+                                <i class="fas fa-circle text-xs"></i>
+                            </div>
+                        </div>
+                        <div class="form-card-content">
+                            <div class="grid grid-cols-1 gap-4">
+                                <label class="modern-card flex items-center p-4 cursor-pointer hover:shadow-lg transition-all border-2 border-transparent">
+                                    <input type="radio" name="utility-bills" value="always" class="mr-4 w-5 h-5 text-green-600" required>
+                                    <div class="flex-1">
+                                        <div class="font-semibold text-green-700 flex items-center">
+                                            <i class="fas fa-shield-check mr-2"></i>Always current
+                                        </div>
+                                        <div class="text-sm text-gray-500">Never missed utility bills, excellent payment history</div>
+                                    </div>
+                                </label>
+                                <label class="modern-card flex items-center p-4 cursor-pointer hover:shadow-lg transition-all border-2 border-transparent">
+                                    <input type="radio" name="utility-bills" value="sometimes" class="mr-4 w-5 h-5 text-yellow-600">
+                                    <div class="flex-1">
+                                        <div class="font-semibold text-yellow-700 flex items-center">
+                                            <i class="fas fa-exclamation-circle mr-2"></i>Sometimes late
+                                        </div>
+                                        <div class="text-sm text-gray-500">Occasional delays, mostly reliable</div>
+                                    </div>
+                                </label>
+                                <label class="modern-card flex items-center p-4 cursor-pointer hover:shadow-lg transition-all border-2 border-transparent">
+                                    <input type="radio" name="utility-bills" value="rarely" class="mr-4 w-5 h-5 text-red-600">
+                                    <div class="flex-1">
+                                        <div class="font-semibold text-red-700 flex items-center">
+                                            <i class="fas fa-times-circle mr-2"></i>Rarely on time
+                                        </div>
+                                        <div class="text-sm text-gray-500">Frequent delays, payment issues</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="mt-6 flex justify-between">
+                                <button type="button" onclick="prevCard(4)" class="btn-secondary">
+                                    <i class="fas fa-arrow-left mr-2"></i> Previous
+                                </button>
+                                <button type="button" onclick="nextCard(4)" class="btn-modern">
+                                    Next <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
+
+                    <!-- Card 5: Premium Features -->
+                    <div class="form-card" id="card-5">
+                        <div class="form-card-header">
+                            <div class="form-card-icon">
+                                <i class="fas fa-crown"></i>
+                            </div>
+                            <div class="form-card-title">
+                                <h3>Premium Enhancement</h3>
+                                <p>Additional factors for comprehensive scoring</p>
+                            </div>
+                            <div class="form-card-status">
+                                <i class="fas fa-circle text-xs"></i>
+                            </div>
+                        </div>
+                        <div class="form-card-content">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="modern-label">Employment Years</label>
+                                    <input type="number" id="employment-years" min="0" step="0.5" class="modern-input" placeholder="e.g., 3.5" value="2">
+                                    <p class="text-xs text-gray-500 mt-1">Years in current employment</p>
+                                </div>
+                                <div>
+                                    <label class="modern-label">Education Level</label>
+                                    <select id="education-level" class="modern-select">
+                                        <option value="0">No formal education</option>
+                                        <option value="1">Primary education</option>
+                                        <option value="2" selected>Secondary education</option>
+                                        <option value="3">Higher education</option>
+                                        <option value="4">Advanced degree</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="modern-label">Banking Relationship (Months)</label>
+                                    <input type="number" id="banking-months" min="0" class="modern-input" placeholder="e.g., 24" value="24">
+                                    <p class="text-xs text-gray-500 mt-1">How long you've had bank accounts</p>
+                                </div>
+                                <div>
+                                    <label class="modern-label">Region</label>
+                                    <select id="region" class="modern-select">
+                                        <option value="centre" selected>Centre</option>
+                                        <option value="littoral">Littoral</option>
+                                        <option value="west">West</option>
+                                        <option value="northwest">Northwest</option>
+                                        <option value="southwest">Southwest</option>
+                                        <option value="adamawa">Adamawa</option>
+                                        <option value="north">North</option>
+                                        <option value="far_north">Far North</option>
+                                        <option value="east">East</option>
+                                        <option value="south">South</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6 space-y-4">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <label class="modern-card flex items-center p-4 cursor-pointer">
+                                        <input type="checkbox" id="savings-account" class="mr-3 w-5 h-5 text-green-600" checked>
+                                        <span class="font-medium">I have a savings account</span>
+                                    </label>
+                                    <label class="modern-card flex items-center p-4 cursor-pointer">
+                                        <input type="checkbox" id="business-ownership" class="mr-3 w-5 h-5 text-blue-600">
+                                        <span class="font-medium">I own a business</span>
+                                    </label>
+                                </div>
+                                
+                                <div class="modern-card p-4">
+                                    <label class="modern-label mb-3">Location Type</label>
+                                    <div class="flex gap-6">
+                                        <label class="flex items-center cursor-pointer">
+                                            <input type="radio" name="urban-rural" value="urban" class="mr-3 w-5 h-5 text-blue-600" checked>
+                                            <span class="font-medium">Urban location</span>
+                                        </label>
+                                        <label class="flex items-center cursor-pointer">
+                                            <input type="radio" name="urban-rural" value="rural" class="mr-3 w-5 h-5 text-green-600">
+                                            <span class="font-medium">Rural location</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-8 flex justify-between">
+                                <button type="button" onclick="prevCard(5)" class="btn-secondary">
+                                    <i class="fas fa-arrow-left mr-2"></i> Previous
+                                </button>
+                                <button type="submit" class="btn-modern">
+                                    <i class="fas fa-calculator mr-2"></i>
+                                    <span id="calculate-btn-text">Calculate Enhanced Credit Score</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
 
                     <!-- Premium Features for Authenticated Users -->
                     <div id="premium-fields" class="hidden space-y-6">
@@ -978,6 +1191,167 @@
                 alertDiv.remove();
             }, 5000);
         }
+
+        // Modern Card Navigation System
+        let currentCard = 1;
+        const totalCards = 5;
+
+        function nextCard(cardNumber) {
+            if (validateCard(cardNumber)) {
+                // Mark current card as completed
+                const currentCardEl = document.getElementById(`card-${cardNumber}`);
+                const currentStep = document.getElementById(`step-${cardNumber}`);
+                const currentProgress = document.getElementById(`progress-${cardNumber}`);
+                
+                currentCardEl.classList.remove('active');
+                currentCardEl.classList.add('completed');
+                currentStep.classList.remove('active');
+                currentStep.classList.add('completed');
+                currentStep.innerHTML = '✓';
+                
+                if (currentProgress) {
+                    currentProgress.classList.add('completed');
+                }
+                
+                // Activate next card
+                if (cardNumber < totalCards) {
+                    currentCard = cardNumber + 1;
+                    const nextCardEl = document.getElementById(`card-${currentCard}`);
+                    const nextStep = document.getElementById(`step-${currentCard}`);
+                    
+                    nextCardEl.classList.add('active');
+                    nextStep.classList.add('active');
+                    
+                    // Smooth scroll to next card
+                    nextCardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        function prevCard(cardNumber) {
+            if (cardNumber > 1) {
+                // Deactivate current card
+                const currentCardEl = document.getElementById(`card-${cardNumber}`);
+                const currentStep = document.getElementById(`step-${cardNumber}`);
+                
+                currentCardEl.classList.remove('active');
+                currentStep.classList.remove('active');
+                
+                // Activate previous card
+                currentCard = cardNumber - 1;
+                const prevCardEl = document.getElementById(`card-${currentCard}`);
+                const prevStep = document.getElementById(`step-${currentCard}`);
+                const prevProgress = document.getElementById(`progress-${currentCard}`);
+                
+                prevCardEl.classList.remove('completed');
+                prevCardEl.classList.add('active');
+                prevStep.classList.remove('completed');
+                prevStep.classList.add('active');
+                prevStep.innerHTML = currentCard;
+                
+                if (prevProgress) {
+                    prevProgress.classList.remove('completed');
+                }
+                
+                // Smooth scroll to previous card
+                prevCardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function validateCard(cardNumber) {
+            const card = document.getElementById(`card-${cardNumber}`);
+            const requiredInputs = card.querySelectorAll('input[required], select[required]');
+            let isValid = true;
+            
+            requiredInputs.forEach(input => {
+                if (input.type === 'radio') {
+                    const radioGroup = card.querySelectorAll(`input[name="${input.name}"]`);
+                    const isChecked = Array.from(radioGroup).some(radio => radio.checked);
+                    if (!isChecked) {
+                        isValid = false;
+                        // Add visual feedback
+                        const radioContainer = input.closest('.grid');
+                        if (radioContainer) {
+                            radioContainer.style.border = '2px solid #ef4444';
+                            setTimeout(() => {
+                                radioContainer.style.border = '';
+                            }, 3000);
+                        }
+                    }
+                } else if (!input.value.trim()) {
+                    isValid = false;
+                    input.style.borderColor = '#ef4444';
+                    setTimeout(() => {
+                        input.style.borderColor = '';
+                    }, 3000);
+                }
+            });
+            
+            if (!isValid) {
+                showToast('Please complete all required fields before continuing', 'error');
+            }
+            
+            return isValid;
+        }
+
+        // Enhanced form interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize card animations
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.form-card');
+                cards.forEach((card, index) => {
+                    card.style.animationDelay = `${index * 0.1}s`;
+                    card.classList.add('fade-in');
+                });
+            }, 100);
+
+            // Add selection highlighting for radio buttons
+            const radioLabels = document.querySelectorAll('label:has(input[type="radio"])');
+            radioLabels.forEach(label => {
+                const radio = label.querySelector('input[type="radio"]');
+                if (!radio) return;
+                
+                label.addEventListener('click', function() {
+                    // Remove selection from other options in the same group
+                    const group = document.querySelectorAll(`input[name="${radio.name}"]`);
+                    group.forEach(r => {
+                        const parentLabel = r.closest('label');
+                        if (parentLabel) {
+                            parentLabel.style.borderColor = '';
+                            parentLabel.style.backgroundColor = '';
+                        }
+                    });
+                    
+                    // Highlight selected option
+                    setTimeout(() => {
+                        if (radio.checked) {
+                            label.style.borderColor = 'var(--primary-500)';
+                            label.style.backgroundColor = 'var(--primary-50)';
+                        }
+                    }, 10);
+                });
+            });
+
+            // Enhanced input focus effects
+            const modernInputs = document.querySelectorAll('.modern-input, .modern-select');
+            modernInputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.classList.add('scale-in');
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.parentElement.classList.remove('scale-in');
+                });
+            });
+
+            // Initialize first card as active
+            const firstCard = document.getElementById('card-1');
+            const firstStep = document.getElementById('step-1');
+            if (firstCard && firstStep) {
+                firstCard.classList.add('active');
+                firstStep.classList.add('active');
+            }
+        });
 
         // Service Worker Registration
         if ('serviceWorker' in navigator) {
