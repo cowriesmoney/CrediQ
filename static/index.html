@@ -101,27 +101,27 @@
                 
                 <!-- Mobile and Desktop Navigation -->
                 <div class="flex items-center">
-                    <!-- Mobile Auth Buttons (Visible on small screens) -->
+                    <!-- Mobile Auth Buttons (Icon only - Visible on small screens) -->
                     <div id="mobile-auth-buttons" class="flex md:hidden space-x-2">
-                        <button id="mobile-signin-btn-nav" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg transition-colors text-sm font-medium touch-manipulation">
-                            <i class="fas fa-sign-in-alt"></i>
+                        <button id="mobile-signin-btn-nav" class="bg-blue-600 hover:bg-blue-700 text-white w-10 h-10 rounded-lg transition-colors font-medium touch-manipulation flex items-center justify-center">
+                            <i class="fas fa-sign-in-alt text-sm"></i>
                         </button>
-                        <button id="mobile-signup-btn-nav" class="border border-blue-600 text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg transition-colors text-sm font-medium touch-manipulation">
-                            <i class="fas fa-user-plus"></i>
+                        <button id="mobile-signup-btn-nav" class="border border-blue-600 text-blue-600 hover:bg-blue-50 w-10 h-10 rounded-lg transition-colors font-medium touch-manipulation flex items-center justify-center">
+                            <i class="fas fa-user-plus text-sm"></i>
                         </button>
                     </div>
                     
-                    <!-- Mobile User Menu (Visible when authenticated) -->
+                    <!-- Mobile User Menu (Icon only - Visible when authenticated) -->
                     <div id="mobile-user-menu-nav" class="hidden md:hidden space-x-2">
-                        <button id="mobile-dashboard-btn-nav" class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg transition-colors text-sm font-medium touch-manipulation">
-                            <i class="fas fa-tachometer-alt"></i>
+                        <button id="mobile-dashboard-btn-nav" class="bg-green-600 hover:bg-green-700 text-white w-10 h-10 rounded-lg transition-colors font-medium touch-manipulation flex items-center justify-center">
+                            <i class="fas fa-tachometer-alt text-sm"></i>
                         </button>
-                        <button id="mobile-logout-btn-nav" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg transition-colors text-sm font-medium touch-manipulation">
-                            <i class="fas fa-sign-out-alt"></i>
+                        <button id="mobile-logout-btn-nav" class="bg-red-600 hover:bg-red-700 text-white w-10 h-10 rounded-lg transition-colors font-medium touch-manipulation flex items-center justify-center">
+                            <i class="fas fa-sign-out-alt text-sm"></i>
                         </button>
                     </div>
                     
-                    <!-- Desktop Auth Buttons -->
+                    <!-- Desktop Auth Buttons (Text + Icon - Hidden on mobile) -->
                     <div id="auth-buttons" class="hidden md:flex space-x-3">
                         <button id="signin-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors whitespace-nowrap touch-manipulation">
                             <i class="fas fa-sign-in-alt mr-2"></i>Sign In
@@ -131,7 +131,7 @@
                         </button>
                     </div>
                     
-                    <!-- Desktop User Menu -->
+                    <!-- Desktop User Menu (Text + Icon - Hidden on mobile) -->
                     <div id="user-menu" class="hidden md:flex items-center space-x-3">
                         <span id="user-name" class="text-gray-700 font-medium hidden lg:inline"></span>
                         <button id="dashboard-btn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors whitespace-nowrap touch-manipulation">
