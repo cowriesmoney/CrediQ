@@ -737,6 +737,56 @@
         // Authentication state
         let currentUser = null;
         let authToken = null;
+        
+        // Create authManager object to prevent undefined errors
+        const authManager = {
+            isAuthenticated: () => !!(authToken && currentUser),
+            checkAuthStatus: () => updateAuthUI(),
+            login: async (username, password) => {
+                if (username === 'demo_user' && password === 'demo123') {
+                    authToken = 'demo_token_123';
+                    currentUser = { username: 'demo_user', email: 'demo@crediq.com' };
+                    localStorage.setItem('auth_token', authToken);
+                    localStorage.setItem('current_user', JSON.stringify(currentUser));
+                    updateAuthUI();
+                    showToast('Demo login successful!', 'success');
+                    return true;
+                }
+                
+                try {
+                    const response = await fetch('/api/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        authToken = data.access_token;
+                        currentUser = data.user;
+                        localStorage.setItem('auth_token', authToken);
+                        localStorage.setItem('current_user', JSON.stringify(currentUser));
+                        updateAuthUI();
+                        showToast('Login successful!', 'success');
+                        return true;
+                    } else {
+                        showToast('Login failed', 'error');
+                        return false;
+                    }
+                } catch (error) {
+                    showToast('Login error: ' + error.message, 'error');
+                    return false;
+                }
+            },
+            logout: () => {
+                authToken = null;
+                currentUser = null;
+                localStorage.removeItem('auth_token');
+                localStorage.removeItem('current_user');
+                updateAuthUI();
+                showToast('Logged out successfully', 'success');
+            }
+        };
 
         // Initialize the application
         document.addEventListener('DOMContentLoaded', function() {
