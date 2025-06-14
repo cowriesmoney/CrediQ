@@ -483,20 +483,100 @@
             left: 0;
             right: 0;
             display: flex !important;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
-            gap: 30px;
-            padding: 20px 40px;
-            background: linear-gradient(135deg, #ffffff, #f8fafc);
-            border-top: 3px solid #e2e8f0;
-            box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.15);
+            padding: 25px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2);
             z-index: 1000;
             backdrop-filter: blur(10px);
         }
         
+        .step-nav-btn {
+            display: flex;
+            align-items: center;
+            padding: 15px 30px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            min-width: 140px;
+            height: 60px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            justify-content: center;
+        }
+        
+        .step-nav-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .step-nav-btn:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            border-color: rgba(255, 255, 255, 0.2);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .step-indicator {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .step-dot {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+        }
+        
+        .step-dot.active {
+            background: rgba(255, 255, 255, 0.9);
+            color: #3b82f6;
+            border-color: white;
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+        
+        .step-dot.completed {
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            border-color: #10b981;
+            transform: scale(1.1);
+        }
+        
+        .step-dot:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .step-dot.active:hover {
+            transform: scale(1.2);
+        }
+        
         /* Add padding to body to prevent content from being hidden behind fixed navigation */
         body {
-            padding-bottom: 120px;
+            padding-bottom: 140px;
         }
         
         .step-nav-btn {
@@ -595,20 +675,20 @@
         /* Card Step Numbers */
         .card-step-number {
             position: absolute;
-            top: 15px;
-            right: 15px;
-            width: 50px;
-            height: 50px;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
             background: linear-gradient(135deg, #3b82f6, #1d4ed8);
             color: white;
-            border-radius: 50%;
+            font-size: 1.5rem;
+            font-weight: bold;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
-            font-size: 1.25rem;
-            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
-            border: 3px solid white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            border: 3px solid rgba(255, 255, 255, 0.2);
             z-index: 20;
         }
     </style>
