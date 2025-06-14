@@ -17,16 +17,6 @@ task = "shell.exec"
 args = "python main.py"
 
 [[workflows.workflow]]
-name = "CrediQ Fixed"
-author = "agent"
-mode = "sequential"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python app.py"
-waitForPort = 5000
-
-[[workflows.workflow]]
 name = "CrediQ Production"
 author = 43398807
 mode = "sequential"

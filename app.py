@@ -344,15 +344,12 @@ def calculate_credit_score(data: CreditScoreRequest) -> Dict[str, Any]:
         "recommendations": recommendations
     }
 
-# App Lifespan
+# App Lifespan - minimal startup for fast deployment
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Minimal startup - defer heavy operations to first request
+    # Immediate startup without blocking operations
     logger.info("FastAPI application starting")
-    
     yield
-    
-    # Shutdown
     logger.info("Application shutdown")
 
 # Global database initialization flag
@@ -388,8 +385,8 @@ async def ensure_database_initialized():
         
         _db_initialized = True
     except Exception as e:
-        logger.error(f"Database initialization failed: {e}")
-        # Don't raise - let the app continue running
+        logger.warning(f"Database initialization deferred: {e}")
+        # Continue without blocking - retry on next request
 
 # FastAPI App
 app = FastAPI(
@@ -608,7 +605,7 @@ async def assessment_page():
 if __name__ == "__main__":
     import uvicorn
     # Ensure we're using port 5000 as required by Replit
-    port = 5000
+    port = int(os.getenv("PORT", 5000))
     host = "0.0.0.0"
     
     # Log startup info
@@ -619,5 +616,7 @@ if __name__ == "__main__":
         host=host, 
         port=port,
         log_level="info",
-        access_log=True
+        access_log=False,  # Disable for faster startup
+        timeout_keep_alive=30,
+        timeout_graceful_shutdown=10
     )
