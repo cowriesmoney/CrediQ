@@ -411,21 +411,27 @@
             50% { transform: translateY(-5px); }
         }
         
-        /* Step Navigation */
-        .step-navigation {
+        /* Step Navigation - Fixed at Bottom */
+        .step-navigation-bottom {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
             display: flex !important;
             justify-content: center;
             align-items: center;
             gap: 30px;
-            margin: 30px auto;
             padding: 20px 40px;
             background: linear-gradient(135deg, #ffffff, #f8fafc);
-            border-radius: 20px;
-            border: 3px solid #e2e8f0;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-            max-width: 500px;
-            position: relative;
-            z-index: 10;
+            border-top: 3px solid #e2e8f0;
+            box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Add padding to body to prevent content from being hidden behind fixed navigation */
+        body {
+            padding-bottom: 120px;
         }
         
         .step-nav-btn {
@@ -908,25 +914,6 @@
 
             </form>
             
-            <!-- Step Navigation -->
-            <div class="step-navigation">
-                <button type="button" id="prev-step" class="step-nav-btn prev" disabled>
-                    <i class="fas fa-chevron-left mr-2"></i>Previous
-                </button>
-                
-                <div class="step-indicator">
-                    <div class="step-dot active" data-step="1">1</div>
-                    <div class="step-dot" data-step="2">2</div>
-                    <div class="step-dot" data-step="3">3</div>
-                    <div class="step-dot" data-step="4">4</div>
-                    <div class="step-dot" data-step="5">5</div>
-                </div>
-                
-                <button type="button" id="next-step" class="step-nav-btn next">
-                    Next<i class="fas fa-chevron-right ml-2"></i>
-                </button>
-            </div>
-            
             <!-- Final Submit Button (shown on last step) -->
             <div id="final-submit" class="text-center pt-6" style="display: none;">
                 <button type="button" onclick="window.history.back()" class="btn-secondary mr-4">
@@ -937,6 +924,25 @@
                 </button>
             </div>
         </div>
+    </div>
+
+    <!-- Step Navigation - Fixed at Bottom -->
+    <div class="step-navigation-bottom">
+        <button type="button" id="prev-step" class="step-nav-btn prev" disabled>
+            <i class="fas fa-chevron-left mr-2"></i>Previous
+        </button>
+        
+        <div class="step-indicator">
+            <div class="step-dot active" data-step="1">1</div>
+            <div class="step-dot" data-step="2">2</div>
+            <div class="step-dot" data-step="3">3</div>
+            <div class="step-dot" data-step="4">4</div>
+            <div class="step-dot" data-step="5">5</div>
+        </div>
+        
+        <button type="button" id="next-step" class="step-nav-btn next">
+            Next<i class="fas fa-chevron-right ml-2"></i>
+        </button>
     </div>
 
     <!-- Loading Modal -->
