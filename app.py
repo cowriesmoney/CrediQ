@@ -542,8 +542,12 @@ async def dashboard_page():
 @app.get("/assessment", response_class=HTMLResponse)
 async def assessment_page():
     """Serve credit assessment page"""
-    with open("static/assessment.html", "r", encoding="utf-8") as f:
-        return HTMLResponse(content=f.read())
+    try:
+        with open("static/assessment.html", "r", encoding="utf-8") as f:
+            return HTMLResponse(content=f.read())
+    except FileNotFoundError:
+        # Fallback to main page if assessment.html doesn't exist
+        return RedirectResponse(url="/", status_code=302)
 
 if __name__ == "__main__":
     import uvicorn
