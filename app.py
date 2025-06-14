@@ -604,5 +604,17 @@ async def assessment_page():
 
 if __name__ == "__main__":
     import uvicorn
+    # For deployment, use PORT env var, fallback to 5000
     port = int(os.getenv("PORT", 5000))
-    uvicorn.run(app, host="0.0.0.0", port=port)
+    host = "0.0.0.0"
+    
+    # Log startup info
+    logger.info(f"Starting CrediQ on {host}:{port}")
+    
+    uvicorn.run(
+        app, 
+        host=host, 
+        port=port,
+        log_level="info",
+        access_log=True
+    )
