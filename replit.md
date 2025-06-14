@@ -98,6 +98,8 @@ The deployment supports both development and production environments with proper
 - **Dashboard UI Enhancement**: Added modern New Assessment and Export Data buttons to dashboard header with professional styling
 - **Database Error Resolution**: Fixed "Failed to load credit history" error by adding missing columns to credit_scores table
 - **Duplicate Button Removal**: Removed redundant action buttons from bottom of dashboard for cleaner design
+- **Independent Assessment Page**: Created dedicated /assessment page with comprehensive form sections and progress tracking
+- **Navigation Updates**: Updated all assessment links to redirect to the new dedicated page instead of inline forms
 
 ## User Preferences
 

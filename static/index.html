@@ -611,7 +611,7 @@
             });
             
             document.getElementById('start-assessment-btn').addEventListener('click', () => {
-                document.getElementById('assessment-section').scrollIntoView({ behavior: 'smooth' });
+                window.location.href = '/assessment';
             });
             document.getElementById('credit-form').addEventListener('submit', handleFormSubmit);
             

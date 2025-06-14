@@ -534,6 +534,12 @@ async def dashboard_page():
     with open("static/dashboard.html", "r", encoding="utf-8") as f:
         return HTMLResponse(content=f.read())
 
+@app.get("/assessment", response_class=HTMLResponse)
+async def assessment_page():
+    """Serve credit assessment page"""
+    with open("static/assessment.html", "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=5000)
