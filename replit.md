@@ -95,6 +95,9 @@ The deployment supports both development and production environments with proper
 - **UI State Management**: Sign In/Sign Up buttons properly hidden after user authentication
 - **Enhanced Form Options**: Added "I have no savings or business" option to credit assessment form
 - **Calculate Score Button Fix**: Resolved functionality issues with comprehensive error handling and validation
+- **Dashboard UI Enhancement**: Added modern New Assessment and Export Data buttons to dashboard header with professional styling
+- **Database Error Resolution**: Fixed "Failed to load credit history" error by adding missing columns to credit_scores table
+- **Duplicate Button Removal**: Removed redundant action buttons from bottom of dashboard for cleaner design
 
 ## User Preferences
 
