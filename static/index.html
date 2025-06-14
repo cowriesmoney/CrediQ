@@ -607,6 +607,13 @@
                 document.getElementById('assessment-section').scrollIntoView({ behavior: 'smooth' });
             });
             document.getElementById('credit-form').addEventListener('submit', handleFormSubmit);
+            
+            // Additional direct event listener for calculate button
+            document.getElementById('calculate-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                console.log('Calculate button clicked directly');
+                handleFormSubmit(e);
+            });
         }
 
         function openMobileMenu() {
@@ -776,8 +783,10 @@
 
         async function handleFormSubmit(e) {
             e.preventDefault();
+            console.log('Form submission started');
             
             if (!validateCurrentStep()) {
+                console.log('Validation failed');
                 return;
             }
 
@@ -787,6 +796,28 @@
             submitBtn.disabled = true;
 
             try {
+                // Check if all required elements exist
+                const requiredElements = [
+                    'monthly_income', 'age', 
+                    'input[name="loan_repayment_history"]:checked',
+                    'input[name="mobile_money_usage"]:checked',
+                    'input[name="utility_bill_consistency"]:checked',
+                    'input[name="urban_rural"]:checked'
+                ];
+
+                for (let selector of requiredElements) {
+                    const element = selector.startsWith('input[name=') ? 
+                        document.querySelector(selector) : 
+                        document.getElementById(selector);
+                    
+                    if (!element) {
+                        throw new Error(`Required element not found: ${selector}`);
+                    }
+                    if (selector.includes(':checked') && !element.value) {
+                        throw new Error(`No option selected for: ${selector}`);
+                    }
+                }
+
                 const formData = {
                     monthly_income: parseFloat(document.getElementById('monthly_income').value),
                     age: parseInt(document.getElementById('age').value),
@@ -801,6 +832,8 @@
                     savings_account: document.getElementById('savings_account').checked,
                     business_ownership: document.getElementById('business_ownership').checked
                 };
+
+                console.log('Form data prepared:', formData);
 
                 let result;
                 if (authToken && currentUser) {
