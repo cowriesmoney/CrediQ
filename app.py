@@ -340,7 +340,8 @@ async def lifespan(app: FastAPI):
         # Test database connection
         db = SessionLocal()
         try:
-            db.execute("SELECT 1")
+            from sqlalchemy import text
+            db.execute(text("SELECT 1"))
             logger.info("Database connection test successful")
         finally:
             db.close()
