@@ -870,16 +870,36 @@
                     </div>
                 </div>
 
-                <!-- Submit Button -->
-                <div class="text-center pt-6">
-                    <button type="button" onclick="window.history.back()" class="btn-secondary mr-4">
-                        <i class="fas fa-arrow-left mr-2"></i>Back
-                    </button>
-                    <button type="submit" id="submit-btn" class="btn-primary">
-                        <i class="fas fa-calculator mr-2"></i>Calculate Credit Score
-                    </button>
-                </div>
             </form>
+            
+            <!-- Step Navigation -->
+            <div class="step-navigation">
+                <button type="button" id="prev-step" class="step-nav-btn prev" disabled>
+                    <i class="fas fa-chevron-left mr-2"></i>Previous
+                </button>
+                
+                <div class="step-indicator">
+                    <div class="step-dot active" data-step="1"></div>
+                    <div class="step-dot" data-step="2"></div>
+                    <div class="step-dot" data-step="3"></div>
+                    <div class="step-dot" data-step="4"></div>
+                    <div class="step-dot" data-step="5"></div>
+                </div>
+                
+                <button type="button" id="next-step" class="step-nav-btn next">
+                    Next<i class="fas fa-chevron-right ml-2"></i>
+                </button>
+            </div>
+            
+            <!-- Final Submit Button (shown on last step) -->
+            <div id="final-submit" class="text-center pt-6" style="display: none;">
+                <button type="button" onclick="window.history.back()" class="btn-secondary mr-4">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                </button>
+                <button type="submit" form="assessment-form" class="btn-primary">
+                    <i class="fas fa-calculator mr-2"></i>Calculate Credit Score
+                </button>
+            </div>
         </div>
     </div>
 
@@ -931,6 +951,10 @@
             const inputs = form.querySelectorAll('input, select');
             const progressFill = document.getElementById('progress-fill');
             
+            // Initialize step navigation
+            window.currentStep = 1;
+            window.totalSteps = 5;
+            
             // Update progress as user fills form
             inputs.forEach(input => {
                 input.addEventListener('input', updateProgress);
@@ -948,6 +972,10 @@
             // Handle logout buttons
             document.getElementById('logout-btn').addEventListener('click', logout);
             document.getElementById('mobile-logout-btn').addEventListener('click', logout);
+            
+            // Handle step navigation
+            document.getElementById('next-step').addEventListener('click', nextStep);
+            document.getElementById('prev-step').addEventListener('click', prevStep);
             
             // Handle checkbox interactions
             document.getElementById('no-savings-business').addEventListener('change', function() {
@@ -972,8 +1000,8 @@
             // Initialize sparkline chart
             initializeSparkline();
             
-            // Animate cards on scroll
-            observeCardAnimations();
+            // Initialize step display
+            showStep(1);
         }
 
         function updateProgress() {
@@ -1152,21 +1180,65 @@
             }, 500);
         }
 
-        function observeCardAnimations() {
+        // Step Navigation Functions
+        function showStep(stepNumber) {
             const cards = document.querySelectorAll('.form-card-item');
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.style.opacity = '1';
-                        entry.target.style.transform = 'translateY(0) rotateX(0)';
-                    }
-                });
-            }, { threshold: 0.1 });
+            const stepDots = document.querySelectorAll('.step-dot');
+            const prevBtn = document.getElementById('prev-step');
+            const nextBtn = document.getElementById('next-step');
+            const finalSubmit = document.getElementById('final-submit');
             
+            // Hide all cards
             cards.forEach(card => {
-                card.style.opacity = '0';
-                card.style.transform = 'translateY(30px) rotateX(-10deg)';
-                observer.observe(card);
+                card.classList.remove('active', 'prev');
+                if (parseInt(card.dataset.step) === stepNumber) {
+                    card.classList.add('active');
+                } else if (parseInt(card.dataset.step) < stepNumber) {
+                    card.classList.add('prev');
+                }
+            });
+            
+            // Update step indicators
+            stepDots.forEach(dot => {
+                const dotStep = parseInt(dot.dataset.step);
+                dot.classList.remove('active', 'completed');
+                if (dotStep === stepNumber) {
+                    dot.classList.add('active');
+                } else if (dotStep < stepNumber) {
+                    dot.classList.add('completed');
+                }
+            });
+            
+            // Update navigation buttons
+            prevBtn.disabled = stepNumber === 1;
+            if (stepNumber === window.totalSteps) {
+                nextBtn.style.display = 'none';
+                finalSubmit.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'flex';
+                finalSubmit.style.display = 'none';
+            }
+            
+            window.currentStep = stepNumber;
+        }
+        
+        function nextStep() {
+            if (window.currentStep < window.totalSteps) {
+                showStep(window.currentStep + 1);
+            }
+        }
+        
+        function prevStep() {
+            if (window.currentStep > 1) {
+                showStep(window.currentStep - 1);
+            }
+        }
+        
+        function observeCardAnimations() {
+            // Cards are now controlled by step navigation, no need for scroll observer
+            const cards = document.querySelectorAll('.form-card-item');
+            cards.forEach(card => {
+                card.style.transition = 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
             });
         }
 
