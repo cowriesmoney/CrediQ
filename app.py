@@ -293,15 +293,15 @@ def calculate_credit_score(data: CreditScoreRequest) -> Dict[str, Any]:
     final_score = int(300 + (adjusted_score / 100) * 550)
     final_score = max(300, min(850, final_score))
     
-    # Determine category
-    if final_score >= 800:
-        category = "Excellent"
-    elif final_score >= 750:
+    # Determine category based on requested matrix
+    if final_score >= 740:
         category = "Very Good"
-    elif final_score >= 700:
+    elif final_score >= 670:
         category = "Good"
-    elif final_score >= 650:
+    elif final_score >= 580:
         category = "Fair"
+    elif final_score >= 300:
+        category = "Poor"
     else:
         category = "Poor"
     
