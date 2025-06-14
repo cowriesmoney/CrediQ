@@ -691,6 +691,49 @@
             border: 3px solid rgba(255, 255, 255, 0.2);
             z-index: 20;
         }
+        
+        /* Review Section Styles */
+        .review-section {
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .review-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .review-item {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .review-item span:first-child {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .review-item span:last-child {
+            flex: 2;
+            text-align: right;
+            color: #1f2937;
+        }
+        
+        @media (max-width: 768px) {
+            .review-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .review-item span:last-child {
+                text-align: left;
+                width: 100%;
+            }
+        }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
@@ -1058,17 +1101,149 @@
                     </div>
                 </div>
 
+                <!-- Card 6: Review & Submit -->
+                <div class="form-card-item card-enter" data-step="6">
+                    <div class="card-step-number">6</div>
+                    <div class="form-card-header">
+                        <h2 class="text-xl font-bold flex items-center">
+                            <i class="fas fa-check-circle mr-3"></i>
+                            Review & Submit
+                        </h2>
+                        <p class="text-blue-100 mt-2">Review your information and submit for credit score calculation</p>
+                    </div>
+                    <div class="form-card-content">
+                        <div class="space-y-6">
+                            <!-- Basic Financial Information Review -->
+                            <div class="review-section">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
+                                    <i class="fas fa-wallet mr-2 text-blue-600"></i>
+                                    Basic Financial Information
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
+                                    <div class="review-item">
+                                        <span class="text-sm text-gray-600">Monthly Income:</span>
+                                        <span id="review-monthly-income" class="font-medium">--</span>
+                                    </div>
+                                    <div class="review-item">
+                                        <span class="text-sm text-gray-600">Age:</span>
+                                        <span id="review-age" class="font-medium">--</span>
+                                    </div>
+                                    <div class="review-item">
+                                        <span class="text-sm text-gray-600">Employment Years:</span>
+                                        <span id="review-employment-years" class="font-medium">--</span>
+                                    </div>
+                                    <div class="review-item">
+                                        <span class="text-sm text-gray-600">Education Level:</span>
+                                        <span id="review-education-level" class="font-medium">--</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Payment History Review -->
+                            <div class="review-section">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
+                                    <i class="fas fa-history mr-2 text-blue-600"></i>
+                                    Payment History & Reliability
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
+                                    <div class="review-item">
+                                        <span class="text-sm text-gray-600">Loan Repayment:</span>
+                                        <span id="review-loan-repayment" class="font-medium">--</span>
+                                    </div>
+                                    <div class="review-item">
+                                        <span class="text-sm text-gray-600">Utility Bills:</span>
+                                        <span id="review-utility-bills" class="font-medium">--</span>
+                                    </div>
+                                    <div class="review-item">
+                                        <span class="text-sm text-gray-600">Rent Payment:</span>
+                                        <span id="review-rent-payment" class="font-medium">--</span>
+                                    </div>
+                                    <div class="review-item">
+                                        <span class="text-sm text-gray-600">Mobile Money Usage:</span>
+                                        <span id="review-mobile-money" class="font-medium">--</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Financial Status Review -->
+                            <div class="review-section">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
+                                    <i class="fas fa-chart-line mr-2 text-blue-600"></i>
+                                    Current Financial Status
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
+                                    <div class="review-item">
+                                        <span class="text-sm text-gray-600">Current Loans:</span>
+                                        <span id="review-current-loans" class="font-medium">--</span>
+                                    </div>
+                                    <div class="review-item">
+                                        <span class="text-sm text-gray-600">Savings Frequency:</span>
+                                        <span id="review-savings-frequency" class="font-medium">--</span>
+                                    </div>
+                                    <div class="review-item">
+                                        <span class="text-sm text-gray-600">Banking Relationship:</span>
+                                        <span id="review-banking-relationship" class="font-medium">--</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Location & Background Review -->
+                            <div class="review-section">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
+                                    <i class="fas fa-map-marker-alt mr-2 text-blue-600"></i>
+                                    Location & Background
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
+                                    <div class="review-item">
+                                        <span class="text-sm text-gray-600">Region:</span>
+                                        <span id="review-region" class="font-medium">--</span>
+                                    </div>
+                                    <div class="review-item">
+                                        <span class="text-sm text-gray-600">Area Type:</span>
+                                        <span id="review-urban-rural" class="font-medium">--</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Additional Information Review -->
+                            <div class="review-section">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
+                                    <i class="fas fa-plus-circle mr-2 text-blue-600"></i>
+                                    Additional Information
+                                </h3>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <div id="review-additional-info" class="space-y-2">
+                                        <div class="review-item">
+                                            <span class="text-sm text-gray-600">Additional Services:</span>
+                                            <span id="review-additional-services" class="font-medium">--</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="text-center pt-6 border-t border-gray-200">
+                                <div class="mb-4">
+                                    <p class="text-sm text-gray-600 mb-2">
+                                        <i class="fas fa-info-circle mr-1"></i>
+                                        Please review all information above before submitting
+                                    </p>
+                                    <p class="text-xs text-gray-500">
+                                        Once submitted, your credit score will be calculated using our advanced algorithm
+                                    </p>
+                                </div>
+                                <button type="submit" id="submit-assessment" class="btn-primary bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-lg font-bold text-lg transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                                    <i class="fas fa-calculator mr-3"></i>
+                                    Calculate My Credit Score
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </form>
             
-            <!-- Final Submit Button (shown on last step) -->
-            <div id="final-submit" class="text-center pt-6" style="display: none;">
-                <button type="button" onclick="window.history.back()" class="btn-secondary mr-4">
-                    <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
-                </button>
-                <button type="submit" form="assessment-form" class="btn-primary">
-                    <i class="fas fa-calculator mr-2"></i>Calculate Credit Score
-                </button>
-            </div>
+            
         </div>
     </div>
 
@@ -1084,6 +1259,7 @@
             <div class="step-dot" data-step="3">3</div>
             <div class="step-dot" data-step="4">4</div>
             <div class="step-dot" data-step="5">5</div>
+            <div class="step-dot" data-step="6">6</div>
         </div>
         
         <button type="button" id="next-step" class="step-nav-btn next">
@@ -1141,7 +1317,7 @@
             
             // Initialize step navigation
             window.currentStep = 1;
-            window.totalSteps = 5;
+            window.totalSteps = 6;
             
             // Update progress as user fills form
             inputs.forEach(input => {
@@ -1153,6 +1329,14 @@
             
             // Handle form submission
             form.addEventListener('submit', handleFormSubmit);
+            
+            // Handle submit button click
+            document.addEventListener('click', function(e) {
+                if (e.target && e.target.id === 'submit-assessment') {
+                    e.preventDefault();
+                    handleFormSubmit(e);
+                }
+            });
             
             // Handle mobile menu
             document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
@@ -1378,9 +1562,8 @@
             const stepDots = document.querySelectorAll('.step-dot');
             const prevBtn = document.getElementById('prev-step');
             const nextBtn = document.getElementById('next-step');
-            const finalSubmit = document.getElementById('final-submit');
             
-            console.log('Found elements:', { cards: cards.length, stepDots: stepDots.length, prevBtn, nextBtn, finalSubmit });
+            console.log('Found elements:', { cards: cards.length, stepDots: stepDots.length, prevBtn, nextBtn });
             
             // Hide all cards
             cards.forEach(card => {
@@ -1408,17 +1591,85 @@
                 prevBtn.disabled = stepNumber === 1;
                 prevBtn.style.display = 'flex';
             }
-            if (nextBtn && finalSubmit) {
+            if (nextBtn) {
                 if (stepNumber === window.totalSteps) {
                     nextBtn.style.display = 'none';
-                    finalSubmit.style.display = 'block';
                 } else {
                     nextBtn.style.display = 'flex';
-                    finalSubmit.style.display = 'none';
                 }
             }
             
+            // Update review data when showing step 6
+            if (stepNumber === 6) {
+                updateReviewData();
+            }
+            
             window.currentStep = stepNumber;
+        }
+        
+        function updateReviewData() {
+            // Helper function to get display text for select options
+            function getSelectDisplayText(elementId) {
+                const element = document.getElementById(elementId);
+                if (!element || !element.value) return 'Not specified';
+                const selectedOption = element.options[element.selectedIndex];
+                return selectedOption ? selectedOption.text : element.value;
+            }
+            
+            // Helper function to format currency
+            function formatCurrency(value) {
+                if (!value) return 'Not specified';
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'XAF',
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                }).format(value).replace('XAF', 'XAF ');
+            }
+            
+            // Basic Financial Information
+            const monthlyIncome = document.getElementById('monthly-income').value;
+            document.getElementById('review-monthly-income').textContent = monthlyIncome ? formatCurrency(monthlyIncome) : 'Not specified';
+            
+            const age = document.getElementById('age').value;
+            document.getElementById('review-age').textContent = age ? `${age} years` : 'Not specified';
+            
+            const employmentYears = document.getElementById('employment-years').value;
+            document.getElementById('review-employment-years').textContent = employmentYears ? `${employmentYears} years` : 'Not specified';
+            
+            document.getElementById('review-education-level').textContent = getSelectDisplayText('education-level');
+            
+            // Payment History & Reliability
+            document.getElementById('review-loan-repayment').textContent = getSelectDisplayText('loan-repayment');
+            document.getElementById('review-utility-bills').textContent = getSelectDisplayText('utility-bills');
+            document.getElementById('review-rent-payment').textContent = getSelectDisplayText('rent-payment');
+            document.getElementById('review-mobile-money').textContent = getSelectDisplayText('mobile-money');
+            
+            // Current Financial Status
+            document.getElementById('review-current-loans').textContent = getSelectDisplayText('current-loans');
+            document.getElementById('review-savings-frequency').textContent = getSelectDisplayText('savings-frequency');
+            
+            const bankingRelationship = document.getElementById('banking-relationship').value;
+            document.getElementById('review-banking-relationship').textContent = bankingRelationship ? `${bankingRelationship} months` : 'Not specified';
+            
+            // Location & Background
+            document.getElementById('review-region').textContent = getSelectDisplayText('region');
+            document.getElementById('review-urban-rural').textContent = getSelectDisplayText('urban-rural');
+            
+            // Additional Information
+            const additionalServices = [];
+            if (document.getElementById('savings-account').checked) {
+                additionalServices.push('Has savings account');
+            }
+            if (document.getElementById('business-ownership').checked) {
+                additionalServices.push('Owns a business');
+            }
+            if (document.getElementById('no-savings-business').checked) {
+                additionalServices.push('No savings or business');
+            }
+            
+            document.getElementById('review-additional-services').textContent = 
+                additionalServices.length > 0 ? additionalServices.join(', ') : 'None specified';
         }
         
         function nextStep() {
