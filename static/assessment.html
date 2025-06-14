@@ -412,7 +412,7 @@
         
         /* Step Navigation */
         .step-navigation {
-            display: flex;
+            display: flex !important;
             justify-content: space-between;
             align-items: center;
             margin-top: 2rem;
@@ -421,6 +421,7 @@
             border-radius: 16px;
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         }
         
         .step-nav-btn {
@@ -431,35 +432,49 @@
             font-weight: 600;
             transition: all 0.3s ease;
             cursor: pointer;
-            border: 2px solid transparent;
+            border: none;
             text-decoration: none;
+            font-size: 1rem;
+            min-width: 120px;
+            justify-content: center;
         }
         
         .step-nav-btn.prev {
-            background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
-            color: #374151;
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+            border: 2px solid #374151;
         }
         
-        .step-nav-btn.prev:hover {
-            background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+        .step-nav-btn.prev:hover:not(:disabled) {
+            background: linear-gradient(135deg, #4b5563, #374151);
             transform: translateX(-2px);
+            box-shadow: 0 4px 15px rgba(75, 85, 99, 0.3);
         }
         
         .step-nav-btn.next {
             background: linear-gradient(135deg, #3b82f6, #1d4ed8);
             color: white;
+            border: 2px solid #1d4ed8;
         }
         
         .step-nav-btn.next:hover {
             background: linear-gradient(135deg, #1d4ed8, #1e40af);
             transform: translateX(2px);
-            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
         }
         
         .step-nav-btn:disabled {
-            opacity: 0.5;
+            opacity: 0.4;
             cursor: not-allowed;
             transform: none !important;
+            background: linear-gradient(135deg, #9ca3af, #6b7280) !important;
+            border-color: #9ca3af !important;
+        }
+        
+        .step-nav-btn:disabled:hover {
+            background: linear-gradient(135deg, #9ca3af, #6b7280) !important;
+            transform: none !important;
+            box-shadow: none !important;
         }
         
         .step-indicator {
@@ -1001,7 +1016,10 @@
             initializeSparkline();
             
             // Initialize step display
-            showStep(1);
+            console.log('Initializing step navigation...');
+            setTimeout(() => {
+                showStep(1);
+            }, 100);
         }
 
         function updateProgress() {
@@ -1182,11 +1200,14 @@
 
         // Step Navigation Functions
         function showStep(stepNumber) {
+            console.log('Showing step:', stepNumber);
             const cards = document.querySelectorAll('.form-card-item');
             const stepDots = document.querySelectorAll('.step-dot');
             const prevBtn = document.getElementById('prev-step');
             const nextBtn = document.getElementById('next-step');
             const finalSubmit = document.getElementById('final-submit');
+            
+            console.log('Found elements:', { cards: cards.length, stepDots: stepDots.length, prevBtn, nextBtn, finalSubmit });
             
             // Hide all cards
             cards.forEach(card => {
@@ -1210,13 +1231,18 @@
             });
             
             // Update navigation buttons
-            prevBtn.disabled = stepNumber === 1;
-            if (stepNumber === window.totalSteps) {
-                nextBtn.style.display = 'none';
-                finalSubmit.style.display = 'block';
-            } else {
-                nextBtn.style.display = 'flex';
-                finalSubmit.style.display = 'none';
+            if (prevBtn) {
+                prevBtn.disabled = stepNumber === 1;
+                prevBtn.style.display = 'flex';
+            }
+            if (nextBtn && finalSubmit) {
+                if (stepNumber === window.totalSteps) {
+                    nextBtn.style.display = 'none';
+                    finalSubmit.style.display = 'block';
+                } else {
+                    nextBtn.style.display = 'flex';
+                    finalSubmit.style.display = 'none';
+                }
             }
             
             window.currentStep = stepNumber;
