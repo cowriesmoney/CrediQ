@@ -725,9 +725,9 @@
     <!-- Footer -->
     <footer class="bg-gray-800 text-white py-8 mt-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <p class="text-gray-400">© 2024 CrediQ Premium. Advanced credit scoring for Cameroon.</p>
+            <p class="text-gray-400">© CrediQ. Powered by Kang FS & Cowries Money</p>
             <p class="text-sm text-gray-500 mt-2">
-                Powered by AI • Enhanced Analytics • Premium Features
+                Compatible with BEAC regulations and COBAC
             </p>
         </div>
     </footer>
@@ -790,10 +790,37 @@
 
         // Initialize the application
         document.addEventListener('DOMContentLoaded', function() {
+            // Check for demo credentials in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const username = urlParams.get('username');
+            const password = urlParams.get('password');
+            
+            if (username === 'demo_user' && password === 'demo123') {
+                authToken = 'demo_token_123';
+                currentUser = { username: 'demo_user', email: 'demo@crediq.com' };
+                localStorage.setItem('auth_token', authToken);
+                localStorage.setItem('current_user', JSON.stringify(currentUser));
+                showToast('Demo login successful!', 'success');
+            }
+            
             checkAuthState();
             setupEventListeners();
             loadDemoData();
+            updateAuthUI();
         });
+
+        function updateAuthUI() {
+            const userMenu = document.getElementById('user-menu');
+            const authMenu = document.getElementById('auth-menu');
+            
+            if (authToken && currentUser) {
+                userMenu.classList.remove('hidden');
+                authMenu.classList.add('hidden');
+            } else {
+                userMenu.classList.add('hidden');
+                authMenu.classList.remove('hidden');
+            }
+        }
 
         function checkAuthState() {
             const token = localStorage.getItem('auth_token');

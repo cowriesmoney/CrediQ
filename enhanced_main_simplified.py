@@ -552,7 +552,7 @@ async def get_enhanced_credit_history(
 async def read_enhanced_root():
     """Serve enhanced UI at root path"""
     try:
-        with open("static/app_full.html", "r", encoding="utf-8") as f:
+        with open("static/crediq_app_fixed.html", "r", encoding="utf-8") as f:
             return HTMLResponse(content=f.read())
     except FileNotFoundError:
         return HTMLResponse(content="""
