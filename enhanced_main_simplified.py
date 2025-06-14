@@ -44,6 +44,20 @@ app.add_middleware(
 security = HTTPBearer()
 
 # Enhanced Pydantic models
+class UserCreate(BaseModel):
+    username: str = Field(..., min_length=3, max_length=50)
+    email: str
+    password: str = Field(..., min_length=6)
+    phone: Optional[str] = None
+    marketing_consent: Optional[bool] = False
+
+class UserLogin(BaseModel):
+    username: str
+    password: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
 class EnhancedCreditScoreRequest(BaseModel):
     # Basic information
     monthly_income: float = Field(..., ge=0, description="Monthly income in XAF")
@@ -405,6 +419,135 @@ async def get_enhanced_system_status():
         "compliance": "BEAC_COMPATIBLE"
     }
 
+# Authentication endpoints
+@app.post("/api/enhanced/register", response_model=dict)
+async def register_enhanced_user(user_data: UserCreate, db: Session = Depends(get_db)):
+    """Register new user for enhanced features"""
+    try:
+        # Check if user already exists
+        existing_user = db.query(User).filter(
+            (User.username == user_data.username) | (User.email == user_data.email)
+        ).first()
+        
+        if existing_user:
+            raise HTTPException(status_code=400, detail="User already exists")
+        
+        # Create new user (using the existing User model from database.py)
+        from auth import get_password_hash
+        hashed_password = get_password_hash(user_data.password)
+        
+        new_user = User(
+            username=user_data.username,
+            email=user_data.email,
+            hashed_password=hashed_password
+        )
+        
+        db.add(new_user)
+        db.commit()
+        db.refresh(new_user)
+        
+        logger.info(f"Enhanced user registered: {user_data.username}")
+        
+        return {
+            "success": True,
+            "message": "User registered successfully",
+            "user_id": new_user.id
+        }
+        
+    except Exception as e:
+        logger.error(f"Enhanced registration error: {e}")
+        raise HTTPException(status_code=500, detail="Registration failed")
+
+@app.post("/api/enhanced/login", response_model=Token)
+async def login_enhanced_user(user_credentials: UserLogin, db: Session = Depends(get_db)):
+    """Authenticate user for enhanced features"""
+    try:
+        from auth import authenticate_user, create_access_token, ACCESS_TOKEN_EXPIRE_MINUTES
+        from datetime import timedelta
+        
+        user = authenticate_user(db, user_credentials.username, user_credentials.password)
+        if not user:
+            raise HTTPException(
+                status_code=401, 
+                detail="Invalid credentials"
+            )
+        
+        access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+        access_token = create_access_token(
+            data={"sub": user.username}, expires_delta=access_token_expires
+        )
+        
+        logger.info(f"Enhanced user login: {user.username}")
+        
+        return {
+            "access_token": access_token,
+            "token_type": "bearer"
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Enhanced login error: {e}")
+        raise HTTPException(status_code=500, detail="Login failed")
+
+@app.get("/api/enhanced/profile")
+async def get_enhanced_user_profile(current_user: User = Depends(get_current_user)):
+    """Get current user profile with enhanced features"""
+    return {
+        "id": current_user.id,
+        "username": current_user.username,
+        "email": current_user.email,
+        "is_admin": current_user.is_admin,
+        "created_at": current_user.created_at,
+        "enhanced_features": True,
+        "feature_level": "premium"
+    }
+
+@app.get("/api/enhanced/credit-history")
+async def get_enhanced_credit_history(
+    current_user: User = Depends(get_current_user), 
+    db: Session = Depends(get_db)
+):
+    """Get user's credit score history with enhanced analytics"""
+    try:
+        scores = db.query(CreditScore).filter(
+            CreditScore.user_id == current_user.id
+        ).order_by(CreditScore.created_at.desc()).limit(10).all()
+        
+        history = []
+        for score in scores:
+            breakdown = json.loads(score.breakdown) if score.breakdown else {}
+            recommendations = json.loads(score.recommendations) if score.recommendations else []
+            
+            history.append({
+                "id": score.id,
+                "score": score.score,
+                "category": score.category,
+                "breakdown": breakdown,
+                "recommendations": recommendations,
+                "created_at": score.created_at.isoformat(),
+                "enhanced_analysis": {
+                    "trend_indicator": "stable",
+                    "improvement_potential": "moderate",
+                    "risk_level": "low" if score.score > 650 else "medium" if score.score > 500 else "high"
+                }
+            })
+        
+        return {
+            "success": True,
+            "history": history,
+            "total_assessments": len(history),
+            "average_score": sum(s["score"] for s in history) / len(history) if history else 0,
+            "enhanced_insights": {
+                "score_trend": "improving" if len(history) > 1 and history[0]["score"] > history[-1]["score"] else "stable",
+                "last_assessment": history[0]["created_at"] if history else None
+            }
+        }
+        
+    except Exception as e:
+        logger.error(f"Enhanced credit history error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to retrieve credit history")
+
 @app.get("/", response_class=HTMLResponse)
 async def read_enhanced_root():
     """Serve enhanced UI at root path"""
@@ -416,25 +559,55 @@ async def read_enhanced_root():
         <!DOCTYPE html>
         <html>
         <head>
-            <title>CrediQ Enhanced - Port 8001</title>
+            <title>CrediQ Enhanced - Sign In Ready!</title>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <script src="https://cdn.tailwindcss.com"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
         </head>
-        <body class="bg-gray-100">
-            <div class="min-h-screen flex items-center justify-center">
-                <div class="bg-white p-8 rounded-lg shadow-lg text-center">
-                    <h1 class="text-3xl font-bold text-green-600 mb-4">CrediQ Enhanced</h1>
-                    <p class="text-gray-600 mb-4">Enhanced credit scoring with ML and mascot features</p>
-                    <div class="space-y-2">
-                        <p class="text-sm text-gray-500">API Endpoints Available:</p>
-                        <a href="/api/enhanced/calculate-score" class="block text-blue-600 hover:underline">/api/enhanced/calculate-score</a>
-                        <a href="/api/enhanced/system-status" class="block text-blue-600 hover:underline">/api/enhanced/system-status</a>
-                        <a href="/api/enhanced/mascot/daily-checkin" class="block text-blue-600 hover:underline">/api/enhanced/mascot/daily-checkin</a>
+        <body class="bg-gradient-to-br from-blue-50 to-green-50 min-h-screen">
+            <div class="min-h-screen flex items-center justify-center p-4">
+                <div class="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full">
+                    <div class="w-16 h-16 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-user-check text-white text-2xl"></i>
                     </div>
+                    <h1 class="text-3xl font-bold text-gray-800 mb-4">CrediQ Enhanced</h1>
+                    <p class="text-gray-600 mb-6">🎉 Sign-in feature is now active! Access your saved credit assessments and history.</p>
+                    
+                    <div class="space-y-4 mb-8">
+                        <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                            <h3 class="font-semibold text-green-800 mb-2">✅ Available Features</h3>
+                            <ul class="text-sm text-green-700 space-y-1">
+                                <li>• User Registration & Login</li>
+                                <li>• Credit History Tracking</li>
+                                <li>• Enhanced Analytics</li>
+                                <li>• Personalized Recommendations</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <a href="/static/signin.html" class="block w-full bg-gradient-to-r from-green-500 to-blue-500 text-white py-3 px-6 rounded-lg hover:from-green-600 hover:to-blue-600 transition-all font-semibold">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+                        </a>
+                        <a href="/static/signup.html" class="block w-full bg-white border-2 border-gray-300 text-gray-700 py-3 px-6 rounded-lg hover:border-gray-400 transition-all font-semibold">
+                            <i class="fas fa-user-plus mr-2"></i>Create Account
+                        </a>
+                    </div>
+                    
+                    <div class="mt-8 pt-6 border-t border-gray-200">
+                        <p class="text-xs text-gray-500 mb-3">API Endpoints Available:</p>
+                        <div class="grid grid-cols-1 gap-2 text-xs">
+                            <code class="bg-gray-100 p-2 rounded text-left">/api/enhanced/register</code>
+                            <code class="bg-gray-100 p-2 rounded text-left">/api/enhanced/login</code>
+                            <code class="bg-gray-100 p-2 rounded text-left">/api/enhanced/credit-history</code>
+                            <code class="bg-gray-100 p-2 rounded text-left">/api/enhanced/calculate-score</code>
+                        </div>
+                    </div>
+                    
                     <div class="mt-6">
-                        <a href="http://localhost:8000" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
-                            Go to Main App (Port 8000)
+                        <a href="http://0.0.0.0:8000" class="text-blue-600 hover:text-blue-800 text-sm">
+                            <i class="fas fa-arrow-left mr-1"></i>Back to Main App (Port 8000)
                         </a>
                     </div>
                 </div>
@@ -442,9 +615,6 @@ async def read_enhanced_root():
         </body>
         </html>
         """)
-
-# Import necessary modules for HTML response
-from fastapi.responses import HTMLResponse
 
 if __name__ == "__main__":
     import uvicorn
