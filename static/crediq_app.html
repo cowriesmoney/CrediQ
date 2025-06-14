@@ -207,7 +207,7 @@
     </nav>
 
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto py-4 sm:px-6 lg:px-8">
+    <main class="flex-1 max-w-7xl mx-auto py-4 sm:px-6 lg:px-8">
         
         <!-- Welcome Page -->
         <div id="welcome-page" class="page px-4 sm:px-6">
@@ -1012,8 +1012,20 @@
                 recommendationsList.appendChild(item);
             });
             
+            // Update health meter for newly calculated score
+            updateHealthMeter(data.score);
+            
             resultDiv.classList.remove('hidden');
             resultDiv.scrollIntoView({ behavior: 'smooth' });
+            
+            // Show success message with health meter animation
+            setTimeout(() => {
+                showToast(`Credit Health Meter updated! Score: ${data.score}`, 'success');
+                // Switch to dashboard to show animated health meter
+                setTimeout(() => {
+                    showPage('dashboard');
+                }, 2000);
+            }, 1000);
         }
 
         // Dashboard functions
