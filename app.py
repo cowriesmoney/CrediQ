@@ -534,7 +534,7 @@ async def calculate_score(
     db.commit()
     
     return CreditScoreResponse(
-        id=int(credit_score.id),
+        id=credit_score.id,
         score=result["score"],
         category=result["category"],
         breakdown=result["breakdown"],
@@ -558,8 +558,8 @@ async def get_credit_history(
             "score": score.score,
             "category": score.category,
             "created_at": score.created_at,
-            "breakdown": json.loads(str(score.breakdown)) if score.breakdown else {},
-            "recommendations": json.loads(str(score.recommendations)) if score.recommendations else []
+            "breakdown": json.loads(score.breakdown) if score.breakdown else {},
+            "recommendations": json.loads(score.recommendations) if score.recommendations else []
         }
         for score in scores
     ]
