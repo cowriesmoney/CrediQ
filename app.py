@@ -595,6 +595,7 @@ async def dashboard_page():
         return HTMLResponse(content=f.read())
 
 @app.get("/assessment", response_class=HTMLResponse)
+@app.head("/assessment")
 async def assessment_page():
     """Serve credit assessment page"""
     try:
