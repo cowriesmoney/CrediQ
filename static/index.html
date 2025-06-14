@@ -294,301 +294,32 @@
         </div>
     </section>
 
-    <!-- Credit Assessment Form -->
-    <section id="assessment-section" class="py-16 bg-gray-50">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white rounded-2xl shadow-xl p-8">
-                <div class="text-center mb-8">
-                    <h2 class="text-3xl font-bold text-gray-900 mb-4">Credit Score Assessment</h2>
-                    <p class="text-gray-600">Complete the following steps to get your personalized credit score</p>
-                </div>
 
-                <!-- Progress Bar -->
-                <div class="mb-8">
-                    <div class="flex justify-between items-center mb-4">
-                        <div class="step-indicator active w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold bg-gray-200 text-gray-600" data-step="1">1</div>
-                        <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold bg-gray-200 text-gray-600" data-step="2">2</div>
-                        <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold bg-gray-200 text-gray-600" data-step="3">3</div>
-                        <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold bg-gray-200 text-gray-600" data-step="4">4</div>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2">
-                        <div id="progress-bar" class="progress-bar bg-blue-600 h-2 rounded-full" style="width: 25%"></div>
-                    </div>
-                </div>
-
-                <form id="credit-form" class="space-y-6">
-                    <!-- Step 1: Personal Information -->
-                    <div class="form-step active" data-step="1">
-                        <h3 class="text-xl font-semibold mb-6 flex items-center">
-                            <i class="fas fa-user mr-3 text-blue-600"></i>Personal Information
-                        </h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Monthly Income (XAF)</label>
-                                <input type="number" id="monthly_income" required min="50000" step="10000" 
-                                       class="w-full px-4 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent touch-manipulation"
-                                       placeholder="e.g., 250,000">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Age</label>
-                                <input type="number" id="age" required min="18" max="100" 
-                                       class="w-full px-4 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent touch-manipulation"
-                                       placeholder="e.g., 30">
-                            </div>
-                        </div>
-                        <div class="flex justify-end mt-6">
-                            <button type="button" onclick="nextStep()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg transition-colors font-semibold text-lg touch-manipulation">
-                                Next <i class="fas fa-arrow-right ml-2"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Step 2: Payment History -->
-                    <div class="form-step" data-step="2">
-                        <h3 class="text-xl font-semibold mb-6 flex items-center">
-                            <i class="fas fa-history mr-3 text-blue-600"></i>Payment History
-                        </h3>
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-3">Loan Repayment History</label>
-                                <div class="space-y-3">
-                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
-                                        <input type="radio" name="loan_repayment_history" value="always_on_time" required class="mr-4">
-                                        <div>
-                                            <div class="font-medium text-green-700">Always on time</div>
-                                            <div class="text-sm text-gray-500">Never missed payments</div>
-                                        </div>
-                                    </label>
-                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
-                                        <input type="radio" name="loan_repayment_history" value="occasionally_late" class="mr-4">
-                                        <div>
-                                            <div class="font-medium text-yellow-600">Occasionally late</div>
-                                            <div class="text-sm text-gray-500">Few late payments</div>
-                                        </div>
-                                    </label>
-                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
-                                        <input type="radio" name="loan_repayment_history" value="often_late" class="mr-4">
-                                        <div>
-                                            <div class="font-medium text-red-600">Often late</div>
-                                            <div class="text-sm text-gray-500">Frequent delays</div>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="flex justify-between mt-6">
-                            <button type="button" onclick="prevStep()" class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 py-3 rounded-lg transition-colors">
-                                <i class="fas fa-arrow-left mr-2"></i>Previous
-                            </button>
-                            <button type="button" onclick="nextStep()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors">
-                                Next <i class="fas fa-arrow-right ml-2"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Step 3: Financial Behavior -->
-                    <div class="form-step" data-step="3">
-                        <h3 class="text-xl font-semibold mb-6 flex items-center">
-                            <i class="fas fa-mobile-alt mr-3 text-blue-600"></i>Financial Behavior
-                        </h3>
-                        <div class="space-y-6">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-3">Mobile Money Usage</label>
-                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
-                                        <input type="radio" name="mobile_money_usage" value="high" required class="mr-3">
-                                        <div class="text-center">
-                                            <div class="font-medium text-green-600">High</div>
-                                            <div class="text-xs text-gray-500">Daily use</div>
-                                        </div>
-                                    </label>
-                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
-                                        <input type="radio" name="mobile_money_usage" value="medium" class="mr-3">
-                                        <div class="text-center">
-                                            <div class="font-medium text-yellow-600">Medium</div>
-                                            <div class="text-xs text-gray-500">Weekly use</div>
-                                        </div>
-                                    </label>
-                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
-                                        <input type="radio" name="mobile_money_usage" value="low" class="mr-3">
-                                        <div class="text-center">
-                                            <div class="font-medium text-red-600">Low</div>
-                                            <div class="text-xs text-gray-500">Rare use</div>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-                            
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-3">Utility Bill Consistency</label>
-                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
-                                        <input type="radio" name="utility_bill_consistency" value="always" required class="mr-3">
-                                        <div class="text-center">
-                                            <div class="font-medium text-green-600">Always</div>
-                                            <div class="text-xs text-gray-500">On time</div>
-                                        </div>
-                                    </label>
-                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
-                                        <input type="radio" name="utility_bill_consistency" value="sometimes" class="mr-3">
-                                        <div class="text-center">
-                                            <div class="font-medium text-yellow-600">Sometimes</div>
-                                            <div class="text-xs text-gray-500">Occasional delays</div>
-                                        </div>
-                                    </label>
-                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
-                                        <input type="radio" name="utility_bill_consistency" value="rarely" class="mr-3">
-                                        <div class="text-center">
-                                            <div class="font-medium text-red-600">Rarely</div>
-                                            <div class="text-xs text-gray-500">Frequent delays</div>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="flex justify-between mt-6">
-                            <button type="button" onclick="prevStep()" class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 py-3 rounded-lg transition-colors">
-                                <i class="fas fa-arrow-left mr-2"></i>Previous
-                            </button>
-                            <button type="button" onclick="nextStep()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors">
-                                Next <i class="fas fa-arrow-right ml-2"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Step 4: Additional Information -->
-                    <div class="form-step" data-step="4">
-                        <h3 class="text-xl font-semibold mb-6 flex items-center">
-                            <i class="fas fa-plus-circle mr-3 text-blue-600"></i>Additional Information
-                        </h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Employment Years</label>
-                                <input type="number" id="employment_years" min="0" step="0.5" 
-                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                       placeholder="e.g., 3.5">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Education Level</label>
-                                <select id="education_level" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                                    <option value="0">No formal education</option>
-                                    <option value="1">Primary education</option>
-                                    <option value="2" selected>Secondary education</option>
-                                    <option value="3">Higher education</option>
-                                    <option value="4">Advanced degree</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Banking Relationship (Months)</label>
-                                <input type="number" id="banking_relationship_months" min="0" 
-                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                       placeholder="e.g., 24">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Region</label>
-                                <select id="region" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                                    <option value="centre" selected>Centre</option>
-                                    <option value="littoral">Littoral</option>
-                                    <option value="west">West</option>
-                                    <option value="northwest">Northwest</option>
-                                    <option value="southwest">Southwest</option>
-                                    <option value="adamawa">Adamawa</option>
-                                    <option value="north">North</option>
-                                    <option value="far_north">Far North</option>
-                                    <option value="east">East</option>
-                                    <option value="south">South</option>
-                                </select>
-                            </div>
-                        </div>
-                        
-                        <div class="mt-6 space-y-4">
-                            <div class="space-y-3">
-                                <label class="block text-sm font-medium text-gray-700 mb-3">Financial Assets (Select all that apply)</label>
-                                <div class="space-y-2">
-                                    <label class="flex items-center cursor-pointer">
-                                        <input type="checkbox" id="savings_account" class="mr-3 w-5 h-5 text-blue-600">
-                                        <span class="font-medium">I have a savings account</span>
-                                    </label>
-                                    <label class="flex items-center cursor-pointer">
-                                        <input type="checkbox" id="business_ownership" class="mr-3 w-5 h-5 text-blue-600">
-                                        <span class="font-medium">I own a business</span>
-                                    </label>
-                                    <label class="flex items-center cursor-pointer">
-                                        <input type="checkbox" id="no_savings_business" class="mr-3 w-5 h-5 text-blue-600">
-                                        <span class="font-medium">I have no savings or business</span>
-                                    </label>
-                                </div>
-                            </div>
-                            
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-3">Location Type</label>
-                                <div class="flex space-x-6">
-                                    <label class="flex items-center cursor-pointer">
-                                        <input type="radio" name="urban_rural" value="urban" checked class="mr-3">
-                                        <span class="font-medium">Urban</span>
-                                    </label>
-                                    <label class="flex items-center cursor-pointer">
-                                        <input type="radio" name="urban_rural" value="rural" class="mr-3">
-                                        <span class="font-medium">Rural</span>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="flex justify-between mt-8">
-                            <button type="button" onclick="prevStep()" class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 py-3 rounded-lg transition-colors">
-                                <i class="fas fa-arrow-left mr-2"></i>Previous
-                            </button>
-                            <button type="submit" id="calculate-btn" class="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg transition-colors font-semibold">
-                                <i class="fas fa-calculator mr-2"></i>Calculate Score
-                            </button>
-                        </div>
-                    </div>
-                </form>
+    <!-- How It Works Section -->
+    <section class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">How CrediQ Works</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Simple steps to understand your credit profile</p>
             </div>
-        </div>
-    </section>
-
-    <!-- Results Section -->
-    <section id="results-section" class="hidden py-16 bg-white">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white rounded-2xl shadow-xl p-8">
-                <div class="text-center mb-8">
-                    <h2 class="text-3xl font-bold text-gray-900 mb-4">Your Credit Score</h2>
-                    <div class="flex justify-center items-center mb-6">
-                        <div id="score-circle" class="w-48 h-48 rounded-full flex items-center justify-center text-white shadow-2xl">
-                            <div class="text-center">
-                                <div id="score-display" class="text-5xl font-bold">750</div>
-                                <div class="text-lg">Credit Score</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="text-center">
-                        <p id="score-category" class="text-2xl font-semibold mb-2 text-green-600">Very Good</p>
-                        <p id="score-description" class="text-gray-600">Your credit profile shows strong financial responsibility</p>
-                    </div>
-                </div>
-
-                <div id="score-breakdown" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                    <!-- Breakdown items will be populated by JavaScript -->
-                </div>
-
-                <div class="bg-blue-50 rounded-xl p-6 mb-8">
-                    <h3 class="text-xl font-semibold text-blue-900 mb-4">
-                        <i class="fas fa-lightbulb mr-2"></i>Recommendations
-                    </h3>
-                    <ul id="recommendations-list" class="space-y-2">
-                        <!-- Recommendations will be populated by JavaScript -->
-                    </ul>
-                </div>
-
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div class="text-center">
-                    <button onclick="resetForm()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg transition-colors mr-4">
-                        <i class="fas fa-redo mr-2"></i>Calculate Again
-                    </button>
-                    <button id="save-score-btn" class="hidden bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg transition-colors">
-                        <i class="fas fa-save mr-2"></i>Save to History
-                    </button>
+                    <div class="w-16 h-16 bg-blue-600 text-white rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">1</div>
+                    <h3 class="text-xl font-semibold mb-3">Create Account</h3>
+                    <p class="text-gray-600">Sign up with your basic information to get started</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-blue-600 text-white rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">2</div>
+                    <h3 class="text-xl font-semibold mb-3">Complete Assessment</h3>
+                    <p class="text-gray-600">Answer questions about your financial history and behavior</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-blue-600 text-white rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">3</div>
+                    <h3 class="text-xl font-semibold mb-3">Get Your Score</h3>
+                    <p class="text-gray-600">Receive personalized insights and improvement recommendations</p>
                 </div>
             </div>
         </div>

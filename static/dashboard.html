@@ -167,17 +167,53 @@
             </div>
         </div>
 
-        <!-- Financial Health Snapshot -->
-        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="text-xl font-bold text-gray-900 flex items-center">
-                    <i class="fas fa-heartbeat mr-3 text-red-500"></i>
-                    Financial Health Snapshot
-                </h3>
-                <span id="snapshot-date" class="text-sm text-gray-500">--</span>
-            </div>
-            
-            <div id="financial-snapshot" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Enhanced Financial Health Snapshot -->
+        <div class="health-snapshot bg-white rounded-2xl shadow-xl p-8 mb-8 cursor-pointer transition-all duration-300 hover:shadow-2xl" onclick="toggleHealthSnapshot()">
+            <div class="relative z-10">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-gray-900 flex items-center">
+                        <i class="fas fa-heartbeat mr-3 text-red-500"></i>
+                        Financial Health Snapshot
+                    </h3>
+                    <div class="score-circle floating-element bg-gradient-to-br from-blue-500 to-purple-600 text-white w-16 h-16 rounded-full flex items-center justify-center shadow-lg">
+                        <div class="relative z-10 text-lg font-bold" id="current-health-estimate">--</div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6">
+                    <div class="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-xl border border-green-200">
+                        <div class="text-2xl font-bold text-green-700" id="income-indicator">--</div>
+                        <div class="text-sm text-green-600 font-medium">Income Level</div>
+                    </div>
+                    <div class="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border border-blue-200">
+                        <div class="text-2xl font-bold text-blue-700" id="payment-indicator">--</div>
+                        <div class="text-sm text-blue-600 font-medium">Payment History</div>
+                    </div>
+                    <div class="text-center p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl border border-purple-200">
+                        <div class="text-2xl font-bold text-purple-700" id="usage-indicator">--</div>
+                        <div class="text-sm text-purple-600 font-medium">Financial Activity</div>
+                    </div>
+                    <div class="text-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl border border-orange-200">
+                        <div class="text-2xl font-bold text-orange-700" id="stability-indicator">--</div>
+                        <div class="text-sm text-orange-600 font-medium">Stability Score</div>
+                    </div>
+                </div>
+                
+                <!-- Credit Score Trend Sparkline -->
+                <div class="sparkline-container mb-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-lg font-semibold text-gray-800">Financial Health Trend</span>
+                        <span class="text-sm text-gray-600" id="trend-direction">
+                            <i class="fas fa-chart-line text-green-500"></i> Improving
+                        </span>
+                    </div>
+                    <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-green-400 to-blue-500 rounded-full transition-all duration-500" style="width: 65%"></div>
+                    </div>
+                </div>
+                
+                <!-- Detailed Breakdown -->
+                <div id="financial-snapshot" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <!-- Payment Reliability -->
                 <div class="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-lg border border-green-200">
                     <div class="flex items-center justify-between mb-2">
