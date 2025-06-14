@@ -29,8 +29,11 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Database setup
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://user:password@localhost/crediq")
-engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=300)
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./crediq.db")
+if DATABASE_URL.startswith("sqlite"):
+    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+else:
+    engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=300)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
@@ -330,8 +333,20 @@ def calculate_credit_score(data: CreditScoreRequest) -> Dict[str, Any]:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
-    Base.metadata.create_all(bind=engine)
-    logger.info("Database tables created")
+    try:
+        Base.metadata.create_all(bind=engine)
+        logger.info("Database tables created successfully")
+        
+        # Test database connection
+        db = SessionLocal()
+        try:
+            db.execute("SELECT 1")
+            logger.info("Database connection test successful")
+        finally:
+            db.close()
+    except Exception as e:
+        logger.error(f"Database initialization failed: {e}")
+        raise
     
     # Create demo user if not exists
     db = SessionLocal()
@@ -363,6 +378,15 @@ app = FastAPI(
     version="3.0.0",
     lifespan=lifespan
 )
+
+# Error handling middleware
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logger.error(f"Global exception: {exc}", exc_info=True)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error occurred"}
+    )
 
 # CORS
 app.add_middleware(
