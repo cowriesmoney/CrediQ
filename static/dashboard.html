@@ -287,17 +287,25 @@
                 </div>
             </div>
 
-            <!-- Health Score Summary -->
-            <div class="mt-6 p-4 bg-gray-50 rounded-lg">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h4 class="font-semibold text-gray-800">Overall Financial Health</h4>
-                        <p id="health-summary" class="text-sm text-gray-600 mt-1">Complete an assessment to see your financial health snapshot</p>
+                <!-- Enhanced Health Score Summary -->
+                <div class="mt-6 p-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="text-xl font-bold text-gray-800 flex items-center">
+                                <i class="fas fa-analytics mr-2 text-blue-600"></i>
+                                Overall Financial Health
+                            </h4>
+                            <p id="health-summary" class="text-sm text-gray-600 mt-2">Complete an assessment to see your financial health snapshot</p>
+                        </div>
+                        <div class="text-right">
+                            <div id="health-score" class="text-4xl font-bold text-gray-400">--</div>
+                            <div class="text-sm text-gray-500 font-medium">Health Score</div>
+                        </div>
                     </div>
-                    <div class="text-right">
-                        <div id="health-score" class="text-3xl font-bold text-gray-400">--</div>
-                        <div class="text-xs text-gray-500">Health Score</div>
-                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <p class="text-sm text-gray-500">Click to view detailed breakdown</p>
                 </div>
             </div>
         </div>
@@ -464,6 +472,7 @@
                         updateScoreBreakdown(history[0]);
                         updateRecommendations(history[0]);
                         updateFinancialSnapshot(history[0]);
+                        updateHealthIndicators(history[0]);
                     }
                 } else if (response.status === 401) {
                     window.location.href = '/signin';
@@ -787,6 +796,78 @@
         });
 
         document.getElementById('export-data-btn').addEventListener('click', exportData);
+
+        // Enhanced Financial Health Snapshot Functions
+        function toggleHealthSnapshot() {
+            // Add visual feedback for click interaction
+            const snapshot = document.querySelector('.health-snapshot');
+            snapshot.style.transform = 'scale(0.98)';
+            setTimeout(() => {
+                snapshot.style.transform = 'scale(1)';
+            }, 150);
+        }
+
+        function updateHealthIndicators(latestScore) {
+            if (!latestScore) return;
+
+            try {
+                // Update Income Indicator
+                const monthlyIncome = latestScore.monthly_income || 0;
+                let incomeLevel = 'Low';
+                if (monthlyIncome >= 500000) incomeLevel = 'High';
+                else if (monthlyIncome >= 200000) incomeLevel = 'Medium';
+                
+                const incomeIndicator = document.getElementById('income-indicator');
+                if (incomeIndicator) {
+                    incomeIndicator.textContent = incomeLevel;
+                }
+
+                // Update Payment History Indicator
+                let paymentScore = 0;
+                if (latestScore.loan_repayment_history === 'always_on_time') paymentScore = 100;
+                else if (latestScore.loan_repayment_history === 'occasionally_late') paymentScore = 70;
+                else if (latestScore.loan_repayment_history === 'often_late') paymentScore = 40;
+                else if (latestScore.loan_repayment_history === 'no_loans') paymentScore = 75;
+                
+                const paymentIndicator = document.getElementById('payment-indicator');
+                if (paymentIndicator) {
+                    paymentIndicator.textContent = paymentScore || '--';
+                }
+
+                // Update Financial Activity Indicator
+                let usageScore = 0;
+                if (latestScore.mobile_money_usage === 'high') usageScore = 90;
+                else if (latestScore.mobile_money_usage === 'medium') usageScore = 70;
+                else if (latestScore.mobile_money_usage === 'low') usageScore = 50;
+                
+                const usageIndicator = document.getElementById('usage-indicator');
+                if (usageIndicator) {
+                    usageIndicator.textContent = usageScore || '--';
+                }
+
+                // Update Stability Score
+                let stabilityScore = 0;
+                if (latestScore.employment_years >= 2) stabilityScore += 30;
+                if (latestScore.banking_relationship_months >= 12) stabilityScore += 30;
+                if (latestScore.savings_account) stabilityScore += 20;
+                if (latestScore.business_ownership) stabilityScore += 20;
+                
+                const stabilityIndicator = document.getElementById('stability-indicator');
+                if (stabilityIndicator) {
+                    stabilityIndicator.textContent = Math.min(stabilityScore, 100);
+                }
+
+                // Update Health Score Estimate
+                const healthEstimate = Math.round((paymentScore + usageScore + stabilityScore) / 3);
+                const healthEstimateEl = document.getElementById('current-health-estimate');
+                if (healthEstimateEl) {
+                    healthEstimateEl.textContent = healthEstimate || '--';
+                }
+
+            } catch (error) {
+                console.error('Error updating health indicators:', error);
+            }
+        }
 
         function showToast(message, type = 'info') {
             const toast = document.getElementById('toast');
