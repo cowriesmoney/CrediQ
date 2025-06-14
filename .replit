@@ -14,46 +14,7 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "CrediQ Full Stack"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Enhanced CrediQ"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Enhanced CrediQ Fixed"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
 args = "CrediQ Rebuilt"
-
-[[workflows.workflow]]
-name = "CrediQ Full Stack"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python main.py"
-waitForPort = 8000
-
-[[workflows.workflow]]
-name = "Enhanced CrediQ"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python enhanced_main.py"
-waitForPort = 8000
-
-[[workflows.workflow]]
-name = "Enhanced CrediQ Fixed"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python enhanced_main_simplified.py"
-waitForPort = 8001
 
 [[workflows.workflow]]
 name = "CrediQ Premium"

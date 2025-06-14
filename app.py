@@ -431,6 +431,11 @@ async def get_current_user_info(current_user: User = Depends(get_current_user)):
     """Get current user information"""
     return current_user
 
+@app.get("/api/users/me", response_model=UserResponse)
+async def get_current_user_alt(current_user: User = Depends(get_current_user)):
+    """Get current user information - alternative endpoint"""
+    return current_user
+
 @app.post("/api/calculate-score", response_model=CreditScoreResponse)
 async def calculate_score(
     score_data: CreditScoreRequest,
