@@ -22,9 +22,138 @@
         .score-good { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
         .score-fair { background: linear-gradient(135deg, #f59e0b, #d97706); }
         .score-poor { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        /* Credit Health Meter Styles */
+        .health-meter {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 640px) {
+            .health-meter {
+                width: 200px;
+                height: 200px;
+            }
+        }
+
+        .health-meter-circle {
+            transform: rotate(-90deg);
+            transition: stroke-dasharray 1.5s ease-in-out;
+        }
+
+        .health-emoji {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+        }
+
+        @media (min-width: 640px) {
+            .health-emoji {
+                font-size: 2.5rem;
+            }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translate(-50%, -50%) translateY(0);
+            }
+            40% {
+                transform: translate(-50%, -50%) translateY(-8px);
+            }
+            60% {
+                transform: translate(-50%, -50%) translateY(-4px);
+            }
+        }
+
+        .pulse-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            border: 3px solid rgba(34, 197, 94, 0.3);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @media (min-width: 640px) {
+            .pulse-ring {
+                width: 220px;
+                height: 220px;
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        .share-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        @media (min-width: 640px) {
+            .share-buttons {
+                flex-direction: row;
+                gap: 12px;
+                justify-content: center;
+                margin-top: 20px;
+            }
+        }
+
+        .share-btn {
+            padding: 10px 16px;
+            border-radius: 25px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-align: center;
+        }
+
+        @media (min-width: 640px) {
+            .share-btn {
+                padding: 12px 20px;
+                font-size: 16px;
+                gap: 8px;
+            }
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+        }
+
+        .whatsapp-btn {
+            background: linear-gradient(135deg, #25d366, #128c7e);
+        }
+
+        .sms-btn {
+            background: linear-gradient(135deg, #007aff, #5856d6);
+        }
     </style>
 </head>
-<body class="bg-gray-50 font-sans">
+<body class="bg-gray-50 font-sans min-h-screen flex flex-col">
     <!-- Navigation -->
     <nav class="gradient-bg shadow-lg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -166,10 +295,39 @@
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 md:mb-8">
                     <div class="lg:col-span-2">
                         <div id="current-score-card" class="bg-white rounded-lg shadow-lg p-4 sm:p-6 card-hover">
-                            <h2 class="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">Current Credit Score</h2>
-                            <div id="score-display" class="text-center py-6 sm:py-8">
-                                <div class="text-gray-500 text-sm sm:text-base">No score calculated yet</div>
-                                <button onclick="showPage('score')" class="mt-3 sm:mt-4 gradient-bg text-white px-4 sm:px-6 py-2 rounded-lg text-sm sm:text-base">Calculate Score</button>
+                            <h2 class="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 text-center">Credit Health Meter</h2>
+                            <div id="score-display" class="text-center py-4 sm:py-6">
+                                <div id="health-meter-container" class="hidden">
+                                    <div class="health-meter">
+                                        <div class="pulse-ring"></div>
+                                        <svg width="100%" height="100%" viewBox="0 0 200 200">
+                                            <circle cx="100" cy="100" r="85" fill="none" stroke="#e5e7eb" stroke-width="12"/>
+                                            <circle id="health-progress" cx="100" cy="100" r="85" fill="none" 
+                                                    stroke-width="12" stroke-linecap="round" 
+                                                    stroke-dasharray="534" stroke-dashoffset="534"
+                                                    class="health-meter-circle"/>
+                                        </svg>
+                                        <div id="health-emoji" class="health-emoji">😊</div>
+                                        <div id="health-score" class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-2xl font-bold"></div>
+                                    </div>
+                                    <div id="health-status" class="mt-4 text-center">
+                                        <p id="health-message" class="text-lg font-semibold mb-2"></p>
+                                        <div class="share-buttons">
+                                            <a href="#" id="whatsapp-share" class="share-btn whatsapp-btn">
+                                                <i class="fab fa-whatsapp"></i>
+                                                Share on WhatsApp
+                                            </a>
+                                            <a href="#" id="sms-share" class="share-btn sms-btn">
+                                                <i class="fas fa-sms"></i>
+                                                Share via SMS
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="no-score-message" class="text-gray-500 text-sm sm:text-base">
+                                    <div class="mb-4">No score calculated yet</div>
+                                    <button onclick="showPage('score')" class="gradient-bg text-white px-4 sm:px-6 py-2 rounded-lg text-sm sm:text-base">Calculate Score</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -888,6 +1046,7 @@
             
             if (data.scores.length > 0) {
                 const latestScore = data.scores[0];
+                updateHealthMeter(latestScore.score);
                 scoreDisplay.innerHTML = `
                     <div class="text-center">
                         <div class="text-5xl font-bold text-green-600 mb-2">${latestScore.score}</div>
@@ -1096,6 +1255,96 @@
             showToast('Score details feature coming soon!', 'info');
         }
 
+        // Health meter animation and sharing functions
+        function updateHealthMeter(score) {
+            const container = document.getElementById('health-meter-container');
+            const noScoreMessage = document.getElementById('no-score-message');
+            const progressCircle = document.getElementById('health-progress');
+            const emoji = document.getElementById('health-emoji');
+            const scoreText = document.getElementById('health-score');
+            const message = document.getElementById('health-message');
+            const whatsappShare = document.getElementById('whatsapp-share');
+            const smsShare = document.getElementById('sms-share');
+            
+            if (!container || !progressCircle) return;
+            
+            // Show health meter, hide no score message
+            container.classList.remove('hidden');
+            if (noScoreMessage) noScoreMessage.classList.add('hidden');
+            
+            // Calculate progress (0-100%)
+            const percentage = Math.min(score / 850 * 100, 100);
+            const circumference = 534; // 2 * π * 85
+            const offset = circumference - (percentage / 100) * circumference;
+            
+            // Get health data based on score
+            const healthData = getHealthData(score);
+            
+            // Animate progress circle
+            setTimeout(() => {
+                progressCircle.style.strokeDashoffset = offset;
+                progressCircle.style.stroke = healthData.color;
+            }, 500);
+            
+            // Update emoji with animation
+            setTimeout(() => {
+                emoji.textContent = healthData.emoji;
+                emoji.style.animation = 'bounce 2s infinite';
+            }, 1000);
+            
+            // Update text content
+            scoreText.textContent = score;
+            scoreText.style.color = healthData.color;
+            message.textContent = healthData.message;
+            message.style.color = healthData.color;
+            
+            // Setup sharing
+            setupSharing(score, healthData);
+        }
+        
+        function getHealthData(score) {
+            if (score >= 750) {
+                return {
+                    emoji: '🎉',
+                    color: '#10b981',
+                    message: 'Excellent Credit Health!'
+                };
+            } else if (score >= 650) {
+                return {
+                    emoji: '😊',
+                    color: '#3b82f6',
+                    message: 'Good Credit Health'
+                };
+            } else if (score >= 550) {
+                return {
+                    emoji: '😐',
+                    color: '#f59e0b',
+                    message: 'Fair Credit Health'
+                };
+            } else {
+                return {
+                    emoji: '😟',
+                    color: '#ef4444',
+                    message: 'Needs Improvement'
+                };
+            }
+        }
+        
+        function setupSharing(score, healthData) {
+            const whatsappShare = document.getElementById('whatsapp-share');
+            const smsShare = document.getElementById('sms-share');
+            
+            const shareText = `🎯 My CrediQ Credit Score: ${score}/850\n${healthData.emoji} ${healthData.message}\n\nTrack your financial health with CrediQ - Cameroon's trusted credit scoring platform!`;
+            
+            if (whatsappShare) {
+                whatsappShare.href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+            }
+            
+            if (smsShare) {
+                smsShare.href = `sms:?body=${encodeURIComponent(shareText)}`;
+            }
+        }
+
         // Mobile menu toggle
         document.addEventListener('DOMContentLoaded', function() {
             const mobileMenuBtn = document.getElementById('mobile-menu-btn');
@@ -1118,7 +1367,7 @@
     </script>
 
     <!-- Credit Footer -->
-    <footer class="text-center py-1">
+    <footer class="text-center py-2 mt-auto">
         <p class="text-sm text-white">From Kang FS & Cowries Money</p>
     </footer>
 </body>
