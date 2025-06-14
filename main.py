@@ -660,8 +660,8 @@ async def simulate_credit_score(request: SimulatorRequest):
 
 @app.get("/")
 async def read_index():
-    """Serve the animated scorecard application"""
-    return FileResponse('static/animated_scorecard.html')
+    """Serve the enhanced CrediQ application"""
+    return FileResponse('static/crediq_app.html')
 
 @app.get("/app")
 async def read_app():
@@ -895,10 +895,176 @@ async def create_demo_user_endpoint(db: Session = Depends(get_db)):
     db.commit()
     return {"message": "Demo user created successfully"}
 
+# Enhanced Authentication Endpoints
+@app.post("/api/enhanced/register")
+async def enhanced_register(user_data: UserCreate, db: Session = Depends(get_db)):
+    """Enhanced user registration with additional features"""
+    # Check if user already exists
+    if db.query(User).filter(User.username == user_data.username).first():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Username already registered"
+        )
+    
+    if db.query(User).filter(User.email == user_data.email).first():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Email already registered"
+        )
+    
+    # Create new user with enhanced features
+    hashed_password = get_password_hash(user_data.password)
+    db_user = User(
+        username=user_data.username,
+        email=user_data.email,
+        hashed_password=hashed_password
+    )
+    
+    # Make the first user an admin
+    user_count = db.query(User).count()
+    if user_count == 0:
+        db_user.is_admin = True
+    
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    
+    # Create default user settings
+    user_settings = UserSettings(user_id=db_user.id)
+    db.add(user_settings)
+    db.commit()
+    
+    return {"success": True, "message": "Account created successfully", "user": db_user}
+
+@app.post("/api/enhanced/login")
+async def enhanced_login(form_data: UserLogin, db: Session = Depends(get_db)):
+    """Enhanced login with additional security features"""
+    user = authenticate_user(db, form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user.username}, expires_delta=access_token_expires
+    )
+    
+    return {
+        "access_token": access_token, 
+        "token_type": "bearer",
+        "user": {
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "is_admin": user.is_admin
+        }
+    }
+
+@app.get("/api/user/profile")
+async def get_user_profile(current_user: User = Depends(get_current_user)):
+    """Get enhanced user profile information"""
+    return {
+        "id": current_user.id,
+        "username": current_user.username,
+        "email": current_user.email,
+        "is_admin": current_user.is_admin,
+        "created_at": current_user.created_at
+    }
+
+@app.get("/api/user/dashboard")
+async def get_user_dashboard(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Get enhanced dashboard data with analytics"""
+    scores = db.query(CreditScore).filter(CreditScore.user_id == current_user.id).order_by(CreditScore.created_at.desc()).all()
+    
+    dashboard_data = {
+        "user": {
+            "username": current_user.username,
+            "email": current_user.email,
+            "member_since": current_user.created_at
+        },
+        "statistics": {
+            "total_assessments": len(scores),
+            "latest_score": scores[0].score if scores else None,
+            "latest_category": scores[0].category if scores else None,
+            "score_trend": calculate_score_trend(scores)
+        },
+        "recent_scores": [
+            {
+                "id": score.id,
+                "score": score.score,
+                "category": score.category,
+                "created_at": score.created_at
+            } for score in scores[:5]
+        ]
+    }
+    
+    return dashboard_data
+
+def calculate_score_trend(scores):
+    """Calculate score trend for dashboard"""
+    if len(scores) < 2:
+        return "insufficient_data"
+    
+    latest = scores[0].score
+    previous = scores[1].score
+    
+    if latest > previous:
+        return "improving"
+    elif latest < previous:
+        return "declining"
+    else:
+        return "stable"
+
+@app.get("/api/user/analytics")
+async def get_user_analytics(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Get detailed user analytics"""
+    scores = db.query(CreditScore).filter(CreditScore.user_id == current_user.id).order_by(CreditScore.created_at.asc()).all()
+    
+    if not scores:
+        return {"message": "No data available for analytics"}
+    
+    analytics = {
+        "score_history": [
+            {
+                "date": score.created_at.strftime("%Y-%m-%d"),
+                "score": score.score,
+                "category": score.category
+            } for score in scores
+        ],
+        "average_score": sum(score.score for score in scores) / len(scores),
+        "highest_score": max(score.score for score in scores),
+        "lowest_score": min(score.score for score in scores),
+        "improvement_rate": calculate_improvement_rate(scores)
+    }
+    
+    return analytics
+
+def calculate_improvement_rate(scores):
+    """Calculate improvement rate over time"""
+    if len(scores) < 2:
+        return 0
+    
+    first_score = scores[0].score
+    last_score = scores[-1].score
+    months_diff = len(scores)
+    
+    if months_diff > 0:
+        return (last_score - first_score) / months_diff
+    return 0
+
 @app.get("/health")
 async def health_check():
     """Health check endpoint"""
-    return {"status": "healthy", "service": "CrediQ API"}
+    return {"status": "healthy", "service": "CrediQ API Enhanced"}
 
 # Initialize demo data on startup
 @app.post("/api/initialize-demo")
