@@ -1607,15 +1607,19 @@
             });
             
             // Update navigation buttons
+            const finalSubmit = document.getElementById('final-submit');
+            
             if (prevBtn) {
                 prevBtn.disabled = stepNumber === 1;
                 prevBtn.style.display = 'flex';
             }
-            if (nextBtn) {
+            if (nextBtn && finalSubmit) {
                 if (stepNumber === window.totalSteps) {
                     nextBtn.style.display = 'none';
+                    finalSubmit.style.display = 'flex';
                 } else {
                     nextBtn.style.display = 'flex';
+                    finalSubmit.style.display = 'none';
                 }
             }
             
