@@ -5,7 +5,7 @@ channel = "stable-24_05"
 packages = ["glibcLocales", "libxcrypt"]
 
 [workflows]
-runButton = "Project"
+runButton = "CrediQ Premium"
 
 [[workflows.workflow]]
 name = "Project"
@@ -50,6 +50,15 @@ author = "agent"
 task = "shell.exec"
 args = "python enhanced_main_simplified.py"
 waitForPort = 8001
+
+[[workflows.workflow]]
+name = "CrediQ Premium"
+author = 43398807
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python main.py"
 
 [deployment]
 run = ["sh", "-c", "python -m pip install fastapi uvicorn python-multipart && python main.py"]
