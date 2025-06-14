@@ -606,19 +606,30 @@ async def assessment_page():
 
 if __name__ == "__main__":
     import uvicorn
-    # For deployment, use PORT env var, fallback to 5000
-    port = int(os.getenv("PORT", 5000))
+    # Ensure we're using port 5000 as required by Replit
+    port = 5000
     host = "0.0.0.0"
     
     # Log startup info
     logger.info(f"Starting CrediQ on {host}:{port}")
     
-    uvicorn.run(
-        app, 
-        host=host, 
-        port=port,
-        log_level="info",
-        access_log=True,
-        reload=False,
-        workers=1
-    )
+    try:
+        uvicorn.run(
+            "app:app",
+            host=host, 
+            port=port,
+            log_level="info",
+            access_log=True,
+            reload=False,
+            workers=1,
+            loop="asyncio"
+        )
+    except Exception as e:
+        logger.error(f"Failed to start server: {e}")
+        # Try alternative configuration
+        uvicorn.run(
+            app, 
+            host=host, 
+            port=port,
+            log_level="info"
+        )
