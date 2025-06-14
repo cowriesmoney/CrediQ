@@ -167,6 +167,105 @@
             </div>
         </div>
 
+        <!-- Financial Health Snapshot -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold text-gray-900 flex items-center">
+                    <i class="fas fa-heartbeat mr-3 text-red-500"></i>
+                    Financial Health Snapshot
+                </h3>
+                <span id="snapshot-date" class="text-sm text-gray-500">--</span>
+            </div>
+            
+            <div id="financial-snapshot" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Payment Reliability -->
+                <div class="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-lg border border-green-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-semibold text-green-800">Payment Reliability</h4>
+                        <i class="fas fa-check-circle text-green-600"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Loan History:</span>
+                            <span id="snapshot-loan-history" class="font-medium text-gray-800">--</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Utility Bills:</span>
+                            <span id="snapshot-utility-bills" class="font-medium text-gray-800">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Activity -->
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-lg border border-blue-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-semibold text-blue-800">Financial Activity</h4>
+                        <i class="fas fa-mobile-alt text-blue-600"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Mobile Money:</span>
+                            <span id="snapshot-mobile-money" class="font-medium text-gray-800">--</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Banking:</span>
+                            <span id="snapshot-banking" class="font-medium text-gray-800">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Income Stability -->
+                <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-lg border border-purple-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-semibold text-purple-800">Income Stability</h4>
+                        <i class="fas fa-wallet text-purple-600"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Monthly Income:</span>
+                            <span id="snapshot-income" class="font-medium text-gray-800">--</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Employment:</span>
+                            <span id="snapshot-employment" class="font-medium text-gray-800">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location & Profile -->
+                <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-4 rounded-lg border border-orange-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-semibold text-orange-800">Profile Info</h4>
+                        <i class="fas fa-map-marker-alt text-orange-600"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Region:</span>
+                            <span id="snapshot-region" class="font-medium text-gray-800">--</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Area:</span>
+                            <span id="snapshot-area" class="font-medium text-gray-800">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Score Summary -->
+            <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="font-semibold text-gray-800">Overall Financial Health</h4>
+                        <p id="health-summary" class="text-sm text-gray-600 mt-1">Complete an assessment to see your financial health snapshot</p>
+                    </div>
+                    <div class="text-right">
+                        <div id="health-score" class="text-3xl font-bold text-gray-400">--</div>
+                        <div class="text-xs text-gray-500">Health Score</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Stats Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
@@ -328,6 +427,7 @@
                     if (history.length > 0) {
                         updateScoreBreakdown(history[0]);
                         updateRecommendations(history[0]);
+                        updateFinancialSnapshot(history[0]);
                     }
                 } else if (response.status === 401) {
                     window.location.href = '/signin';
@@ -491,6 +591,130 @@
         function updateLastUpdated() {
             const now = new Date();
             document.getElementById('last-updated').textContent = now.toLocaleString();
+        }
+
+        function updateFinancialSnapshot(latestScore) {
+            try {
+                // Helper function to format display text
+                function formatDisplayText(value, type = 'text') {
+                    if (!value || value === 'null' || value === '') return 'Not specified';
+                    
+                    switch(type) {
+                        case 'currency':
+                            return new Intl.NumberFormat('en-US', {
+                                style: 'currency',
+                                currency: 'XAF',
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 0
+                            }).format(value).replace('XAF', 'XAF ');
+                        case 'months':
+                            return value + (value == 1 ? ' month' : ' months');
+                        case 'years':
+                            return value + (value == 1 ? ' year' : ' years');
+                        default:
+                            return value.toString();
+                    }
+                }
+
+                // Update snapshot date
+                const snapshotDate = document.getElementById('snapshot-date');
+                if (snapshotDate) {
+                    snapshotDate.textContent = new Date(latestScore.created_at).toLocaleDateString();
+                }
+
+                // Payment Reliability
+                const loanHistoryMap = {
+                    'no_loans': 'No Loans',
+                    'always_on_time': 'Always On Time',
+                    'occasionally_late': 'Sometimes Late',
+                    'often_late': 'Often Late'
+                };
+
+                const utilityBillsMap = {
+                    'no_bills': 'No Bills',
+                    'always': 'Always On Time',
+                    'sometimes': 'Sometimes Late',
+                    'rarely': 'Rarely On Time'
+                };
+
+                document.getElementById('snapshot-loan-history').textContent = 
+                    loanHistoryMap[latestScore.loan_repayment_history] || formatDisplayText(latestScore.loan_repayment_history);
+                
+                document.getElementById('snapshot-utility-bills').textContent = 
+                    utilityBillsMap[latestScore.utility_bill_consistency] || formatDisplayText(latestScore.utility_bill_consistency);
+
+                // Financial Activity
+                const mobileMoneyMap = {
+                    'high': 'High Usage',
+                    'medium': 'Medium Usage',
+                    'low': 'Low Usage'
+                };
+
+                document.getElementById('snapshot-mobile-money').textContent = 
+                    mobileMoneyMap[latestScore.mobile_money_usage] || formatDisplayText(latestScore.mobile_money_usage);
+                
+                document.getElementById('snapshot-banking').textContent = 
+                    latestScore.banking_relationship_months ? formatDisplayText(latestScore.banking_relationship_months, 'months') : 'Not specified';
+
+                // Income Stability
+                document.getElementById('snapshot-income').textContent = 
+                    latestScore.monthly_income ? formatDisplayText(latestScore.monthly_income, 'currency') : 'Not specified';
+                
+                document.getElementById('snapshot-employment').textContent = 
+                    latestScore.employment_years ? formatDisplayText(latestScore.employment_years, 'years') : 'Not specified';
+
+                // Location & Profile
+                const regionMap = {
+                    'centre': 'Centre',
+                    'littoral': 'Littoral',
+                    'west': 'West',
+                    'northwest': 'Northwest',
+                    'southwest': 'Southwest',
+                    'east': 'East',
+                    'north': 'North',
+                    'adamawa': 'Adamawa',
+                    'far_north': 'Far North',
+                    'south': 'South'
+                };
+
+                document.getElementById('snapshot-region').textContent = 
+                    regionMap[latestScore.region] || formatDisplayText(latestScore.region);
+                
+                document.getElementById('snapshot-area').textContent = 
+                    latestScore.urban_rural ? (latestScore.urban_rural === 'urban' ? 'Urban' : 'Rural') : 'Not specified';
+
+                // Calculate overall health score (simplified version based on credit score)
+                const healthScore = Math.round(latestScore.score / 10);
+                const healthScoreEl = document.getElementById('health-score');
+                const healthSummaryEl = document.getElementById('health-summary');
+
+                if (healthScoreEl && healthSummaryEl) {
+                    healthScoreEl.textContent = healthScore + '/100';
+                    
+                    // Set health score color based on value
+                    if (healthScore >= 80) {
+                        healthScoreEl.className = 'text-3xl font-bold text-green-600';
+                        healthSummaryEl.textContent = 'Excellent financial health with strong creditworthiness';
+                    } else if (healthScore >= 60) {
+                        healthScoreEl.className = 'text-3xl font-bold text-blue-600';
+                        healthSummaryEl.textContent = 'Good financial health with room for improvement';
+                    } else if (healthScore >= 40) {
+                        healthScoreEl.className = 'text-3xl font-bold text-yellow-600';
+                        healthSummaryEl.textContent = 'Fair financial health, focus on payment consistency';
+                    } else {
+                        healthScoreEl.className = 'text-3xl font-bold text-red-600';
+                        healthSummaryEl.textContent = 'Needs improvement - consider building stronger payment history';
+                    }
+                }
+
+            } catch (error) {
+                console.error('Error updating financial snapshot:', error);
+                // Fail gracefully by showing default message
+                const healthSummaryEl = document.getElementById('health-summary');
+                if (healthSummaryEl) {
+                    healthSummaryEl.textContent = 'Unable to load financial snapshot data';
+                }
+            }
         }
 
         function exportData() {
