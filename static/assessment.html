@@ -258,22 +258,41 @@
             height: 100%;
         }
         
-        /* Enhanced Card Stack */
+        /* Enhanced Card Stack - Single Card Display */
         .form-card-stack {
             perspective: 1000px;
+            position: relative;
+            min-height: 600px;
         }
         
         .form-card-item {
             background: white;
             border-radius: 20px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            margin-bottom: 2rem;
             overflow: hidden;
             transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
             transform-style: preserve-3d;
+            position: absolute;
+            width: 100%;
+            opacity: 0;
+            transform: translateX(100px);
+            pointer-events: none;
         }
         
-        .form-card-item:hover {
+        .form-card-item.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: all;
+            z-index: 10;
+        }
+        
+        .form-card-item.prev {
+            opacity: 0;
+            transform: translateX(-100px);
+            pointer-events: none;
+        }
+        
+        .form-card-item:hover.active {
             transform: translateY(-8px) rotateX(2deg);
             box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
         }
@@ -389,6 +408,100 @@
         @keyframes trendBounce {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-5px); }
+        }
+        
+        /* Step Navigation */
+        .step-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .step-nav-btn {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+            text-decoration: none;
+        }
+        
+        .step-nav-btn.prev {
+            background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+            color: #374151;
+        }
+        
+        .step-nav-btn.prev:hover {
+            background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+            transform: translateX(-2px);
+        }
+        
+        .step-nav-btn.next {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+        
+        .step-nav-btn.next:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            transform: translateX(2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        .step-nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .step-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #d1d5db;
+            transition: all 0.3s ease;
+        }
+        
+        .step-dot.active {
+            background: #3b82f6;
+            transform: scale(1.2);
+        }
+        
+        .step-dot.completed {
+            background: #10b981;
+        }
+        
+        /* Card Step Numbers */
+        .card-step-number {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.125rem;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            z-index: 20;
         }
     </style>
 </head>
@@ -531,7 +644,8 @@
         <div class="form-card-stack">
             <form id="assessment-form">
                 <!-- Card 1: Basic Financial Information -->
-                <div class="form-card-item card-enter">
+                <div class="form-card-item card-enter active" data-step="1">
+                    <div class="card-step-number">1</div>
                     <div class="form-card-header">
                         <h2 class="text-xl font-bold flex items-center">
                             <i class="fas fa-wallet mr-3"></i>
@@ -572,7 +686,8 @@
                 </div>
 
                 <!-- Card 2: Payment History -->
-                <div class="form-card-item card-enter" style="animation-delay: 0.2s;">
+                <div class="form-card-item card-enter" data-step="2">
+                    <div class="card-step-number">2</div>
                     <div class="form-card-header">
                         <h2 class="text-xl font-bold flex items-center">
                             <i class="fas fa-history mr-3"></i>
@@ -627,7 +742,8 @@
                 </div>
 
                 <!-- Card 3: Current Financial Status -->
-                <div class="form-card-item card-enter" style="animation-delay: 0.4s;">
+                <div class="form-card-item card-enter" data-step="3">
+                    <div class="card-step-number">3</div>
                     <div class="form-card-header">
                         <h2 class="text-xl font-bold flex items-center">
                             <i class="fas fa-chart-line mr-3"></i>
@@ -669,7 +785,8 @@
                 </div>
 
                 <!-- Card 4: Location & Background -->
-                <div class="form-card-item card-enter" style="animation-delay: 0.6s;">
+                <div class="form-card-item card-enter" data-step="4">
+                    <div class="card-step-number">4</div>
                     <div class="form-card-header">
                         <h2 class="text-xl font-bold flex items-center">
                             <i class="fas fa-map-marker-alt mr-3"></i>
@@ -709,7 +826,8 @@
                 </div>
 
                 <!-- Card 5: Additional Information -->
-                <div class="form-card-item card-enter" style="animation-delay: 0.8s;">
+                <div class="form-card-item card-enter" data-step="5">
+                    <div class="card-step-number">5</div>
                     <div class="form-card-header">
                         <h2 class="text-xl font-bold flex items-center">
                             <i class="fas fa-plus-circle mr-3"></i>
