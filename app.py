@@ -1097,6 +1097,75 @@ async def institutions_page():
     except FileNotFoundError:
         return RedirectResponse(url="/", status_code=302)
 
+@app.get("/api/institutions/list")
+async def get_institutions_list(db: Session = Depends(get_db)):
+    """Get list of all registered institutions for dropdown"""
+    try:
+        institutions = db.query(InstitutionAccess).filter(
+            InstitutionAccess.is_active == True
+        ).all()
+        
+        return {
+            "status": "success",
+            "institutions": [
+                {
+                    "institution_id": inst.institution_id,
+                    "institution_name": inst.institution_name
+                }
+                for inst in institutions
+            ]
+        }
+    except Exception as e:
+        print(f"Error fetching institutions: {e}")
+        return {
+            "status": "error",
+            "message": "Failed to load institutions",
+            "institutions": []
+        }
+
+@app.get("/api/institutions/account")
+async def get_institution_account(authorization: str = Header(...), db: Session = Depends(get_db)):
+    """Get institution account details and API key information"""
+    try:
+        # Extract API key from authorization header
+        if not authorization.startswith("Bearer "):
+            raise HTTPException(status_code=401, detail="Invalid authorization format")
+        
+        api_key = authorization.replace("Bearer ", "")
+        
+        # Authenticate institution
+        institution = authenticate_institution(api_key, db)
+        if not institution:
+            raise HTTPException(status_code=401, detail="Invalid API key")
+        
+        # Get usage statistics for today
+        today = datetime.utcnow().date()
+        today_verifications = db.query(InstitutionVerification).filter(
+            InstitutionVerification.institution_id == institution.institution_id,
+            InstitutionVerification.timestamp >= today
+        ).count()
+        
+        return {
+            "status": "success",
+            "account_details": {
+                "institution_id": institution.institution_id,
+                "institution_name": institution.institution_name,
+                "api_key_preview": get_api_key_preview(api_key),
+                "daily_limit": institution.daily_limit,
+                "verifications_today": today_verifications,
+                "remaining_today": institution.daily_limit - today_verifications,
+                "total_verifications": institution.verification_count,
+                "last_access": institution.last_access.isoformat() if institution.last_access else None,
+                "created_at": institution.created_at.isoformat(),
+                "is_active": institution.is_active
+            }
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Error fetching institution account: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch account details")
+
 @app.get("/institution-registration", response_class=HTMLResponse)
 @app.head("/institution-registration")
 async def institution_registration_page():

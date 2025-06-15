@@ -370,11 +370,7 @@
                 <div>
                     <label for="institution-select" class="block text-sm font-medium text-gray-700 mb-2">Select Institution</label>
                     <select id="institution-select" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                        <option value="">Choose your institution...</option>
-                        <option value="BICEC">BICEC Cameroun</option>
-                        <option value="SCB">Standard Chartered Bank</option>
-                        <option value="UBA">UBA Cameroun</option>
-                        <option value="SGBC">Société Générale</option>
+                        <option value="">Loading institutions...</option>
                     </select>
                 </div>
                 
@@ -398,10 +394,37 @@
                     </div>
                 </div>
                 
-                <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
-                    Authenticate
-                </button>
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                        Authenticate
+                    </button>
+                    <button type="button" id="view-account-btn" class="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                        View Account
+                    </button>
+                </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Account View Modal -->
+    <div id="account-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-8 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">Institution Account Details</h2>
+                <button onclick="hideAccountModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="account-details" class="space-y-6">
+                <!-- Account details will be populated here -->
+            </div>
+            
+            <div class="mt-6 flex justify-end">
+                <button onclick="hideAccountModal()" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg">
+                    Close
+                </button>
+            </div>
         </div>
     </div>
 
@@ -430,14 +453,165 @@
             const modal = document.getElementById('login-modal');
             modal.classList.remove('hidden');
             
+            // Load institutions into dropdown
+            loadInstitutions();
+            
             // Add form submission handler
             const form = document.getElementById('institution-login-form');
             form.addEventListener('submit', handleInstitutionLogin);
+            
+            // Add view account handler
+            document.getElementById('view-account-btn').addEventListener('click', handleViewAccount);
+        }
+
+        async function loadInstitutions() {
+            try {
+                const response = await fetch('/api/institutions/list');
+                const data = await response.json();
+                
+                const select = document.getElementById('institution-select');
+                select.innerHTML = '<option value="">Choose your institution...</option>';
+                
+                if (data.status === 'success' && data.institutions.length > 0) {
+                    data.institutions.forEach(institution => {
+                        const option = document.createElement('option');
+                        option.value = institution.institution_id;
+                        option.textContent = institution.institution_name;
+                        select.appendChild(option);
+                    });
+                } else {
+                    select.innerHTML = '<option value="">No institutions available</option>';
+                }
+            } catch (error) {
+                console.error('Error loading institutions:', error);
+                const select = document.getElementById('institution-select');
+                select.innerHTML = '<option value="">Error loading institutions</option>';
+                showToast('Failed to load institutions', 'error');
+            }
         }
 
         function hideInstitutionLogin() {
             const modal = document.getElementById('login-modal');
             modal.classList.add('hidden');
+        }
+
+        async function handleViewAccount(e) {
+            e.preventDefault();
+            
+            const apiKeyInput = document.getElementById('api-key-input');
+            const apiKey = apiKeyInput.value.trim();
+            
+            if (!apiKey) {
+                showToast('Please enter your API key to view account details', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/institutions/account', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    displayAccountDetails(data.account_details);
+                    showAccountModal();
+                    showToast('Account details loaded successfully', 'success');
+                } else {
+                    const error = await response.json();
+                    showToast(error.detail || 'Failed to load account details', 'error');
+                }
+            } catch (error) {
+                console.error('Account view error:', error);
+                showToast('Failed to connect to server', 'error');
+            }
+        }
+
+        function showAccountModal() {
+            document.getElementById('account-modal').classList.remove('hidden');
+        }
+
+        function hideAccountModal() {
+            document.getElementById('account-modal').classList.add('hidden');
+        }
+
+        function displayAccountDetails(details) {
+            const container = document.getElementById('account-details');
+            
+            const lastAccess = details.last_access ? 
+                new Date(details.last_access).toLocaleString() : 'Never';
+            const createdAt = new Date(details.created_at).toLocaleDateString();
+            
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h3 class="font-semibold text-gray-900 mb-3">Institution Information</h3>
+                        <div class="space-y-2">
+                            <div>
+                                <span class="text-sm text-gray-600">Institution ID:</span>
+                                <span class="font-mono font-semibold ml-2">${details.institution_id}</span>
+                            </div>
+                            <div>
+                                <span class="text-sm text-gray-600">Institution Name:</span>
+                                <span class="font-semibold ml-2">${details.institution_name}</span>
+                            </div>
+                            <div>
+                                <span class="text-sm text-gray-600">Status:</span>
+                                <span class="ml-2 ${details.is_active ? 'text-green-600' : 'text-red-600'} font-semibold">
+                                    ${details.is_active ? 'Active' : 'Inactive'}
+                                </span>
+                            </div>
+                            <div>
+                                <span class="text-sm text-gray-600">Member Since:</span>
+                                <span class="font-semibold ml-2">${createdAt}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h3 class="font-semibold text-blue-900 mb-3">API Access</h3>
+                        <div class="space-y-2">
+                            <div>
+                                <span class="text-sm text-blue-700">API Key:</span>
+                                <span class="font-mono font-semibold ml-2 text-blue-900">${details.api_key_preview}</span>
+                            </div>
+                            <div>
+                                <span class="text-sm text-blue-700">Daily Limit:</span>
+                                <span class="font-semibold ml-2 text-blue-900">${details.daily_limit.toLocaleString()}</span>
+                            </div>
+                            <div>
+                                <span class="text-sm text-blue-700">Remaining Today:</span>
+                                <span class="font-semibold ml-2 text-blue-900">${details.remaining_today.toLocaleString()}</span>
+                            </div>
+                            <div>
+                                <span class="text-sm text-blue-700">Last Access:</span>
+                                <span class="font-semibold ml-2 text-blue-900">${lastAccess}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-green-50 p-4 rounded-lg">
+                    <h3 class="font-semibold text-green-900 mb-3">Usage Statistics</h3>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-green-700">${details.verifications_today}</div>
+                            <div class="text-sm text-green-600">Today</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-green-700">${details.total_verifications}</div>
+                            <div class="text-sm text-green-600">Total</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-green-700">${Math.round((details.verifications_today / details.daily_limit) * 100)}%</div>
+                            <div class="text-sm text-green-600">Usage</div>
+                        </div>
+                    </div>
+                </div>
+            `;
         }
 
         async function handleInstitutionLogin(e) {
