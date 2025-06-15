@@ -2078,10 +2078,14 @@ async def create_consent_request_endpoint(
         
         # Use user's phone number if not provided
         phone_number = request_data.phone_number
-        if not phone_number and user.phone_number:
+        if not phone_number and hasattr(user, 'phone_number') and user.phone_number:
             phone_number = user.phone_number
         elif not phone_number:
             raise HTTPException(status_code=400, detail="Phone number required")
+        
+        # Use provided institution details or fall back to authenticated institution
+        institution_id = request_data.institution_id or institution.institution_id
+        institution_name = request_data.institution_name or institution.institution_name
         
         # Import messaging functions
         from whatsapp_messaging import create_consent_request, check_daily_request_limit
@@ -2093,8 +2097,8 @@ async def create_consent_request_endpoint(
         # Create consent request
         consent_request = create_consent_request(
             cq_number=request_data.cq_number,
-            institution_id=institution.institution_id,
-            institution_name=institution.institution_name,
+            institution_id=institution_id,
+            institution_name=institution_name,
             purpose=request_data.purpose,
             phone_number=phone_number,
             consent_method=request_data.consent_method,
