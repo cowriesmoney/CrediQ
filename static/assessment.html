@@ -1406,90 +1406,210 @@
 
         function initializeForm() {
             const form = document.getElementById('assessment-form');
+            if (!form) {
+                console.error('Assessment form not found');
+                return;
+            }
+
             const inputs = form.querySelectorAll('input, select');
-            const progressFill = document.getElementById('progress-fill');
             
             // Initialize step navigation
             window.currentStep = 1;
             window.totalSteps = 6;
+            window.formSubmitting = false; // Prevent multiple submissions
             
-            // Update progress as user fills form
-            inputs.forEach(input => {
-                input.addEventListener('input', updateProgress);
-                input.addEventListener('change', updateProgress);
-                input.addEventListener('input', updateHealthSnapshot);
-                input.addEventListener('change', updateHealthSnapshot);
-            });
+            // Clear any existing event listeners to prevent duplicates
+            form.removeEventListener('submit', handleFormSubmit);
             
-            // Handle form submission - single event listener
+            // Single form submission handler with proper error handling
             form.addEventListener('submit', function(e) {
                 e.preventDefault();
-                handleFormSubmit(e);
+                e.stopPropagation();
+                
+                if (window.formSubmitting) {
+                    console.log('Form submission already in progress');
+                    return;
+                }
+                
+                handleFormSubmit(e).catch(error => {
+                    console.error('Form submission error:', error);
+                    showToast('An error occurred during submission. Please try again.', 'error');
+                    window.formSubmitting = false;
+                });
             });
             
-            // Handle mobile menu with null safety
+            // Update progress and health snapshot with debouncing
+            let updateTimeout;
+            const debouncedUpdate = function() {
+                clearTimeout(updateTimeout);
+                updateTimeout = setTimeout(() => {
+                    try {
+                        updateProgress();
+                        updateHealthSnapshot();
+                    } catch (error) {
+                        console.error('Update error:', error);
+                    }
+                }, 100);
+            };
+            
+            inputs.forEach(input => {
+                // Remove existing listeners to prevent duplicates
+                input.removeEventListener('input', debouncedUpdate);
+                input.removeEventListener('change', debouncedUpdate);
+                
+                input.addEventListener('input', debouncedUpdate);
+                input.addEventListener('change', debouncedUpdate);
+            });
+            
+            // Initialize UI components with null safety
+            initializeUIComponents();
+            
+            // Initialize checkbox interactions
+            initializeCheckboxes();
+            
+            // Initialize sparkline chart
+            try {
+                initializeSparkline();
+            } catch (error) {
+                console.error('Sparkline initialization error:', error);
+            }
+            
+            // Initialize step display
+            setTimeout(() => {
+                try {
+                    showStep(1);
+                } catch (error) {
+                    console.error('Step initialization error:', error);
+                }
+            }, 100);
+        }
+
+        function initializeUIComponents() {
+            // Handle mobile menu
             const mobileMenuBtn = document.getElementById('mobile-menu-btn');
             if (mobileMenuBtn) {
+                mobileMenuBtn.removeEventListener('click', toggleMobileMenu);
                 mobileMenuBtn.addEventListener('click', toggleMobileMenu);
             }
             
-            // Handle logout buttons with null safety
+            // Handle logout buttons
             const logoutBtn = document.getElementById('logout-btn');
             const mobileLogoutBtn = document.getElementById('mobile-logout-btn');
-            if (logoutBtn) logoutBtn.addEventListener('click', logout);
-            if (mobileLogoutBtn) mobileLogoutBtn.addEventListener('click', logout);
             
-            // Handle step navigation with null safety
+            if (logoutBtn) {
+                logoutBtn.removeEventListener('click', logout);
+                logoutBtn.addEventListener('click', logout);
+            }
+            if (mobileLogoutBtn) {
+                mobileLogoutBtn.removeEventListener('click', logout);
+                mobileLogoutBtn.addEventListener('click', logout);
+            }
+            
+            // Handle step navigation
             const nextBtn = document.getElementById('next-step');
             const prevBtn = document.getElementById('prev-step');
             const submitBtn = document.getElementById('final-submit');
             
-            if (nextBtn) nextBtn.addEventListener('click', nextStep);
-            if (prevBtn) prevBtn.addEventListener('click', prevStep);
-            if (submitBtn) {
-                submitBtn.addEventListener('click', function(e) {
+            if (nextBtn) {
+                nextBtn.removeEventListener('click', nextStep);
+                nextBtn.addEventListener('click', function(e) {
                     e.preventDefault();
-                    const form = document.getElementById('assessment-form');
-                    if (form) {
-                        form.dispatchEvent(new Event('submit'));
+                    try {
+                        nextStep();
+                    } catch (error) {
+                        console.error('Next step error:', error);
+                        showToast('Error navigating to next step', 'error');
                     }
                 });
             }
             
-            // Handle checkbox interactions with null safety
+            if (prevBtn) {
+                prevBtn.removeEventListener('click', prevStep);
+                prevBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    try {
+                        prevStep();
+                    } catch (error) {
+                        console.error('Previous step error:', error);
+                        showToast('Error navigating to previous step', 'error');
+                    }
+                });
+            }
+            
+            if (submitBtn) {
+                // Remove any existing listeners
+                const newSubmitBtn = submitBtn.cloneNode(true);
+                submitBtn.parentNode.replaceChild(newSubmitBtn, submitBtn);
+                
+                newSubmitBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    if (window.formSubmitting) {
+                        return;
+                    }
+                    
+                    try {
+                        if (validateCurrentStep()) {
+                            const form = document.getElementById('assessment-form');
+                            if (form) {
+                                const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
+                                form.dispatchEvent(submitEvent);
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Submit button error:', error);
+                        showToast('Error submitting form', 'error');
+                    }
+                });
+            }
+        }
+
+        function initializeCheckboxes() {
             const noSavingsBusiness = document.getElementById('no-savings-business');
             const savingsAccount = document.getElementById('savings-account');
             const businessOwnership = document.getElementById('business-ownership');
             
             if (noSavingsBusiness && savingsAccount && businessOwnership) {
-                noSavingsBusiness.addEventListener('change', function() {
-                    if (this.checked) {
-                        savingsAccount.checked = false;
-                        businessOwnership.checked = false;
-                    }
-                });
+                // Remove existing listeners
+                noSavingsBusiness.removeEventListener('change', handleNoSavingsBusinessChange);
+                savingsAccount.removeEventListener('change', handleSavingsAccountChange);
+                businessOwnership.removeEventListener('change', handleBusinessOwnershipChange);
                 
-                savingsAccount.addEventListener('change', function() {
-                    if (this.checked) {
-                        noSavingsBusiness.checked = false;
-                    }
-                });
-                
-                businessOwnership.addEventListener('change', function() {
-                    if (this.checked) {
-                        noSavingsBusiness.checked = false;
-                    }
-                });
+                // Add new listeners
+                noSavingsBusiness.addEventListener('change', handleNoSavingsBusinessChange);
+                savingsAccount.addEventListener('change', handleSavingsAccountChange);
+                businessOwnership.addEventListener('change', handleBusinessOwnershipChange);
             }
+        }
+
+        function handleNoSavingsBusinessChange() {
+            const noSavingsBusiness = document.getElementById('no-savings-business');
+            const savingsAccount = document.getElementById('savings-account');
+            const businessOwnership = document.getElementById('business-ownership');
             
-            // Initialize sparkline chart
-            initializeSparkline();
+            if (noSavingsBusiness && noSavingsBusiness.checked) {
+                if (savingsAccount) savingsAccount.checked = false;
+                if (businessOwnership) businessOwnership.checked = false;
+            }
+        }
+
+        function handleSavingsAccountChange() {
+            const noSavingsBusiness = document.getElementById('no-savings-business');
+            const savingsAccount = document.getElementById('savings-account');
             
-            // Initialize step display
-            console.log('Initializing step navigation...');
-            setTimeout(() => {
-                showStep(1);
-            }, 100);
+            if (savingsAccount && savingsAccount.checked && noSavingsBusiness) {
+                noSavingsBusiness.checked = false;
+            }
+        }
+
+        function handleBusinessOwnershipChange() {
+            const noSavingsBusiness = document.getElementById('no-savings-business');
+            const businessOwnership = document.getElementById('business-ownership');
+            
+            if (businessOwnership && businessOwnership.checked && noSavingsBusiness) {
+                noSavingsBusiness.checked = false;
+            }
         }
 
         function updateProgress() {
@@ -1794,6 +1914,59 @@
                 additionalServices.length > 0 ? additionalServices.join(', ') : 'None specified';
         }
         
+        function validateCurrentStep() {
+            const currentStepElement = document.querySelector(`#step-${window.currentStep}`);
+            if (!currentStepElement) return true;
+
+            const requiredInputs = currentStepElement.querySelectorAll('input[required], select[required]');
+            let allValid = true;
+            let firstInvalidElement = null;
+
+            requiredInputs.forEach(input => {
+                const isValid = validateInput(input);
+                if (!isValid && !firstInvalidElement) {
+                    firstInvalidElement = input;
+                }
+                allValid = allValid && isValid;
+            });
+
+            // Special validation for step 6 (additional services)
+            if (window.currentStep === 6) {
+                const checkboxes = currentStepElement.querySelectorAll('input[type="checkbox"]');
+                const anyChecked = Array.from(checkboxes).some(cb => cb.checked);
+                if (!anyChecked) {
+                    showToast('Please select at least one option for additional services', 'error');
+                    allValid = false;
+                }
+            }
+
+            if (!allValid && firstInvalidElement) {
+                firstInvalidElement.focus();
+                firstInvalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
+                const fieldName = firstInvalidElement.getAttribute('data-label') || 
+                                firstInvalidElement.previousElementSibling?.textContent || 
+                                'This field';
+                showToast(`${fieldName} is required`, 'error');
+            }
+
+            return allValid;
+        }
+
+        function validateInput(input) {
+            if (!input.required) return true;
+            
+            if (input.type === 'select-one') {
+                return input.value !== '' && input.value !== null;
+            }
+            
+            if (input.type === 'number') {
+                return input.value !== '' && !isNaN(input.value) && parseFloat(input.value) > 0;
+            }
+            
+            return input.value.trim() !== '';
+        }
+
         function nextStep() {
             // Validate current step before advancing
             if (!validateCurrentStep()) {
@@ -2041,7 +2214,52 @@
             } finally {
                 showLoadingModal(false);
                 isSubmitting = false;
+                window.formSubmitting = false;
             }
+        }
+
+        function resetForm() {
+            // Reset all form inputs
+            const form = document.getElementById('assessment-form');
+            if (form) {
+                form.reset();
+            }
+            
+            // Reset step navigation
+            window.currentStep = 1;
+            showStep(1);
+            
+            // Reset progress
+            const progressFill = document.getElementById('progress-fill');
+            if (progressFill) {
+                progressFill.style.width = '0%';
+            }
+            
+            // Reset health snapshot
+            updateHealthSnapshot();
+            
+            // Hide step 6 again
+            const step6Card = document.querySelector('.form-card-item[data-step="6"]');
+            const step6Dot = document.querySelector('.step-dot[data-step="6"]');
+            
+            if (step6Card) {
+                step6Card.style.display = 'none';
+                step6Card.classList.remove('active');
+            }
+            if (step6Dot) {
+                step6Dot.style.display = 'none';
+                step6Dot.classList.remove('active');
+            }
+            
+            // Reset milestone badges
+            document.querySelectorAll('.milestone-badge').forEach(badge => {
+                if (badge.dataset.milestone !== 'start') {
+                    badge.classList.remove('completed');
+                    badge.classList.add('locked');
+                }
+            });
+            
+            console.log('Form reset complete');
         }
 
         function toggleMobileMenu() {
