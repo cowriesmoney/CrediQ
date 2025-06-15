@@ -136,6 +136,11 @@ The deployment supports both development and production environments with proper
 - **Account Number Database Migration**: Added account_number column to users table with unique constraint and populated existing users
 - **Dashboard Account Display**: Added CrediQ account number display in dashboard welcome section for user reference
 - **Credit Verification System**: Complete system for financial institutions to verify user credit scores and recommendations using account numbers
+- **Institutional Portal Implementation**: Created comprehensive /institutions route with professional banking interface for credit verification (June 15, 2025)
+- **Enhanced API Endpoint**: Implemented /api/v1/credit-check with BEAC compliance, API key authentication, and rate limiting (1000 daily verifications)
+- **Risk Tier System**: Added A-D risk classification with detailed financial profiles and behavioral flags for institutional users
+- **Audit Logging System**: Complete verification tracking with IP logging, purpose tracking, and regulatory compliance for BEAC requirements
+- **Demo Institution Setup**: Configured BICEC Cameroun and Standard Chartered Bank demo access with API keys CREDIQ_BICEC_2025 and CREDIQ_SCB_2025
 
 ## User Preferences
 
