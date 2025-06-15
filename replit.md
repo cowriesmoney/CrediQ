@@ -128,6 +128,7 @@ The deployment supports both development and production environments with proper
 - **Production Payment Processing**: Verified live payment URLs generate correctly with transaction references and proper callback handling for 500 XAF credit scores
 - **Homepage Footer Enhancement**: Added comprehensive company registration information for both Canada (CBCA Reg. No. 1381210-3) and Cameroon (Reg. No. RCBDA2021B000451) with regulatory compliance details (June 15, 2025)
 - **Branding Update**: Updated footer copyright to "Powered by Kang & Cowries Money" for consistent brand messaging across the platform
+- **Footer Layout Update**: Reorganized homepage footer to display company registration information after BEAC compliance statement for better information hierarchy (June 15, 2025)
 - **Simplified Institution Authentication**: Streamlined authentication to API-key-only identification with automatic institution detection (June 15, 2025)
 - **Real-time Institution Detection**: Implemented `/api/institutions/detect` endpoint for automatic institution identification from API key input with debounced detection
 - **Visual Institution Display**: Created dynamic institution detection UI with green success card showing detected institution name and ID automatically
