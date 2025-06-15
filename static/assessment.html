@@ -2,12 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <!-- Optimized viewport for mobile-first design -->
+    <!-- Optimized viewport for mobile-first design with landscape preference -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=1.0, user-scalable=yes, viewport-fit=cover">
     <meta name="format-detection" content="telephone=no">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="screen-orientation" content="landscape">
+    <meta name="apple-mobile-web-app-orientation" content="landscape">
     <title>Credit Score Assessment - CrediQ</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
     <link rel="alternate icon" href="/static/favicon.svg">
@@ -372,6 +374,52 @@
             transition: width 0.3s ease;
         }
         
+        /* Landscape Orientation Optimization for Mobile */
+        @media screen and (max-width: 768px) {
+            body {
+                /* Encourage landscape orientation */
+                min-height: 100vh;
+                overflow-x: hidden;
+            }
+            
+            /* Landscape-specific optimizations */
+            @media (orientation: landscape) {
+                .form-card-stack {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 1rem;
+                    padding: 1rem;
+                    padding-bottom: 80px;
+                    max-height: calc(100vh - 80px);
+                    overflow-y: auto;
+                }
+                
+                .form-card-item {
+                    margin: 0;
+                    height: fit-content;
+                    max-height: calc(100vh - 120px);
+                    overflow-y: auto;
+                }
+                
+                .step-navigation-bottom {
+                    height: 70px;
+                    padding: 0.5rem 1rem;
+                }
+                
+                .step-nav-btn {
+                    min-height: 40px;
+                    padding: 0.5rem 1rem;
+                    font-size: 0.875rem;
+                }
+                
+                .step-dot {
+                    width: 35px;
+                    height: 35px;
+                    font-size: 0.8rem;
+                }
+            }
+        }
+
         /* Mobile-First Form Responsiveness */
         .form-card-stack {
             padding-bottom: 120px; /* Space for fixed navigation */
@@ -2790,6 +2838,96 @@
                 toast.classList.add('hidden');
             }, 5000);
         }
+
+        // Landscape Orientation Management for Mobile
+        function initializeLandscapeMode() {
+            const isMobile = window.innerWidth <= 768;
+            
+            if (isMobile) {
+                showLandscapePrompt();
+                window.addEventListener('orientationchange', handleOrientationChange);
+                window.addEventListener('resize', handleOrientationChange);
+                setTimeout(handleOrientationChange, 500);
+            }
+        }
+        
+        function showLandscapePrompt() {
+            const banner = document.createElement('div');
+            banner.id = 'landscape-prompt';
+            banner.className = 'fixed top-0 left-0 right-0 z-50 bg-blue-600 text-white p-3 text-center text-sm transform transition-transform duration-300';
+            banner.style.transform = 'translateY(-100%)';
+            banner.innerHTML = `
+                <div class="flex items-center justify-between max-w-md mx-auto">
+                    <span class="flex items-center gap-2">
+                        <span>📱</span>
+                        <span>Rotate to landscape for better experience</span>
+                    </span>
+                    <button onclick="dismissLandscapePrompt()" class="text-white hover:text-gray-200 ml-2 text-lg">✕</button>
+                </div>
+            `;
+            
+            if (window.innerHeight > window.innerWidth) {
+                document.body.prepend(banner);
+                setTimeout(() => banner.style.transform = 'translateY(0)', 100);
+            }
+        }
+        
+        function dismissLandscapePrompt() {
+            const banner = document.getElementById('landscape-prompt');
+            if (banner) {
+                banner.style.transform = 'translateY(-100%)';
+                setTimeout(() => banner.remove(), 300);
+            }
+        }
+        
+        function handleOrientationChange() {
+            const isMobile = window.innerWidth <= 768;
+            const isLandscape = window.innerWidth > window.innerHeight;
+            const banner = document.getElementById('landscape-prompt');
+            
+            if (isMobile) {
+                if (isLandscape) {
+                    // Hide banner in landscape
+                    if (banner) {
+                        banner.style.transform = 'translateY(-100%)';
+                        setTimeout(() => banner.remove(), 300);
+                    }
+                    
+                    // Optimize layout for landscape
+                    document.body.classList.add('landscape-mode');
+                    
+                    // Adjust form layout
+                    const formStack = document.querySelector('.form-card-stack');
+                    if (formStack) {
+                        formStack.style.paddingTop = '1rem';
+                    }
+                    
+                    // Show success notification once
+                    if (!sessionStorage.getItem('landscape-success-shown')) {
+                        setTimeout(() => {
+                            showToast('Perfect! Landscape mode activated for optimal experience', 'success');
+                        }, 800);
+                        sessionStorage.setItem('landscape-success-shown', 'true');
+                    }
+                    
+                } else {
+                    // Show banner in portrait mode
+                    if (!banner) {
+                        showLandscapePrompt();
+                    } else {
+                        banner.style.transform = 'translateY(0)';
+                    }
+                    
+                    // Remove landscape optimizations
+                    document.body.classList.remove('landscape-mode');
+                }
+            }
+        }
+
+        // Initialize landscape mode when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(initializeLandscapeMode, 1000);
+        });
     </script>
 </body>
 </html>
