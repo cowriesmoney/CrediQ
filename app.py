@@ -277,11 +277,14 @@ def authenticate_institution(api_key: str, db: Session) -> Optional[InstitutionA
     if not api_key or not api_key.startswith('CREDIQ_'):
         return None
     
-    # Hash the provided API key to compare with stored hash
-    api_key_hash = get_password_hash(api_key)
+    # First, check database for registered institutions
+    institutions = db.query(InstitutionAccess).filter(InstitutionAccess.is_active == True).all()
     
-    # In a real implementation, we'd properly hash and compare
-    # For now, we'll use a simple lookup for demo institutions
+    for institution in institutions:
+        if verify_password(api_key, institution.api_key_hash):
+            return institution
+    
+    # Fallback to demo institutions for backward compatibility
     demo_institutions = {
         'CREDIQ_BICEC_2025': {
             'institution_id': 'BICEC-CM',
@@ -304,6 +307,7 @@ def authenticate_institution(api_key: str, db: Session) -> Optional[InstitutionA
         
         if not institution:
             # Create new institution record
+            api_key_hash = get_password_hash(api_key)
             institution = InstitutionAccess(
                 institution_id=info['institution_id'],
                 institution_name=info['institution_name'],
@@ -1043,6 +1047,108 @@ async def institutions_page():
             return HTMLResponse(content=f.read())
     except FileNotFoundError:
         return RedirectResponse(url="/", status_code=302)
+
+@app.get("/institution-registration", response_class=HTMLResponse)
+@app.head("/institution-registration")
+async def institution_registration_page():
+    """Serve institution registration page for API key application"""
+    try:
+        with open("static/institution-registration.html", "r", encoding="utf-8") as f:
+            return HTMLResponse(content=f.read())
+    except FileNotFoundError:
+        return RedirectResponse(url="/", status_code=302)
+
+class InstitutionRegistrationRequest(BaseModel):
+    institution_name: str = Field(..., min_length=3, max_length=255)
+    institution_type: str = Field(..., pattern="^(commercial_bank|microfinance|cooperative|mobile_money|fintech|credit_union)$")
+    beac_license: str = Field(..., min_length=5, max_length=50)
+    business_registration: str = Field(..., min_length=5, max_length=50)
+    address: str = Field(..., min_length=10, max_length=500)
+    contact_name: str = Field(..., min_length=2, max_length=100)
+    contact_email: EmailStr
+    phone: str = Field(..., min_length=10, max_length=20)
+    daily_limit: str = Field(..., pattern="^(100|500|1000|5000|custom)$")
+    use_case: str = Field(..., min_length=50, max_length=1000)
+    terms_agreed: bool = Field(..., description="Must be true")
+
+@app.post("/api/institution/register")
+async def register_institution(
+    registration_data: InstitutionRegistrationRequest,
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    """Register a new institution for API access"""
+    
+    if not registration_data.terms_agreed:
+        raise HTTPException(status_code=400, detail="Terms and conditions must be agreed to")
+    
+    # Check if institution already exists
+    existing = db.query(InstitutionAccess).filter(
+        InstitutionAccess.institution_name == registration_data.institution_name
+    ).first()
+    
+    if existing:
+        raise HTTPException(status_code=409, detail="Institution already registered")
+    
+    # Generate institution ID
+    institution_id = registration_data.institution_name.upper().replace(' ', '_')[:10] + '_CM'
+    
+    # Generate API key
+    import secrets
+    import string
+    timestamp = datetime.utcnow().strftime("%Y%m%d")
+    random_suffix = ''.join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(8))
+    api_key = f"CREDIQ_{institution_id}_{timestamp}_{random_suffix}"
+    
+    # Set daily limit
+    daily_limits = {
+        "100": 100,
+        "500": 500, 
+        "1000": 1000,
+        "5000": 5000,
+        "custom": 1000  # Default for custom requests
+    }
+    daily_limit = daily_limits.get(registration_data.daily_limit, 1000)
+    
+    # Create institution record
+    institution = InstitutionAccess(
+        institution_id=institution_id,
+        institution_name=registration_data.institution_name,
+        api_key_hash=get_password_hash(api_key),  # Store hashed version
+        daily_limit=daily_limit,
+        is_active=True  # Auto-approve for demo (in production, this would be False pending review)
+    )
+    
+    db.add(institution)
+    db.commit()
+    db.refresh(institution)
+    
+    # Create audit log
+    audit_log = AuditLog(
+        user_id=None,
+        action="INSTITUTION_REGISTERED",
+        resource="institution_access",
+        details=f"Institution: {registration_data.institution_name}, Type: {registration_data.institution_type}",
+        ip_address=request.client.host if request.client else "unknown"
+    )
+    db.add(audit_log)
+    db.commit()
+    
+    return {
+        "status": "success",
+        "message": "Institution registered successfully",
+        "application_id": f"INST-{institution.id:06d}",
+        "api_key": api_key,  # In production, this would be sent via secure email
+        "institution_id": institution_id,
+        "daily_limit": daily_limit,
+        "valid_until": "2025-12-31",
+        "next_steps": [
+            "Store your API key securely",
+            "Review API documentation",
+            "Test integration in sandbox environment",
+            "Go live with production verification"
+        ]
+    }
 
 if __name__ == "__main__":
     import uvicorn
