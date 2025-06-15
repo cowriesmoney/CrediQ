@@ -123,6 +123,9 @@ The deployment supports both development and production environments with proper
 - **Enhanced Payment Modal**: Updated payment flow to open Flutterwave checkout in new tab preventing navigation issues and improving user experience
 - **Payment URL Validation**: Added comprehensive URL validation and error handling to prevent payment failures due to invalid checkout URLs
 - **Payment Window Monitoring**: Implemented automatic detection when payment window closes for seamless callback handling and score generation
+- **Live Flutterwave API Integration**: Fixed payment URL generation to use production API keys instead of demo fallback keys, resolving blank page issues during checkout (June 15, 2025)
+- **Enhanced Mobile Money Configuration**: Updated payment options to mobilemoneyfrancophone for optimal MTN and Orange Money support in Cameroon market
+- **Production Payment Processing**: Verified live payment URLs generate correctly with transaction references and proper callback handling for 500 XAF credit scores
 - **Simplified Institution Authentication**: Streamlined authentication to API-key-only identification with automatic institution detection (June 15, 2025)
 - **Real-time Institution Detection**: Implemented `/api/institutions/detect` endpoint for automatic institution identification from API key input with debounced detection
 - **Visual Institution Display**: Created dynamic institution detection UI with green success card showing detected institution name and ID automatically

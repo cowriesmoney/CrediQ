@@ -595,18 +595,28 @@ def generate_tx_ref() -> str:
     return f"CQ-{timestamp}-{random_suffix}"
 
 def create_flutterwave_payment_url(amount: float, user_email: str, user_phone: str, tx_ref: str) -> str:
-    """Create Flutterwave hosted payment URL for Mobile Money and Cards"""
-    flw_public_key = os.getenv("FLW_PUBLIC_KEY", "FLWPUBK_TEST-demo-key")
+    """Create Flutterwave hosted payment URL for Mobile Money and Cards using production keys"""
+    # Use the correct environment variable for Flutterwave public key
+    flw_public_key = os.getenv("FLUTTERWAVE_PUBLIC_KEY")
+    
+    if not flw_public_key:
+        raise ValueError("FLUTTERWAVE_PUBLIC_KEY not configured in environment variables")
+    
+    # Get base URL for redirect callback
+    base_domain = os.getenv('REPLIT_DEV_DOMAIN')
+    if base_domain and not base_domain.startswith('http'):
+        callback_url = f"https://{base_domain}/payment-callback"
+    else:
+        callback_url = "https://crediq.kangfintechsolutions.com/payment-callback"
     
     base_url = "https://checkout.flutterwave.com/v3/hosted/pay"
-    callback_url = f"{os.getenv('REPLIT_DEV_DOMAIN', 'https://crediq.kangfintechsolutions.com')}/payment-callback"
     
     params = {
         "public_key": flw_public_key,
         "tx_ref": tx_ref,
         "amount": amount,
         "currency": "XAF",
-        "payment_options": "card,mobilemoney",
+        "payment_options": "mobilemoneyfrancophone,card",
         "redirect_url": callback_url,
         "customer_email": user_email,
         "customer_phone_number": user_phone,
@@ -621,8 +631,11 @@ def create_flutterwave_payment_url(amount: float, user_email: str, user_phone: s
     return f"{base_url}?{urlencode(params)}"
 
 def verify_flutterwave_payment(tx_ref: str) -> dict:
-    """Verify payment with Flutterwave API"""
-    flw_secret_key = os.getenv("FLW_SECRET_KEY", "FLWSECK_TEST-demo-secret")
+    """Verify payment with Flutterwave API using production keys"""
+    flw_secret_key = os.getenv("FLUTTERWAVE_SECRET_KEY")
+    
+    if not flw_secret_key:
+        raise ValueError("FLUTTERWAVE_SECRET_KEY not configured in environment variables")
     
     # In demo mode, simulate successful payment
     if flw_secret_key == "FLWSECK_TEST-demo-secret":
