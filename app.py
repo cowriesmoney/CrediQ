@@ -11,7 +11,7 @@ from typing import Dict, List, Optional, Any
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Depends, HTTPException, Request, Form, File, UploadFile
+from fastapi import FastAPI, Depends, HTTPException, Request, Form, File, UploadFile, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import JSONResponse, HTMLResponse, RedirectResponse
@@ -146,6 +146,31 @@ class AuditLog(Base):
     ip_address = Column(String(45), nullable=True)  # IPv6 compatible
     user_agent = Column(String(500), nullable=True)
     timestamp = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    
+class InstitutionAccess(Base):
+    __tablename__ = "institution_access"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    institution_id = Column(String(50), nullable=False, index=True)
+    institution_name = Column(String(255), nullable=False)
+    api_key_hash = Column(String(255), nullable=False)
+    verification_count = Column(Integer, default=0, nullable=False)
+    daily_limit = Column(Integer, default=1000, nullable=False)
+    last_access = Column(DateTime, nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    
+class InstitutionVerification(Base):
+    __tablename__ = "institution_verifications"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    institution_id = Column(String(50), nullable=False, index=True)
+    account_number = Column(String(20), nullable=False, index=True)
+    purpose = Column(String(50), nullable=False)
+    consent_method = Column(String(20), nullable=False)
+    verification_result = Column(Text, nullable=True)  # JSON string
+    ip_address = Column(String(45), nullable=True)
+    timestamp = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
 
 # Pydantic Models
 class UserCreate(BaseModel):
@@ -200,6 +225,20 @@ class CreditScoreResponse(BaseModel):
     class Config:
         from_attributes = True
 
+class InstitutionCreditRequest(BaseModel):
+    account_number: str = Field(..., pattern="^CQ-\d{8}-\d{4}$")
+    institution_id: str = Field(..., min_length=3, max_length=50)
+    purpose: str = Field(..., pattern="^(loan_application|mobile_credit|account_opening|credit_card|mortgage|business_loan)$")
+    consent_method: str = Field(..., pattern="^(sms|ussd|paper|digital)$")
+    officer_id: Optional[str] = None
+
+class InstitutionCreditResponse(BaseModel):
+    status: str
+    data: Optional[Dict[str, Any]] = None
+    error_code: Optional[str] = None
+    message: Optional[str] = None
+    report_url: Optional[str] = None
+
 # Utility Functions
 def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
@@ -232,6 +271,78 @@ def generate_account_number(db: Session) -> str:
         existing = db.query(User).filter(User.account_number == account_number).first()
         if not existing:
             return account_number
+
+def authenticate_institution(api_key: str, db: Session) -> Optional[InstitutionAccess]:
+    """Authenticate institution using API key"""
+    if not api_key or not api_key.startswith('CREDIQ_'):
+        return None
+    
+    # Hash the provided API key to compare with stored hash
+    api_key_hash = get_password_hash(api_key)
+    
+    # In a real implementation, we'd properly hash and compare
+    # For now, we'll use a simple lookup for demo institutions
+    demo_institutions = {
+        'CREDIQ_BICEC_2025': {
+            'institution_id': 'BICEC-CM',
+            'institution_name': 'BICEC Cameroun',
+            'daily_limit': 1000
+        },
+        'CREDIQ_SCB_2025': {
+            'institution_id': 'SCB-CM', 
+            'institution_name': 'Standard Chartered Bank Cameroun',
+            'daily_limit': 500
+        }
+    }
+    
+    if api_key in demo_institutions:
+        info = demo_institutions[api_key]
+        # Check if institution exists in database
+        institution = db.query(InstitutionAccess).filter(
+            InstitutionAccess.institution_id == info['institution_id']
+        ).first()
+        
+        if not institution:
+            # Create new institution record
+            institution = InstitutionAccess(
+                institution_id=info['institution_id'],
+                institution_name=info['institution_name'],
+                api_key_hash=api_key_hash,
+                daily_limit=info['daily_limit']
+            )
+            db.add(institution)
+            db.commit()
+            db.refresh(institution)
+        
+        return institution
+    
+    return None
+
+def check_rate_limit(institution: InstitutionAccess, db: Session) -> bool:
+    """Check if institution has exceeded daily rate limit"""
+    today = datetime.utcnow().date()
+    
+    # Count verifications today
+    today_verifications = db.query(InstitutionVerification).filter(
+        InstitutionVerification.institution_id == institution.institution_id,
+        InstitutionVerification.timestamp >= today
+    ).count()
+    
+    return today_verifications < institution.daily_limit
+
+def log_institution_verification(institution_id: str, account_number: str, purpose: str, 
+                                consent_method: str, result: dict, ip_address: str, db: Session):
+    """Log institutional verification for BEAC compliance"""
+    verification = InstitutionVerification(
+        institution_id=institution_id,
+        account_number=account_number,
+        purpose=purpose,
+        consent_method=consent_method,
+        verification_result=json.dumps(result),
+        ip_address=ip_address
+    )
+    db.add(verification)
+    db.commit()
 
 def get_db():
     db = SessionLocal()
@@ -649,6 +760,213 @@ async def verify_credit_by_account(account_number: str, db: Session = Depends(ge
         }
     }
 
+@app.post("/api/v1/credit-check", response_model=InstitutionCreditResponse)
+async def institutional_credit_check(
+    request: InstitutionCreditRequest,
+    authorization: str = Header(...),
+    request_obj: Request = None,
+    db: Session = Depends(get_db)
+):
+    """Enhanced institutional credit verification with BEAC compliance"""
+    
+    # Extract API key from Authorization header
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Invalid authorization header format")
+    
+    api_key = authorization.replace("Bearer ", "")
+    
+    # Authenticate institution
+    institution = authenticate_institution(api_key, db)
+    if not institution:
+        raise HTTPException(status_code=401, detail="Invalid or unauthorized API key")
+    
+    if not institution.is_active:
+        raise HTTPException(status_code=403, detail="Institution access suspended")
+    
+    # Check rate limiting
+    if not check_rate_limit(institution, db):
+        raise HTTPException(
+            status_code=429, 
+            detail=f"Daily verification limit exceeded ({institution.daily_limit} checks per day)"
+        )
+    
+    # Get client IP for logging
+    client_ip = request_obj.client.host if request_obj else "unknown"
+    
+    try:
+        # Find user by account number
+        user = db.query(User).filter(User.account_number == request.account_number).first()
+        
+        if not user:
+            # Log failed verification attempt
+            log_institution_verification(
+                institution.institution_id, 
+                request.account_number, 
+                request.purpose, 
+                request.consent_method,
+                {"status": "error", "reason": "account_not_found"},
+                client_ip,
+                db
+            )
+            return InstitutionCreditResponse(
+                status="error",
+                error_code="invalid_cq_number",
+                message="CrediQ account number not found"
+            )
+        
+        if not user.is_active:
+            log_institution_verification(
+                institution.institution_id, 
+                request.account_number, 
+                request.purpose, 
+                request.consent_method,
+                {"status": "error", "reason": "account_inactive"},
+                client_ip,
+                db
+            )
+            return InstitutionCreditResponse(
+                status="error",
+                error_code="account_inactive",
+                message="Customer account is inactive"
+            )
+        
+        # Get latest credit score
+        latest_score = db.query(CreditScore).filter(
+            CreditScore.user_id == user.id
+        ).order_by(CreditScore.created_at.desc()).first()
+        
+        if not latest_score:
+            # Log verification with no assessment
+            log_institution_verification(
+                institution.institution_id, 
+                request.account_number, 
+                request.purpose, 
+                request.consent_method,
+                {"status": "success", "has_assessment": False},
+                client_ip,
+                db
+            )
+            
+            return InstitutionCreditResponse(
+                status="success",
+                data={
+                    "account_number": request.account_number,
+                    "customer_info": {
+                        "full_name": user.full_name,
+                        "email": user.email,
+                        "account_created": user.created_at.isoformat(),
+                        "member_since": user.created_at.strftime("%B %Y")
+                    },
+                    "credit_status": "no_assessment",
+                    "message": "Customer has not completed a credit assessment"
+                }
+            )
+        
+        # Parse breakdown and recommendations
+        try:
+            breakdown = json.loads(latest_score.breakdown) if latest_score.breakdown else {}
+            recommendations = json.loads(latest_score.recommendations) if latest_score.recommendations else []
+        except:
+            breakdown = {}
+            recommendations = []
+        
+        # Calculate risk tier
+        score = latest_score.score
+        if score >= 740:
+            risk_tier = "A"
+            risk_description = "Very Low Risk"
+        elif score >= 670:
+            risk_tier = "B" 
+            risk_description = "Low Risk"
+        elif score >= 580:
+            risk_tier = "C"
+            risk_description = "Medium Risk"
+        else:
+            risk_tier = "D"
+            risk_description = "High Risk"
+        
+        # Prepare response data
+        response_data = {
+            "account_number": request.account_number,
+            "score": latest_score.score,
+            "category": latest_score.category,
+            "risk_tier": risk_tier,
+            "risk_description": risk_description,
+            "last_updated": latest_score.created_at.isoformat(),
+            "customer_info": {
+                "full_name": user.full_name,
+                "email": user.email,
+                "account_created": user.created_at.isoformat(),
+                "member_since": user.created_at.strftime("%B %Y"),
+                "is_active": user.is_active
+            },
+            "financial_profile": {
+                "monthly_income": latest_score.monthly_income,
+                "employment_years": latest_score.employment_years,
+                "region": latest_score.region,
+                "banking_relationship_months": latest_score.banking_relationship_months,
+                "loan_repayment_history": latest_score.loan_repayment_history,
+                "mobile_money_usage": latest_score.mobile_money_usage
+            },
+            "score_breakdown": breakdown,
+            "recommendations": recommendations,
+            "flags": []
+        }
+        
+        # Add flags based on profile
+        if latest_score.loan_repayment_history == "always_on_time":
+            response_data["flags"].append("excellent_payment_history")
+        elif latest_score.loan_repayment_history == "often_late":
+            response_data["flags"].append("payment_concerns")
+        
+        if latest_score.mobile_money_usage == "high":
+            response_data["flags"].append("active_mobile_money")
+        
+        if latest_score.monthly_income >= 500000:
+            response_data["flags"].append("high_income")
+        
+        # Log successful verification
+        log_institution_verification(
+            institution.institution_id, 
+            request.account_number, 
+            request.purpose, 
+            request.consent_method,
+            {"status": "success", "score": latest_score.score, "risk_tier": risk_tier},
+            client_ip,
+            db
+        )
+        
+        # Update institution access stats
+        institution.verification_count += 1
+        institution.last_access = datetime.utcnow()
+        db.commit()
+        
+        return InstitutionCreditResponse(
+            status="success",
+            data=response_data,
+            report_url=f"https://api.crediq.cam/reports/{request.account_number}.pdf"
+        )
+        
+    except Exception as e:
+        logger.error(f"Institutional verification error: {e}")
+        
+        # Log error
+        log_institution_verification(
+            institution.institution_id, 
+            request.account_number, 
+            request.purpose, 
+            request.consent_method,
+            {"status": "error", "reason": "system_error"},
+            client_ip,
+            db
+        )
+        
+        return InstitutionCreditResponse(
+            status="error",
+            error_code="system_error",
+            message="Internal system error occurred during verification"
+        )
+
 # Health check endpoint for fast startup
 @app.get("/health")
 @app.head("/health")
@@ -712,6 +1030,16 @@ async def terms_page():
     """Serve terms of service page"""
     try:
         with open("static/terms.html", "r", encoding="utf-8") as f:
+            return HTMLResponse(content=f.read())
+    except FileNotFoundError:
+        return RedirectResponse(url="/", status_code=302)
+
+@app.get("/institutions", response_class=HTMLResponse)
+@app.head("/institutions")
+async def institutions_page():
+    """Serve institutional portal for banks and MFIs"""
+    try:
+        with open("static/institutions.html", "r", encoding="utf-8") as f:
             return HTMLResponse(content=f.read())
     except FileNotFoundError:
         return RedirectResponse(url="/", status_code=302)

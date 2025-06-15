@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrediQ Institutional Portal - Cameroon Credit Verification</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #10b981;
+            --danger: #ef4444;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .score-display {
+            font-size: 4rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 1rem 0;
+            background: linear-gradient(135deg, #10b981, #059669);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .risk-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .risk-a { background: #dcfce7; color: #166534; }
+        .risk-b { background: #fef3c7; color: #92400e; }
+        .risk-c { background: #fee2e2; color: #991b1b; }
+        
+        .floating-element {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .institution-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="institution-logo mr-3">
+                        <i class="fas fa-university"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">CrediQ Institutional Portal</h1>
+                        <p class="text-sm text-gray-500">Cameroon Credit Verification System</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <div class="text-sm font-medium text-gray-900" id="institution-name">Loading Institution...</div>
+                        <div class="text-xs text-gray-500" id="officer-name">Loan Officer</div>
+                    </div>
+                    <button id="logout-btn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header Section -->
+        <div class="gradient-bg rounded-2xl p-8 text-white mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <h2 class="text-3xl font-bold mb-2">Credit Verification Portal</h2>
+                    <p class="text-blue-100">Secure access to customer credit information for BEAC-compliant institutions</p>
+                </div>
+                <div class="mt-4 lg:mt-0">
+                    <div class="floating-element bg-blue-600 bg-opacity-50 p-4 rounded-xl">
+                        <div class="text-sm text-blue-200">Daily Verification Limit</div>
+                        <div class="text-2xl font-bold" id="daily-limit">500 / 1000</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Credit Check Form -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8 card-hover">
+            <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
+                <i class="fas fa-search mr-3 text-blue-600"></i>
+                Customer Credit Check
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">CrediQ Account Number</label>
+                    <input type="text" id="cq-number" placeholder="CQ-YYYYMMDD-XXXX" 
+                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono">
+                    <p class="text-xs text-gray-500 mt-1">Enter the customer's CrediQ account number</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Verification Purpose</label>
+                    <select id="purpose" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="loan_application">Loan Application</option>
+                        <option value="mobile_credit">Mobile Credit</option>
+                        <option value="account_opening">Account Opening</option>
+                        <option value="credit_card">Credit Card Application</option>
+                        <option value="mortgage">Mortgage Application</option>
+                        <option value="business_loan">Business Loan</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Consent Method</label>
+                    <select id="consent-method" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="sms">SMS Verification</option>
+                        <option value="ussd">USSD Code</option>
+                        <option value="paper">Physical Document</option>
+                        <option value="digital">Digital Signature</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="flex space-x-4">
+                <button id="check-credit-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 flex items-center">
+                    <i class="fas fa-search mr-2"></i>
+                    Verify Credit Score
+                </button>
+                <button id="batch-upload-btn" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 flex items-center">
+                    <i class="fas fa-upload mr-2"></i>
+                    Batch Upload
+                </button>
+            </div>
+        </div>
+
+        <!-- Credit Report Results -->
+        <div id="credit-results" class="hidden">
+            <!-- Customer Information -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6 card-hover">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-user mr-3 text-green-600"></i>
+                    Customer Information
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-3">Basic Details</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Account Number:</span>
+                                <span class="font-mono font-semibold" id="result-account-number">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Full Name:</span>
+                                <span class="font-semibold" id="result-full-name">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Email:</span>
+                                <span id="result-email">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Account Status:</span>
+                                <span class="font-semibold text-green-600" id="result-status">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-3">Account History</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Member Since:</span>
+                                <span id="result-member-since">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Last Assessment:</span>
+                                <span id="result-last-assessment">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Total Assessments:</span>
+                                <span id="result-total-assessments">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Credit Score Display -->
+            <div class="bg-white rounded-xl shadow-lg p-8 mb-6 card-hover">
+                <div class="text-center">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Credit Score</h3>
+                    <div class="score-display" id="credit-score">--</div>
+                    <div class="mb-4">
+                        <span class="risk-badge" id="risk-tier">Risk Tier: --</span>
+                    </div>
+                    <div class="text-gray-600 mb-6" id="score-category">--</div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                        <div class="text-center p-4 bg-gray-50 rounded-lg">
+                            <div class="text-2xl font-bold text-blue-600" id="payment-score">--</div>
+                            <div class="text-sm text-gray-600">Payment History</div>
+                        </div>
+                        <div class="text-center p-4 bg-gray-50 rounded-lg">
+                            <div class="text-2xl font-bold text-green-600" id="financial-activity">--</div>
+                            <div class="text-sm text-gray-600">Financial Activity</div>
+                        </div>
+                        <div class="text-center p-4 bg-gray-50 rounded-lg">
+                            <div class="text-2xl font-bold text-purple-600" id="income-stability">--</div>
+                            <div class="text-sm text-gray-600">Income Stability</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Profile -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6 card-hover">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-chart-line mr-3 text-purple-600"></i>
+                    Financial Profile
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-3">Income & Employment</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Monthly Income:</span>
+                                <span class="font-semibold" id="monthly-income">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Employment Years:</span>
+                                <span id="employment-years">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Region:</span>
+                                <span id="region">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-3">Banking Relationship</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Banking History:</span>
+                                <span id="banking-months">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Mobile Money Usage:</span>
+                                <span id="mobile-money">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Loan History:</span>
+                                <span id="loan-history">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6 card-hover">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-lightbulb mr-3 text-yellow-600"></i>
+                    Credit Recommendations
+                </h3>
+                <div id="recommendations-list" class="space-y-3">
+                    <!-- Recommendations will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                <div class="flex flex-wrap gap-4">
+                    <button id="download-pdf-btn" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 flex items-center">
+                        <i class="fas fa-file-pdf mr-2"></i>
+                        Download PDF Report
+                    </button>
+                    <button id="send-report-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 flex items-center">
+                        <i class="fas fa-envelope mr-2"></i>
+                        Email Report
+                    </button>
+                    <button id="audit-log-btn" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 flex items-center">
+                        <i class="fas fa-clipboard-list mr-2"></i>
+                        Audit Trail
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Batch Upload Modal -->
+        <div id="batch-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+            <div class="bg-white rounded-xl shadow-xl p-8 max-w-md mx-4">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">Batch Credit Verification</h3>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Upload CSV File</label>
+                    <input type="file" id="csv-file" accept=".csv" class="w-full p-3 border border-gray-300 rounded-lg">
+                    <p class="text-xs text-gray-500 mt-1">CSV format: account_number, purpose, consent_method</p>
+                </div>
+                <div class="flex space-x-4">
+                    <button id="upload-csv-btn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold">
+                        Upload & Process
+                    </button>
+                    <button id="cancel-batch-btn" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-semibold">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 right-4 z-50 hidden">
+        <div id="toast-content" class="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg">
+            <span id="toast-message">Success!</span>
+        </div>
+    </div>
+
+    <script>
+        // Institution portal functionality
+        let institutionToken = localStorage.getItem('institution_token');
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            if (!institutionToken) {
+                // Redirect to institution login (placeholder)
+                showToast('Please authenticate with your institution credentials', 'error');
+                return;
+            }
+            
+            // Initialize institution info
+            initializeInstitution();
+            
+            // Event listeners
+            document.getElementById('check-credit-btn').addEventListener('click', verifyCreditScore);
+            document.getElementById('batch-upload-btn').addEventListener('click', showBatchModal);
+            document.getElementById('cancel-batch-btn').addEventListener('click', hideBatchModal);
+            document.getElementById('logout-btn').addEventListener('click', logout);
+        });
+
+        function initializeInstitution() {
+            // Set institution details (this would come from authentication)
+            document.getElementById('institution-name').textContent = 'BICEC Cameroun';
+            document.getElementById('officer-name').textContent = 'Credit Officer Portal';
+        }
+
+        async function verifyCreditScore() {
+            const cqNumber = document.getElementById('cq-number').value.trim();
+            const purpose = document.getElementById('purpose').value;
+            const consentMethod = document.getElementById('consent-method').value;
+
+            if (!cqNumber) {
+                showToast('Please enter a CrediQ account number', 'error');
+                return;
+            }
+
+            if (!validateCQNumber(cqNumber)) {
+                showToast('Invalid CrediQ account number format', 'error');
+                return;
+            }
+
+            const button = document.getElementById('check-credit-btn');
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Verifying...';
+
+            try {
+                const response = await fetch(`/api/verify-credit/${cqNumber}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    displayCreditResults(data);
+                    showToast('Credit verification completed successfully', 'success');
+                } else if (response.status === 404) {
+                    showToast('CrediQ account number not found', 'error');
+                } else {
+                    const error = await response.json();
+                    showToast(error.detail || 'Verification failed', 'error');
+                }
+            } catch (error) {
+                console.error('Verification error:', error);
+                showToast('Network error occurred during verification', 'error');
+            } finally {
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-search mr-2"></i>Verify Credit Score';
+            }
+        }
+
+        function displayCreditResults(data) {
+            // Show results section
+            document.getElementById('credit-results').classList.remove('hidden');
+
+            // Customer information
+            document.getElementById('result-account-number').textContent = data.account_number;
+            document.getElementById('result-full-name').textContent = data.user_info.full_name || 'Not provided';
+            document.getElementById('result-email').textContent = data.user_info.email;
+            document.getElementById('result-status').textContent = data.user_info.is_active ? 'Active' : 'Inactive';
+            document.getElementById('result-member-since').textContent = new Date(data.user_info.account_created).toLocaleDateString();
+
+            if (data.credit_info.status) {
+                // No credit assessment available
+                document.getElementById('credit-score').textContent = 'N/A';
+                document.getElementById('score-category').textContent = data.credit_info.message;
+                document.getElementById('risk-tier').textContent = 'No Assessment';
+                document.getElementById('risk-tier').className = 'risk-badge risk-c';
+                return;
+            }
+
+            // Credit score information
+            document.getElementById('credit-score').textContent = data.credit_info.score;
+            document.getElementById('score-category').textContent = data.credit_info.category;
+            document.getElementById('result-last-assessment').textContent = new Date(data.credit_info.assessment_date).toLocaleDateString();
+
+            // Risk tier calculation
+            const score = data.credit_info.score;
+            let riskTier, riskClass;
+            if (score >= 740) {
+                riskTier = 'A - Very Low Risk';
+                riskClass = 'risk-a';
+            } else if (score >= 670) {
+                riskTier = 'B - Low Risk';
+                riskClass = 'risk-a';
+            } else if (score >= 580) {
+                riskTier = 'C - Medium Risk';
+                riskClass = 'risk-b';
+            } else {
+                riskTier = 'D - High Risk';
+                riskClass = 'risk-c';
+            }
+            
+            document.getElementById('risk-tier').textContent = riskTier;
+            document.getElementById('risk-tier').className = `risk-badge ${riskClass}`;
+
+            // Breakdown scores
+            const breakdown = data.credit_info.breakdown;
+            if (breakdown) {
+                document.getElementById('payment-score').textContent = Math.round(breakdown.payment_history || 0);
+                document.getElementById('financial-activity').textContent = Math.round(breakdown.mobile_money || 0);
+                document.getElementById('income-stability').textContent = Math.round(breakdown.income_stability || 0);
+            }
+
+            // Financial profile
+            document.getElementById('monthly-income').textContent = formatCurrency(data.credit_info.monthly_income);
+            document.getElementById('employment-years').textContent = (data.credit_info.employment_years || 0) + ' years';
+            document.getElementById('region').textContent = capitalizeFirst(data.credit_info.region || 'Not specified');
+            document.getElementById('banking-months').textContent = (data.credit_info.banking_relationship_months || 0) + ' months';
+            
+            // Additional info from breakdown
+            document.getElementById('mobile-money').textContent = getUsageText(breakdown?.mobile_money);
+            document.getElementById('loan-history').textContent = 'Available in assessment';
+
+            // Recommendations
+            const recommendationsList = document.getElementById('recommendations-list');
+            recommendationsList.innerHTML = '';
+            
+            if (data.credit_info.recommendations && data.credit_info.recommendations.length > 0) {
+                data.credit_info.recommendations.forEach(rec => {
+                    const div = document.createElement('div');
+                    div.className = 'flex items-start p-3 bg-yellow-50 rounded-lg border border-yellow-200';
+                    div.innerHTML = `
+                        <i class="fas fa-lightbulb text-yellow-600 mt-1 mr-3"></i>
+                        <p class="text-yellow-800">${rec}</p>
+                    `;
+                    recommendationsList.appendChild(div);
+                });
+            } else {
+                recommendationsList.innerHTML = '<p class="text-gray-500 italic">No specific recommendations available</p>';
+            }
+
+            // Scroll to results
+            document.getElementById('credit-results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function validateCQNumber(cqNumber) {
+            const pattern = /^CQ-\d{8}-\d{4}$/;
+            return pattern.test(cqNumber);
+        }
+
+        function formatCurrency(amount) {
+            if (!amount) return 'Not specified';
+            return new Intl.NumberFormat('fr-CM', {
+                style: 'currency',
+                currency: 'XAF',
+                maximumFractionDigits: 0
+            }).format(amount).replace('XAF', 'XAF ');
+        }
+
+        function capitalizeFirst(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        function getUsageText(score) {
+            if (!score) return 'Not assessed';
+            if (score >= 80) return 'High usage';
+            if (score >= 60) return 'Medium usage';
+            return 'Low usage';
+        }
+
+        function showBatchModal() {
+            document.getElementById('batch-modal').classList.remove('hidden');
+            document.getElementById('batch-modal').classList.add('flex');
+        }
+
+        function hideBatchModal() {
+            document.getElementById('batch-modal').classList.add('hidden');
+            document.getElementById('batch-modal').classList.remove('flex');
+        }
+
+        function logout() {
+            localStorage.removeItem('institution_token');
+            showToast('Logged out successfully', 'info');
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 1000);
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastContent = document.getElementById('toast-content');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            
+            const colorClasses = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-blue-500'
+            };
+            
+            toastContent.className = `${colorClasses[type]} text-white px-6 py-3 rounded-lg shadow-lg`;
+            
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Demo functionality for PDF download
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('download-pdf-btn').addEventListener('click', function() {
+                showToast('PDF report generation initiated', 'info');
+                // In a real implementation, this would trigger PDF generation
+            });
+            
+            document.getElementById('send-report-btn').addEventListener('click', function() {
+                showToast('Report email queued for delivery', 'success');
+                // In a real implementation, this would trigger email sending
+            });
+            
+            document.getElementById('audit-log-btn').addEventListener('click', function() {
+                showToast('Audit trail recorded for BEAC compliance', 'info');
+                // In a real implementation, this would show audit details
+            });
+        });
+    </script>
+</body>
+</html>

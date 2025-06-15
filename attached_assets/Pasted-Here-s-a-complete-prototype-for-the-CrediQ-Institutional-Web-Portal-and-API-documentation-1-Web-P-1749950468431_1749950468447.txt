@@ -1,0 +1,182 @@
+Here’s a complete prototype for the CrediQ Institutional Web Portal and API documentation:
+
+1. Web Portal UI Prototype
+Figma-like HTML/CSS/JS Preview:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CrediQ Institutional Portal</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --secondary: #10b981;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      background: #f8fafc;
+    }
+    .navbar {
+      background: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.5rem;
+    }
+    .main {
+      padding: 2rem;
+    }
+    .card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .search-bar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    input {
+      padding: 0.5rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .score-display {
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--secondary);
+      text-align: center;
+      margin: 1rem 0;
+    }
+    .risk-badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      background: #dcfce7;
+      color: #166534;
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="logo">CrediQ Institutional</div>
+    <div>Welcome, BICEC Loan Officer</div>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <h2>Customer Credit Check</h2>
+      <div class="search-bar">
+        <input type="text" placeholder="Enter CQ Number (e.g. CQ-20250611-0003)">
+        <select>
+          <option>Loan Application</option>
+          <option>Mobile Credit</option>
+          <option>Account Opening</option>
+        </select>
+        <button class="btn">Check Score</button>
+      </div>
+    </div>
+
+    <div class="card" id="results" style="display:none;">
+      <h3>Credit Report for: <span id="customer-id">CQ-20250611-0003</span></h3>
+      <div class="score-display" id="score">720</div>
+      <div style="text-align:center;">
+        <span class="risk-badge">Risk Tier: A</span>
+      </div>
+      <hr>
+      <h4>Customer Details</h4>
+      <p><strong>Last Updated:</strong> 2024-06-01</p>
+      <p><strong>Flags:</strong> No defaults, Active mobile money user</p>
+      <button class="btn">Download PDF Report</button>
+    </div>
+
+    <div class="card">
+      <h3>Batch Processing</h3>
+      <input type="file" accept=".csv">
+      <button class="btn" style="margin-top:1rem;">Upload CSV</button>
+    </div>
+  </div>
+
+  <script>
+    document.querySelector('.btn').addEventListener('click', () => {
+      document.getElementById('results').style.display = 'block';
+      // Simulate API call
+      setTimeout(() => {
+        document.getElementById('score').textContent = '720';
+      }, 500);
+    });
+  </script>
+</body>
+</html>
+2. API Documentation
+Endpoint: POST /api/v1/credit-check
+Request:
+POST https://api.crediq.cam/v1/credit-check
+Headers:
+  Authorization: Bearer your_institution_api_key
+  Content-Type: application/json
+
+Body:
+{
+  "account_number": "CQ-20250611-0003",
+  "institution_id": "BICEC-CM",
+  "purpose": "loan_application",
+  "consent_method": "sms|ussd|paper"
+}
+Response (Success):
+{
+  "status": "success",
+  "data": {
+    "account_number": "CQ-20250611-0003",
+    "score": 720,
+    "risk_tier": "A",
+    "last_updated": "2024-06-01T12:00:00Z",
+    "flags": ["no_defaults", "active_mobile_money"],
+    "report_url": "https://api.crediq.cam/reports/CQ-20250611-0003.pdf"
+  }
+}
+Response (Error):
+{
+  "status": "error",
+  "code": "consent_required",
+  "message": "Customer consent not yet obtained"
+}
+Error Codes:
+Code	Description
+invalid_cq_number	Malformed CQ account number
+consent_required	No customer consent found
+rate_limit	Too many requests (5+ checks/hour)
+3. Key Features Demonstrated
+1. Institutional Dashboard
+    * Clean, professional interface with bank branding 
+    * Single/batch credit checks 
+2. Real-World Workflows
+    * Purpose selection (loan types, mobile credit) 
+    * PDF report generation 
+3. API Specs
+    * JWT authentication 
+    * Structured error handling 
+    * Consent tracking 
+Next Steps:
+1. Implement the live consent SMS/USSD flow 
+2. Add COBAC-compliant audit logging 
+3. Build rate limiting middleware 
+
