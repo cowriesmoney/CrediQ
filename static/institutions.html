@@ -59,6 +59,14 @@
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
         }
         
+        #main-content {
+            display: none;
+        }
+        
+        #main-content.authenticated {
+            display: block;
+        }
+        
         .institution-logo {
             width: 40px;
             height: 40px;
@@ -100,7 +108,7 @@
     </nav>
 
     <!-- Main Content -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Header Section -->
         <div class="gradient-bg rounded-2xl p-8 text-white mb-8">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
@@ -350,15 +358,54 @@
         </div>
     </div>
 
+    <!-- Institution Login Modal -->
+    <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center">Institution Authentication</h2>
+            
+            <form id="institution-login-form" class="space-y-4">
+                <div>
+                    <label for="institution-select" class="block text-sm font-medium text-gray-700 mb-2">Select Institution</label>
+                    <select id="institution-select" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Choose your institution...</option>
+                        <option value="BICEC">BICEC Cameroun</option>
+                        <option value="SCB">Standard Chartered Bank</option>
+                        <option value="UBA">UBA Cameroun</option>
+                        <option value="SGBC">Société Générale</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="api-key-input" class="block text-sm font-medium text-gray-700 mb-2">API Key</label>
+                    <input type="password" id="api-key-input" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                           placeholder="Enter your institution API key">
+                </div>
+                
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <h3 class="font-semibold text-blue-900 mb-2">Demo Credentials</h3>
+                    <p class="text-sm text-blue-700 mb-2">For testing purposes:</p>
+                    <div class="text-xs text-blue-600 space-y-1">
+                        <div><strong>BICEC:</strong> CREDIQ_BICEC_2025</div>
+                        <div><strong>SCB:</strong> CREDIQ_SCB_2025</div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                    Authenticate
+                </button>
+            </form>
+        </div>
+    </div>
+
     <script>
         // Institution portal functionality
         let institutionToken = localStorage.getItem('institution_token');
         
         document.addEventListener('DOMContentLoaded', function() {
-            // Check authentication
+            // Check authentication or show login form
             if (!institutionToken) {
-                // Redirect to institution login (placeholder)
-                showToast('Please authenticate with your institution credentials', 'error');
+                showInstitutionLogin();
                 return;
             }
             
@@ -372,10 +419,77 @@
             document.getElementById('logout-btn').addEventListener('click', logout);
         });
 
+        function showInstitutionLogin() {
+            const modal = document.getElementById('login-modal');
+            modal.classList.remove('hidden');
+            
+            // Add form submission handler
+            const form = document.getElementById('institution-login-form');
+            form.addEventListener('submit', handleInstitutionLogin);
+        }
+
+        function hideInstitutionLogin() {
+            const modal = document.getElementById('login-modal');
+            modal.classList.add('hidden');
+        }
+
+        async function handleInstitutionLogin(e) {
+            e.preventDefault();
+            
+            const institutionSelect = document.getElementById('institution-select');
+            const apiKeyInput = document.getElementById('api-key-input');
+            
+            const institution = institutionSelect.value;
+            const apiKey = apiKeyInput.value;
+            
+            if (!institution || !apiKey) {
+                showToast('Please select an institution and enter API key', 'error');
+                return;
+            }
+            
+            // Validate API key format and store institution info
+            const validCredentials = {
+                'BICEC': 'CREDIQ_BICEC_2025',
+                'SCB': 'CREDIQ_SCB_2025'
+            };
+            
+            if (validCredentials[institution] && validCredentials[institution] === apiKey) {
+                // Store authentication info
+                localStorage.setItem('institution_token', apiKey);
+                localStorage.setItem('institution_name', institution);
+                localStorage.setItem('institution_full_name', 
+                    institution === 'BICEC' ? 'BICEC Cameroun' : 
+                    institution === 'SCB' ? 'Standard Chartered Bank' : institution);
+                
+                institutionToken = apiKey;
+                hideInstitutionLogin();
+                initializeInstitution();
+                setupEventListeners();
+                showToast('Authentication successful!', 'success');
+            } else {
+                showToast('Invalid credentials. Please check your API key.', 'error');
+            }
+        }
+
         function initializeInstitution() {
-            // Set institution details (this would come from authentication)
-            document.getElementById('institution-name').textContent = 'BICEC Cameroun';
+            // Set institution details from stored authentication
+            const institutionName = localStorage.getItem('institution_full_name') || 'BICEC Cameroun';
+            document.getElementById('institution-name').textContent = institutionName;
             document.getElementById('officer-name').textContent = 'Credit Officer Portal';
+            
+            // Show main content by adding authenticated class
+            const mainContent = document.getElementById('main-content');
+            if (mainContent) {
+                mainContent.classList.add('authenticated');
+            }
+        }
+
+        function setupEventListeners() {
+            // Event listeners
+            document.getElementById('check-credit-btn').addEventListener('click', verifyCreditScore);
+            document.getElementById('batch-upload-btn').addEventListener('click', showBatchModal);
+            document.getElementById('cancel-batch-btn').addEventListener('click', hideBatchModal);
+            document.getElementById('logout-btn').addEventListener('click', logout);
         }
 
         async function verifyCreditScore() {
@@ -793,9 +907,11 @@
 
         function logout() {
             localStorage.removeItem('institution_token');
+            localStorage.removeItem('institution_name');
+            localStorage.removeItem('institution_full_name');
             showToast('Logged out successfully', 'info');
             setTimeout(() => {
-                window.location.href = '/';
+                window.location.reload();
             }, 1000);
         }
 
