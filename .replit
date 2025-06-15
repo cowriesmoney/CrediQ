@@ -32,15 +32,15 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "CrediQ Simple Server"
+args = "CrediQ Application"
 
 [[workflows.workflow]]
-name = "CrediQ Simple Server"
+name = "CrediQ Application"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "python health_test_server.py"
+args = "python app.py"
 waitForPort = 5000
 
 [deployment]
