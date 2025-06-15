@@ -1,0 +1,90 @@
+Implement a WhatsApp Business API integration for sending/receiving customer consent requests when institutions check credit scores using CQ numbers (CQ-YYYYMMDD-XXXX).
+1. Core Requirements
+Outbound Messages:
+Send templated WhatsApp/SMS when banks request scores:
+*"BANK_NAME requests your CrediQ Score for LOAN_PURPOSE. Fee: XAF 50. Reply:\n- YES to share CQ-20250611-0003\n- NO to decline"*
+Inbound Processing:
+Capture YES/NO replies
+Update consent status in PostgreSQL:
+UPDATE consents SET status = 'approved' WHERE cq_number = 'CQ-20250611-0003';
+2. Technical Implementation
+A. WhatsApp Setup:
+# Using Twilio API for WhatsApp
+from twilio.rest import Client
+
+account_sid = os.getenv('TWILIO_SID')
+auth_token = os.getenv('TWILIO_TOKEN')
+client = Client(account_sid, auth_token)
+
+def send_consent_request(phone, cq_number, bank_name, purpose):
+    message = client.messages.create(
+        from_='whatsapp:+14155238886',  # Twilio sandbox
+        to=f'whatsapp:+237{phone}',
+        body=f"""{bank_name} requests your CrediQ Score for {purpose}. 
+        Fee: XAF 50. Reply:
+        - YES to share {cq_number}
+        - NO to decline"""
+    )
+    return message.sid
+    B. SMS Fallback (Africa's Talking API):
+    // For non-WhatsApp users
+const africastalking = require('africastalking')({
+  apiKey: process.env.AT_APIKEY,
+  username: 'crediq'
+});
+
+async function sendSMS(phone, message) {
+  const sms = africastalking.SMS;
+  return sms.send({ to: [`+237${phone}`], message });
+}
+3. Database Schema
+CREATE TABLE consents (
+  id SERIAL PRIMARY KEY,
+  cq_number VARCHAR(20) UNIQUE,
+  institution VARCHAR(50),
+  purpose VARCHAR(50),
+  status VARCHAR(10) DEFAULT 'pending',
+  expires_at TIMESTAMP DEFAULT NOW() + INTERVAL '24 hours'
+);
+4. Webhook Endpoint
+# Flask route to handle replies
+@app.route('/webhook/whatsapp', methods=['POST'])
+def handle_reply():
+    sender = request.form.get('From')
+    message = request.form.get('Body').strip().upper()
+    cq_number = extract_cq_number(message)  # Implement parsing logic
+
+    if message == 'YES':
+        # Update DB and notify institution
+        return '', 200
+        5. Environment Variables Needed
+        TWILIO_SID=your_sid
+TWILIO_TOKEN=your_token
+AT_APIKEY=your_africastalking_key
+DATABASE_URL=postgresql://...
+6. AI Agent Instructions
+Implement:
+
+WhatsApp message sender (Twilio)
+
+SMS fallback (Africa's Talking)
+
+PostgreSQL consent tracker
+
+Add:
+
+Rate limiting (max 3 requests/day per CQ number)
+
+Automated fee collection via Mobile Money API
+
+Test:
+
+Simulate end-to-end flow with test numbers
+
+Acceptance Criteria:
+
+Customers receive WhatsApp/SMS within 10 seconds of institutional request
+
+Replies update database in real-time
+
+Institutions get webhook/PubSub notifications

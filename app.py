@@ -182,6 +182,43 @@ class InstitutionVerification(Base):
     ip_address = Column(String(45), nullable=True)
     timestamp = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
 
+class ConsentRequest(Base):
+    __tablename__ = "consent_requests"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    cq_number = Column(String(20), unique=True, nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    institution_id = Column(String(50), nullable=False, index=True)
+    institution_name = Column(String(255), nullable=False)
+    purpose = Column(String(50), nullable=False)
+    phone_number = Column(String(20), nullable=False)
+    message_sid = Column(String(100), nullable=True)  # Twilio message SID
+    consent_method = Column(String(20), nullable=False)  # 'whatsapp', 'sms'
+    status = Column(String(20), default='pending', nullable=False, index=True)  # pending, approved, declined, expired
+    fee_amount = Column(Float, default=50.0, nullable=False)  # XAF
+    request_count = Column(Integer, default=1, nullable=False)  # Daily request tracking
+    expires_at = Column(DateTime, nullable=False, index=True)
+    responded_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    
+    # Relationships
+    user = relationship("User", backref="consent_requests")
+
+class ConsentResponse(Base):
+    __tablename__ = "consent_responses"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    consent_request_id = Column(Integer, ForeignKey("consent_requests.id", ondelete="CASCADE"), nullable=False, index=True)
+    phone_number = Column(String(20), nullable=False, index=True)
+    message_body = Column(Text, nullable=False)
+    response_type = Column(String(10), nullable=False)  # 'YES', 'NO', 'INVALID'
+    twilio_sid = Column(String(100), nullable=True)
+    processed = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    
+    # Relationships
+    consent_request = relationship("ConsentRequest", backref="responses")
+
 # Pydantic Models
 class UserCreate(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
@@ -275,6 +312,36 @@ class AdminStats(BaseModel):
     api_calls_today: int
     total_users: int = 0
     total_scores: int = 0
+
+class ConsentRequestCreate(BaseModel):
+    cq_number: str = Field(..., pattern="^CQ-\d{8}-\d{4}$")
+    institution_id: str = Field(..., min_length=3, max_length=50)
+    institution_name: str = Field(..., min_length=3, max_length=255)
+    purpose: str = Field(..., pattern="^(loan_application|mobile_credit|account_opening|credit_card|mortgage|business_loan)$")
+    phone_number: str = Field(..., min_length=10, max_length=20)
+    consent_method: str = Field(default="whatsapp", pattern="^(whatsapp|sms)$")
+
+class ConsentResponse(BaseModel):
+    id: int
+    cq_number: str
+    institution_name: str
+    purpose: str
+    status: str
+    consent_method: str
+    fee_amount: float
+    expires_at: datetime
+    created_at: datetime
+    responded_at: Optional[datetime] = None
+    
+    class Config:
+        from_attributes = True
+
+class WhatsAppWebhookRequest(BaseModel):
+    From: str
+    To: str
+    Body: str
+    MessageSid: str
+    AccountSid: str
 
 # Utility Functions
 def get_password_hash(password: str) -> str:
@@ -1103,6 +1170,16 @@ async def institutions_page():
     """Serve institutional portal for banks and MFIs"""
     try:
         with open("static/institutions.html", "r", encoding="utf-8") as f:
+            return HTMLResponse(content=f.read())
+    except FileNotFoundError:
+        return RedirectResponse(url="/", status_code=302)
+
+@app.get("/consent-demo", response_class=HTMLResponse)
+@app.head("/consent-demo")
+async def consent_demo_page():
+    """Serve WhatsApp consent demo page"""
+    try:
+        with open("static/consent-demo.html", "r", encoding="utf-8") as f:
             return HTMLResponse(content=f.read())
     except FileNotFoundError:
         return RedirectResponse(url="/", status_code=302)
@@ -1969,6 +2046,335 @@ async def export_scores_pdf(
     except Exception as e:
         logger.error(f"Error exporting scores PDF: {e}")
         raise HTTPException(status_code=500, detail="Failed to export scores to PDF")
+
+# WhatsApp Consent Management API Endpoints
+@app.post("/api/consent/request")
+async def create_consent_request_endpoint(
+    request_data: ConsentRequestCreate,
+    authorization: str = Header(...),
+    request_obj: Request = None,
+    db: Session = Depends(get_db)
+):
+    """Create a new consent request and send WhatsApp/SMS notification"""
+    try:
+        # Authenticate institution
+        api_key = authorization.replace("Bearer ", "").strip()
+        institution = authenticate_institution(api_key, db)
+        
+        if not institution:
+            raise HTTPException(status_code=401, detail="Invalid API key")
+        
+        if not institution.is_active:
+            raise HTTPException(status_code=403, detail="Institution access suspended")
+        
+        # Check rate limits
+        if not check_rate_limit(institution, db):
+            raise HTTPException(status_code=429, detail="Daily verification limit exceeded")
+        
+        # Validate CQ number format and existence
+        user = db.query(User).filter(User.account_number == request_data.cq_number).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="CQ number not found")
+        
+        # Use user's phone number if not provided
+        phone_number = request_data.phone_number
+        if not phone_number and user.phone_number:
+            phone_number = user.phone_number
+        elif not phone_number:
+            raise HTTPException(status_code=400, detail="Phone number required")
+        
+        # Import messaging functions
+        from whatsapp_messaging import create_consent_request, check_daily_request_limit
+        
+        # Check daily request limit for this CQ number
+        if not check_daily_request_limit(request_data.cq_number, db):
+            raise HTTPException(status_code=429, detail="Daily consent request limit exceeded for this account")
+        
+        # Create consent request
+        consent_request = create_consent_request(
+            cq_number=request_data.cq_number,
+            institution_id=institution.institution_id,
+            institution_name=institution.institution_name,
+            purpose=request_data.purpose,
+            phone_number=phone_number,
+            consent_method=request_data.consent_method,
+            db=db
+        )
+        
+        if not consent_request:
+            raise HTTPException(status_code=500, detail="Failed to create consent request")
+        
+        # Log the verification request for BEAC compliance
+        ip_address = request_obj.client.host if request_obj and request_obj.client else "unknown"
+        log_institution_verification(
+            institution.institution_id,
+            request_data.cq_number,
+            request_data.purpose,
+            request_data.consent_method,
+            {"status": "consent_requested", "message_sent": True},
+            ip_address,
+            db
+        )
+        
+        # Update institution usage
+        institution.verification_count += 1
+        institution.last_access = datetime.utcnow()
+        db.commit()
+        
+        return {
+            "status": "success",
+            "message": "Consent request sent successfully",
+            "consent_id": consent_request.id,
+            "cq_number": request_data.cq_number,
+            "expires_at": consent_request.expires_at.isoformat(),
+            "consent_method": consent_request.consent_method,
+            "fee_amount": consent_request.fee_amount
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error creating consent request: {e}")
+        raise HTTPException(status_code=500, detail="Failed to create consent request")
+
+@app.get("/api/consent/status/{cq_number}")
+async def get_consent_status(
+    cq_number: str,
+    authorization: str = Header(...),
+    db: Session = Depends(get_db)
+):
+    """Get consent status for a CQ number"""
+    try:
+        # Authenticate institution
+        api_key = authorization.replace("Bearer ", "").strip()
+        institution = authenticate_institution(api_key, db)
+        
+        if not institution:
+            raise HTTPException(status_code=401, detail="Invalid API key")
+        
+        # Get latest consent request for this CQ number from this institution
+        consent_request = db.query(ConsentRequest).filter(
+            ConsentRequest.cq_number == cq_number,
+            ConsentRequest.institution_id == institution.institution_id
+        ).order_by(ConsentRequest.created_at.desc()).first()
+        
+        if not consent_request:
+            raise HTTPException(status_code=404, detail="No consent request found")
+        
+        return {
+            "status": "success",
+            "cq_number": consent_request.cq_number,
+            "consent_status": consent_request.status,
+            "purpose": consent_request.purpose,
+            "consent_method": consent_request.consent_method,
+            "fee_amount": consent_request.fee_amount,
+            "created_at": consent_request.created_at.isoformat(),
+            "expires_at": consent_request.expires_at.isoformat(),
+            "responded_at": consent_request.responded_at.isoformat() if consent_request.responded_at else None
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting consent status: {e}")
+        raise HTTPException(status_code=500, detail="Failed to get consent status")
+
+@app.post("/webhook/whatsapp")
+async def whatsapp_webhook(request: Request, db: Session = Depends(get_db)):
+    """Handle incoming WhatsApp/SMS responses from Twilio"""
+    try:
+        # Parse Twilio webhook data
+        form_data = await request.form()
+        
+        phone_number = form_data.get('From', '').replace('whatsapp:', '').replace('sms:', '')
+        message_body = form_data.get('Body', '')
+        message_sid = form_data.get('MessageSid', '')
+        
+        if not phone_number or not message_body:
+            logger.warning("Invalid webhook data received")
+            return {"status": "error", "message": "Invalid data"}
+        
+        # Import messaging functions
+        from whatsapp_messaging import process_consent_response, send_confirmation_message
+        
+        # Process the consent response
+        success = process_consent_response(phone_number, message_body, message_sid, db)
+        
+        if success:
+            # Get the processed consent request to send confirmation
+            consent_request = db.query(ConsentRequest).filter(
+                ConsentRequest.phone_number.like(f"%{phone_number[-9:]}"),
+                ConsentRequest.responded_at.isnot(None)
+            ).order_by(ConsentRequest.responded_at.desc()).first()
+            
+            if consent_request:
+                # Send confirmation message
+                send_confirmation_message(
+                    phone_number,
+                    consent_request.cq_number,
+                    consent_request.status.upper() if consent_request.status in ['approved', 'declined'] else 'NO',
+                    consent_request.institution_name
+                )
+            
+            return {"status": "success", "message": "Response processed"}
+        else:
+            return {"status": "error", "message": "Failed to process response"}
+            
+    except Exception as e:
+        logger.error(f"Webhook error: {e}")
+        return {"status": "error", "message": "Internal error"}
+
+@app.get("/api/consent/requests")
+async def get_consent_requests(
+    authorization: str = Header(...),
+    db: Session = Depends(get_db)
+):
+    """Get all consent requests for an institution"""
+    try:
+        # Authenticate institution
+        api_key = authorization.replace("Bearer ", "").strip()
+        institution = authenticate_institution(api_key, db)
+        
+        if not institution:
+            raise HTTPException(status_code=401, detail="Invalid API key")
+        
+        # Get consent requests for this institution
+        consent_requests = db.query(ConsentRequest).filter(
+            ConsentRequest.institution_id == institution.institution_id
+        ).order_by(ConsentRequest.created_at.desc()).limit(100).all()
+        
+        results = []
+        for request in consent_requests:
+            results.append({
+                "id": request.id,
+                "cq_number": request.cq_number,
+                "purpose": request.purpose,
+                "status": request.status,
+                "consent_method": request.consent_method,
+                "fee_amount": request.fee_amount,
+                "created_at": request.created_at.isoformat(),
+                "expires_at": request.expires_at.isoformat(),
+                "responded_at": request.responded_at.isoformat() if request.responded_at else None
+            })
+        
+        return {
+            "status": "success",
+            "institution_id": institution.institution_id,
+            "total_requests": len(results),
+            "requests": results
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting consent requests: {e}")
+        raise HTTPException(status_code=500, detail="Failed to get consent requests")
+
+# Admin endpoints for consent management
+@app.get("/api/admin/consent/requests")
+async def admin_get_consent_requests(
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Get all consent requests for admin monitoring"""
+    try:
+        consent_requests = db.query(ConsentRequest, User).join(
+            User, ConsentRequest.user_id == User.id
+        ).order_by(ConsentRequest.created_at.desc()).limit(200).all()
+        
+        results = []
+        for request, user in consent_requests:
+            results.append({
+                "id": request.id,
+                "cq_number": request.cq_number,
+                "username": user.username,
+                "institution_id": request.institution_id,
+                "institution_name": request.institution_name,
+                "purpose": request.purpose,
+                "status": request.status,
+                "consent_method": request.consent_method,
+                "fee_amount": request.fee_amount,
+                "phone_number": request.phone_number,
+                "message_sid": request.message_sid,
+                "created_at": request.created_at.isoformat(),
+                "expires_at": request.expires_at.isoformat(),
+                "responded_at": request.responded_at.isoformat() if request.responded_at else None
+            })
+        
+        return {
+            "status": "success",
+            "total_requests": len(results),
+            "requests": results
+        }
+        
+    except Exception as e:
+        logger.error(f"Error getting admin consent requests: {e}")
+        raise HTTPException(status_code=500, detail="Failed to get consent requests")
+
+@app.get("/api/admin/consent/stats")
+async def admin_get_consent_stats(
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Get consent request statistics for admin dashboard"""
+    try:
+        # Overall statistics
+        total_requests = db.query(ConsentRequest).count()
+        pending_requests = db.query(ConsentRequest).filter(ConsentRequest.status == 'pending').count()
+        approved_requests = db.query(ConsentRequest).filter(ConsentRequest.status == 'approved').count()
+        declined_requests = db.query(ConsentRequest).filter(ConsentRequest.status == 'declined').count()
+        expired_requests = db.query(ConsentRequest).filter(
+            ConsentRequest.status == 'pending',
+            ConsentRequest.expires_at < datetime.utcnow()
+        ).count()
+        
+        # Today's statistics
+        today = datetime.utcnow().date()
+        today_start = datetime.combine(today, datetime.min.time())
+        
+        today_requests = db.query(ConsentRequest).filter(
+            ConsentRequest.created_at >= today_start
+        ).count()
+        
+        today_approved = db.query(ConsentRequest).filter(
+            ConsentRequest.created_at >= today_start,
+            ConsentRequest.status == 'approved'
+        ).count()
+        
+        # WhatsApp vs SMS usage
+        whatsapp_requests = db.query(ConsentRequest).filter(
+            ConsentRequest.consent_method == 'whatsapp'
+        ).count()
+        
+        sms_requests = db.query(ConsentRequest).filter(
+            ConsentRequest.consent_method == 'sms'
+        ).count()
+        
+        return {
+            "status": "success",
+            "overall": {
+                "total_requests": total_requests,
+                "pending_requests": pending_requests,
+                "approved_requests": approved_requests,
+                "declined_requests": declined_requests,
+                "expired_requests": expired_requests,
+                "approval_rate": round((approved_requests / total_requests * 100), 2) if total_requests > 0 else 0
+            },
+            "today": {
+                "requests": today_requests,
+                "approved": today_approved,
+                "approval_rate": round((today_approved / today_requests * 100), 2) if today_requests > 0 else 0
+            },
+            "channels": {
+                "whatsapp_requests": whatsapp_requests,
+                "sms_requests": sms_requests,
+                "whatsapp_percentage": round((whatsapp_requests / total_requests * 100), 2) if total_requests > 0 else 0
+            }
+        }
+        
+    except Exception as e:
+        logger.error(f"Error getting consent stats: {e}")
+        raise HTTPException(status_code=500, detail="Failed to get consent statistics")
 
 if __name__ == "__main__":
     import uvicorn
