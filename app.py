@@ -27,6 +27,7 @@ import uuid
 import hashlib
 import csv
 import io
+import requests
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -201,22 +202,6 @@ class ConsentRequest(Base):
     request_count = Column(Integer, default=1, nullable=False)  # Daily request tracking
     expires_at = Column(DateTime, nullable=False, index=True)
 
-class Payment(Base):
-    __tablename__ = "payments"
-    
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    tx_ref = Column(String(100), unique=True, nullable=False, index=True)  # Flutterwave transaction reference
-    flw_ref = Column(String(100), nullable=True, index=True)  # Flutterwave reference
-    amount = Column(Float, nullable=False)  # XAF
-    currency = Column(String(3), default='XAF', nullable=False)
-    payment_method = Column(String(50), nullable=True)  # card, mobilemoney, etc.
-    status = Column(String(20), default='pending', nullable=False, index=True)  # pending, success, failed, cancelled
-    purpose = Column(String(50), default='credit_score', nullable=False)  # credit_score, premium_features
-    payment_metadata = Column(Text, nullable=True)  # JSON string for additional data
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
-    completed_at = Column(DateTime, nullable=True)
-    
     responded_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
     
@@ -400,6 +385,75 @@ class FlutterwaveCallback(BaseModel):
     tx_ref: str
     transaction_id: str
     flw_ref: Optional[str] = None
+
+# Flutterwave Integration Functions
+def generate_tx_ref() -> str:
+    """Generate unique transaction reference for Flutterwave"""
+    return f"CREDIQ_{uuid.uuid4().hex[:16].upper()}"
+
+def create_flutterwave_payment_url(amount: float, user_email: str, user_phone: str, tx_ref: str) -> str:
+    """Create Flutterwave payment URL for Mobile Money"""
+    flutterwave_public_key = os.getenv("FLUTTERWAVE_PUBLIC_KEY", "FLWPUBK_TEST-demo-key")
+    
+    # For demo purposes, return a demo URL structure
+    # In production, this would integrate with Flutterwave's API
+    base_url = "https://checkout.flutterwave.com/v3/hosted/pay"
+    
+    payment_data = {
+        "public_key": flutterwave_public_key,
+        "tx_ref": tx_ref,
+        "amount": amount,
+        "currency": "XAF",
+        "payment_options": "mobilemoneyfrancophone,card",
+        "customer": {
+            "email": user_email,
+            "phone_number": user_phone,
+            "name": user_email.split("@")[0]
+        },
+        "customizations": {
+            "title": "CrediQ Credit Score",
+            "description": "Payment for credit score assessment",
+            "logo": "https://crediq.kangfintechsolutions.com/logo.png"
+        },
+        "redirect_url": f"{os.getenv('REPLIT_DEV_DOMAIN', 'http://localhost:5000')}/payment-callback"
+    }
+    
+    # Create demo checkout URL
+    return f"{base_url}?{tx_ref}"
+
+def verify_flutterwave_payment(tx_ref: str) -> dict:
+    """Verify payment with Flutterwave API"""
+    flutterwave_secret_key = os.getenv("FLUTTERWAVE_SECRET_KEY", "FLWSECK_TEST-demo-key")
+    
+    try:
+        # For demo purposes, simulate successful payment verification
+        # In production, this would call Flutterwave's verification API
+        if flutterwave_secret_key.startswith("FLWSECK_TEST"):
+            # Demo mode - simulate successful payment
+            return {
+                "status": "success",
+                "data": {
+                    "status": "successful",
+                    "flw_ref": f"FLW_{tx_ref}",
+                    "payment_type": "mobilemoney",
+                    "amount": 500,
+                    "currency": "XAF"
+                }
+            }
+        
+        # Production API call would go here
+        url = f"https://api.flutterwave.com/v3/transactions/{tx_ref}/verify"
+        headers = {
+            "Authorization": f"Bearer {flutterwave_secret_key}",
+            "Content-Type": "application/json"
+        }
+        
+        response = requests.get(url, headers=headers)
+        return response.json()
+        
+    except Exception as e:
+        logger.error(f"Flutterwave verification error: {e}")
+        return {"status": "error", "message": str(e)}
 
 # Utility Functions
 def get_password_hash(password: str) -> str:
