@@ -2481,15 +2481,17 @@ if __name__ == "__main__":
     logger.info(f"Starting CrediQ on {host}:{port}")
     
     uvicorn.run(
-        app, 
+        "app:app", 
         host=host, 
         port=port,
         log_level="info",
         access_log=True,
         reload=False,
         workers=1,
-        timeout_keep_alive=30,
-        timeout_graceful_shutdown=10,
-        server_header=False,
-        date_header=False
+        timeout_keep_alive=60,
+        timeout_graceful_shutdown=30,
+        server_header=True,
+        date_header=True,
+        proxy_headers=True,
+        forwarded_allow_ips="*"
     )
