@@ -692,7 +692,7 @@
     </div>
 
     <!-- Key Recovery Modal -->
-    <div id="recovery-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 overflow-y-auto h-full w-full z-50 backdrop-blur-sm">
+    <div id="recovery-modal" class="hidden fixed inset-0 bg-black bg-opacity-75 overflow-y-auto h-full w-full backdrop-blur-sm" style="z-index: 9999;">
         <div class="relative top-20 mx-auto p-6 border-0 w-11/12 md:w-1/2 lg:w-1/3 shadow-2xl rounded-2xl bg-white">
             <div class="relative">
                 <!-- Header -->
@@ -1477,8 +1477,18 @@
                 console.log('Opening recovery modal');
                 const modal = document.getElementById('recovery-modal');
                 if (modal) {
+                    // Force remove hidden class and ensure visibility
                     modal.classList.remove('hidden');
+                    modal.style.display = 'block';
+                    modal.style.visibility = 'visible';
+                    modal.style.opacity = '1';
+                    modal.style.zIndex = '9999';
                     document.body.style.overflow = 'hidden';
+                    
+                    // Debug modal state
+                    console.log('Modal classes:', modal.className);
+                    console.log('Modal style display:', modal.style.display);
+                    console.log('Modal computed style:', window.getComputedStyle(modal).display);
                     console.log('Recovery modal opened successfully');
                 } else {
                     console.error('Recovery modal element not found');
