@@ -146,6 +146,7 @@ The deployment supports both development and production environments with proper
 - **Dual Recovery API Endpoints**: Created `/api/institution/recover-key` for generating recovery keys and `/api/institution/use-recovery-key` for consuming them with complete audit trails
 - **Secure Recovery Key Format**: Generated recovery keys use format RCVR-XXXX-XXXX-XXXX-XXXX with cryptographic security and database persistence for BEAC compliance
 - **Institution Portal Authentication Fix**: Resolved Authenticate button redirecting back to form by implementing proper API key validation through account endpoint (June 15, 2025)
+- **Account Number Validation Fix**: Fixed validateCQNumber regex pattern from /^CQ-\\d{8}-\\d{4}$/ to /^CQ-\d{8}-\d{4}$/ resolving "Invalid CrediQ Account number format" error for valid account numbers like CQ-20250615-0008 (June 15, 2025)
 - **View Account Button Implementation**: Added `/api/institutions/account` endpoint with comprehensive institution details, usage statistics, and API key management
 - **Enhanced Institution Portal UX**: Fixed View Account functionality with real-time account details display including daily limits, verification counts, and access history
 - **Modern Key Recovery System**: Implemented comprehensive API key recovery with elegant modal interface, email verification, and secure recovery key generation (June 15, 2025)
