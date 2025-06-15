@@ -71,6 +71,249 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
 
 security = HTTPBearer()
 
+# Comprehensive Credit Scoring Function
+def calculate_comprehensive_credit_score(assessment_data: Dict[str, Any]) -> Dict[str, Any]:
+    """Calculate credit score based on comprehensive assessment data"""
+    base_score = 500
+    breakdown = {}
+    
+    # Step 1: Basic Information (25% weight)
+    income_score = 0
+    if assessment_data.get("monthly_income"):
+        income = assessment_data["monthly_income"]
+        if income >= 500000:  # 500K+ XAF
+            income_score = 100
+        elif income >= 200000:  # 200K+ XAF
+            income_score = 80
+        elif income >= 100000:  # 100K+ XAF
+            income_score = 60
+        elif income >= 50000:   # 50K+ XAF
+            income_score = 40
+        else:
+            income_score = 20
+    
+    age_score = 0
+    if assessment_data.get("age"):
+        age = assessment_data["age"]
+        if 25 <= age <= 45:
+            age_score = 100
+        elif 18 <= age <= 60:
+            age_score = 80
+        else:
+            age_score = 60
+    
+    employment_score = 0
+    if assessment_data.get("employment_years"):
+        years = assessment_data["employment_years"]
+        if years >= 5:
+            employment_score = 100
+        elif years >= 2:
+            employment_score = 75
+        elif years >= 1:
+            employment_score = 50
+        else:
+            employment_score = 25
+    
+    education_score = 0
+    education = assessment_data.get("education_level", "").lower()
+    if "university" in education or "bachelor" in education or "master" in education:
+        education_score = 100
+    elif "college" in education or "diploma" in education:
+        education_score = 80
+    elif "secondary" in education or "high school" in education:
+        education_score = 60
+    else:
+        education_score = 40
+    
+    basic_info_score = (income_score * 0.4 + age_score * 0.2 + employment_score * 0.25 + education_score * 0.15)
+    breakdown["basic_information"] = basic_info_score
+    
+    # Step 2: Employment & Location (15% weight)
+    job_score = 0
+    job_type = assessment_data.get("job_type", "").lower()
+    if "government" in job_type or "public" in job_type:
+        job_score = 100
+    elif "private" in job_type or "corporate" in job_type:
+        job_score = 85
+    elif "self" in job_type or "business" in job_type:
+        job_score = 70
+    elif "freelance" in job_type or "contract" in job_type:
+        job_score = 60
+    else:
+        job_score = 50
+    
+    region_score = 0
+    region = assessment_data.get("region", "").lower()
+    if "centre" in region or "littoral" in region:  # Yaoundé, Douala
+        region_score = 100
+    elif "west" in region or "northwest" in region or "southwest" in region:
+        region_score = 85
+    else:
+        region_score = 75
+    
+    family_score = 0
+    dependents = assessment_data.get("dependents", 0)
+    if dependents <= 2:
+        family_score = 100
+    elif dependents <= 4:
+        family_score = 80
+    else:
+        family_score = 60
+    
+    employment_location_score = (job_score * 0.5 + region_score * 0.3 + family_score * 0.2)
+    breakdown["employment_location"] = employment_location_score
+    
+    # Step 3: Banking & Mobile Money (20% weight)
+    banking_score = 0
+    if assessment_data.get("bank_account") == "yes":
+        banking_score += 40
+    if assessment_data.get("savings_account") == "yes":
+        banking_score += 30
+    
+    mobile_money_score = 0
+    mobile_money = assessment_data.get("mobile_money", "").lower()
+    if "both" in mobile_money:
+        mobile_money_score = 100
+    elif "mtn" in mobile_money or "orange" in mobile_money:
+        mobile_money_score = 80
+    else:
+        mobile_money_score = 40
+    
+    banking_years_score = 0
+    if assessment_data.get("banking_years"):
+        years = assessment_data["banking_years"]
+        if years >= 3:
+            banking_years_score = 100
+        elif years >= 1:
+            banking_years_score = 75
+        else:
+            banking_years_score = 50
+    
+    banking_mobile_score = (banking_score * 0.4 + mobile_money_score * 0.35 + banking_years_score * 0.25)
+    breakdown["banking_mobile_money"] = banking_mobile_score
+    
+    # Step 4: Credit History (25% weight)
+    loan_history_score = 0
+    previous_loans = assessment_data.get("previous_loans", "").lower()
+    loan_defaults = assessment_data.get("loan_defaults", "").lower()
+    
+    if "no_loans" in previous_loans:
+        loan_history_score = 70  # Neutral - no negative history
+    elif "yes" in previous_loans:
+        if "never" in loan_defaults:
+            loan_history_score = 100
+        elif "once" in loan_defaults:
+            loan_history_score = 60
+        elif "multiple" in loan_defaults:
+            loan_history_score = 20
+        else:
+            loan_history_score = 50
+    
+    credit_cards_score = 0
+    if assessment_data.get("credit_cards") == "yes":
+        credit_cards_score = 80
+    else:
+        credit_cards_score = 60  # Not having credit cards is neutral in Cameroon
+    
+    loan_amount_score = 0
+    if assessment_data.get("loan_amount"):
+        amount = assessment_data["loan_amount"]
+        monthly_income = assessment_data.get("monthly_income", 100000)
+        if monthly_income > 0:
+            ratio = amount / monthly_income
+            if ratio <= 3:  # Loan amount <= 3x monthly income
+                loan_amount_score = 100
+            elif ratio <= 6:
+                loan_amount_score = 75
+            elif ratio <= 12:
+                loan_amount_score = 50
+            else:
+                loan_amount_score = 25
+        else:
+            loan_amount_score = 50
+    else:
+        loan_amount_score = 70  # No current loans is positive
+    
+    credit_history_score = (loan_history_score * 0.5 + credit_cards_score * 0.2 + loan_amount_score * 0.3)
+    breakdown["credit_history"] = credit_history_score
+    
+    # Step 5: Financial Behavior (15% weight)
+    utility_score = 0
+    utility_payments = assessment_data.get("utility_payments", "").lower()
+    if "always_on_time" in utility_payments:
+        utility_score = 100
+    elif "sometimes_late" in utility_payments:
+        utility_score = 60
+    elif "often_late" in utility_payments:
+        utility_score = 30
+    elif "no_bills" in utility_payments:
+        utility_score = 70  # Neutral
+    
+    emergency_fund_score = 0
+    if assessment_data.get("emergency_fund") == "yes":
+        emergency_fund_score = 100
+    else:
+        emergency_fund_score = 50
+    
+    planning_score = 0
+    planning = assessment_data.get("financial_planning", "").lower()
+    if "detailed" in planning:
+        planning_score = 100
+    elif "basic" in planning:
+        planning_score = 75
+    else:
+        planning_score = 40
+    
+    financial_behavior_score = (utility_score * 0.4 + emergency_fund_score * 0.3 + planning_score * 0.3)
+    breakdown["financial_behavior"] = financial_behavior_score
+    
+    # Calculate final score
+    final_score = int(
+        base_score + 
+        (basic_info_score * 0.25) +
+        (employment_location_score * 0.15) +
+        (banking_mobile_score * 0.20) +
+        (credit_history_score * 0.25) +
+        (financial_behavior_score * 0.15)
+    )
+    
+    # Ensure score is within bounds
+    final_score = max(300, min(850, final_score))
+    
+    # Determine category
+    if final_score >= 740:
+        category = "Very Good"
+    elif final_score >= 670:
+        category = "Good"
+    elif final_score >= 580:
+        category = "Fair"
+    else:
+        category = "Poor"
+    
+    # Generate recommendations
+    recommendations = []
+    if basic_info_score < 70:
+        recommendations.append("Consider increasing your income through skills development or additional income sources")
+    if employment_location_score < 70:
+        recommendations.append("Stabilize your employment situation and consider formal employment opportunities")
+    if banking_mobile_score < 70:
+        recommendations.append("Open a bank account and regularly use mobile money services to build financial history")
+    if credit_history_score < 70:
+        recommendations.append("Build a positive credit history by taking small loans and repaying them on time")
+    if financial_behavior_score < 70:
+        recommendations.append("Improve financial discipline by paying bills on time and maintaining an emergency fund")
+    
+    if not recommendations:
+        recommendations.append("Excellent financial profile! Continue maintaining your good financial habits")
+        recommendations.append("Consider exploring investment opportunities to grow your wealth")
+    
+    return {
+        "score": final_score,
+        "category": category,
+        "breakdown": breakdown,
+        "recommendations": recommendations
+    }
+
 # Database Models
 class User(Base):
     __tablename__ = "users"
@@ -122,22 +365,45 @@ class CreditScore(Base):
     score = Column(Integer, nullable=False, index=True)
     category = Column(String(20), nullable=False, index=True)
     
-    # Financial Data
-    monthly_income = Column(Float, nullable=False)
-    loan_repayment_history = Column(String(30), nullable=False)
-    mobile_money_usage = Column(String(20), nullable=False)
-    utility_bill_consistency = Column(String(20), nullable=False)
+    # Step 1: Basic Information
+    monthly_income = Column(Float, nullable=True)
+    age = Column(Integer, nullable=True)
+    employment_years = Column(Float, nullable=True)
+    education_level = Column(String(50), nullable=True)
+    
+    # Step 2: Employment & Location
+    job_type = Column(String(50), nullable=True)
+    region = Column(String(50), nullable=True, index=True)
+    dependents = Column(Integer, nullable=True)
+    marital_status = Column(String(20), nullable=True)
+    
+    # Step 3: Banking & Mobile Money
+    bank_account = Column(String(10), nullable=True)  # yes/no
+    mobile_money = Column(String(20), nullable=True)  # mtn/orange/both/none
+    savings_account = Column(String(10), nullable=True)  # yes/no
+    banking_years = Column(Float, nullable=True)
+    
+    # Step 4: Credit History
+    previous_loans = Column(String(20), nullable=True)  # yes/no/no_loans
+    loan_defaults = Column(String(20), nullable=True)  # never/once/multiple/no_loans
+    credit_cards = Column(String(10), nullable=True)  # yes/no
+    loan_amount = Column(Float, nullable=True)
+    
+    # Step 5: Financial Behavior
+    utility_payments = Column(String(30), nullable=True)  # always_on_time/sometimes_late/often_late/no_bills
+    monthly_expenses = Column(Float, nullable=True)
+    emergency_fund = Column(String(10), nullable=True)  # yes/no
+    financial_planning = Column(String(20), nullable=True)  # detailed/basic/none
+    
+    # Legacy Fields (for backward compatibility)
+    loan_repayment_history = Column(String(30), nullable=True)
+    mobile_money_usage = Column(String(20), nullable=True)
+    utility_bill_consistency = Column(String(20), nullable=True)
     rent_payment_consistency = Column(String(20), nullable=True)
     current_loans = Column(Text, nullable=True)
     savings_frequency = Column(String(20), nullable=True)
     banking_relationship_months = Column(Integer, nullable=True)
-    
-    # Enhanced Data
-    employment_years = Column(Float, nullable=True)
-    education_level = Column(Integer, nullable=True)
-    region = Column(String(50), nullable=True, index=True)
     urban_rural = Column(String(10), nullable=True)
-    savings_account = Column(Boolean, default=False, nullable=False)
     business_ownership = Column(Boolean, default=False, nullable=False)
     
     # Metadata
@@ -1116,13 +1382,138 @@ async def get_current_user_alt(current_user: User = Depends(get_current_user)):
     """Get current user information - alternative endpoint"""
     return current_user
 
+@app.post("/api/credit-assessment")
+async def submit_credit_assessment(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Submit credit assessment with comprehensive form data"""
+    try:
+        # Parse form data
+        form_data = await request.form()
+        
+        # Extract assessment data from form
+        assessment_data = {
+            # Step 1: Basic Information
+            "monthly_income": float(form_data.get("monthly_income", 0)) if form_data.get("monthly_income") else None,
+            "age": int(form_data.get("age", 0)) if form_data.get("age") else None,
+            "employment_years": float(form_data.get("employment_years", 0)) if form_data.get("employment_years") else None,
+            "education_level": form_data.get("education_level"),
+            
+            # Step 2: Employment & Location
+            "job_type": form_data.get("job_type"),
+            "region": form_data.get("region"),
+            "dependents": int(form_data.get("dependents", 0)) if form_data.get("dependents") else None,
+            "marital_status": form_data.get("marital_status"),
+            
+            # Step 3: Banking & Mobile Money
+            "bank_account": form_data.get("bank_account"),
+            "mobile_money": form_data.get("mobile_money"),
+            "savings_account": form_data.get("savings_account"),
+            "banking_years": float(form_data.get("banking_years", 0)) if form_data.get("banking_years") else None,
+            
+            # Step 4: Credit History
+            "previous_loans": form_data.get("previous_loans"),
+            "loan_defaults": form_data.get("loan_defaults"),
+            "credit_cards": form_data.get("credit_cards"),
+            "loan_amount": float(form_data.get("loan_amount", 0)) if form_data.get("loan_amount") else None,
+            
+            # Step 5: Financial Behavior
+            "utility_payments": form_data.get("utility_payments"),
+            "monthly_expenses": float(form_data.get("monthly_expenses", 0)) if form_data.get("monthly_expenses") else None,
+            "emergency_fund": form_data.get("emergency_fund"),
+            "financial_planning": form_data.get("financial_planning")
+        }
+        
+        # Calculate comprehensive credit score
+        score_result = calculate_comprehensive_credit_score(assessment_data)
+        
+        # Save to database with comprehensive data
+        credit_score = CreditScore(
+            user_id=current_user.id,
+            score=score_result["score"],
+            category=score_result["category"],
+            
+            # Step 1 fields
+            monthly_income=assessment_data["monthly_income"],
+            age=assessment_data["age"],
+            employment_years=assessment_data["employment_years"],
+            education_level=assessment_data["education_level"],
+            
+            # Step 2 fields
+            job_type=assessment_data["job_type"],
+            region=assessment_data["region"],
+            dependents=assessment_data["dependents"],
+            marital_status=assessment_data["marital_status"],
+            
+            # Step 3 fields
+            bank_account=assessment_data["bank_account"],
+            mobile_money=assessment_data["mobile_money"],
+            savings_account=assessment_data["savings_account"],
+            banking_years=assessment_data["banking_years"],
+            
+            # Step 4 fields
+            previous_loans=assessment_data["previous_loans"],
+            loan_defaults=assessment_data["loan_defaults"],
+            credit_cards=assessment_data["credit_cards"],
+            loan_amount=assessment_data["loan_amount"],
+            
+            # Step 5 fields
+            utility_payments=assessment_data["utility_payments"],
+            monthly_expenses=assessment_data["monthly_expenses"],
+            emergency_fund=assessment_data["emergency_fund"],
+            financial_planning=assessment_data["financial_planning"],
+            
+            # Metadata
+            breakdown=json.dumps(score_result["breakdown"]),
+            recommendations=json.dumps(score_result["recommendations"])
+        )
+        
+        db.add(credit_score)
+        db.commit()
+        db.refresh(credit_score)
+        
+        # Create audit log
+        audit_log = AuditLog(
+            user_id=current_user.id,
+            action="CREDIT_ASSESSMENT_COMPLETED",
+            resource="credit_score",
+            details=f"Comprehensive assessment completed - Score: {score_result['score']}, Category: {score_result['category']}",
+            ip_address=request.client.host if request.client else "unknown",
+            user_agent=request.headers.get("user-agent", "unknown")
+        )
+        db.add(audit_log)
+        db.commit()
+        
+        return {
+            "success": True,
+            "message": "Credit assessment completed successfully",
+            "data": {
+                "id": credit_score.id,
+                "score": score_result["score"],
+                "category": score_result["category"],
+                "breakdown": score_result["breakdown"],
+                "recommendations": score_result["recommendations"],
+                "created_at": credit_score.created_at.isoformat()
+            }
+        }
+        
+    except Exception as e:
+        logger.error(f"Error processing credit assessment: {e}")
+        db.rollback()
+        return {
+            "success": False,
+            "message": "Assessment processing failed. Please try again."
+        }
+
 @app.post("/api/calculate-score", response_model=CreditScoreResponse)
 async def calculate_score(
     score_data: CreditScoreRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Calculate credit score for authenticated user"""
+    """Calculate credit score for authenticated user (legacy endpoint)"""
     # Calculate score
     result = calculate_credit_score(score_data)
     
