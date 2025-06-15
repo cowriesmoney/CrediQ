@@ -525,41 +525,7 @@
             }
         }
 
-        /* Language Switcher Bottom Right */
-        .language-switcher {
-            position: fixed;
-            bottom: 2rem;
-            right: 2rem;
-            z-index: 1000;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-            border: 1px solid #f1f5f9;
-            overflow: hidden;
-        }
 
-        .language-switcher select {
-            border: none;
-            background: white;
-            padding: 0.75rem 1rem;
-            font-size: 0.875rem;
-            color: #1e293b;
-            cursor: pointer;
-            outline: none;
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
-            background-position: right 0.5rem center;
-            background-repeat: no-repeat;
-            background-size: 1.5em 1.5em;
-            padding-right: 2.5rem;
-        }
-
-        @media (max-width: 768px) {
-            .language-switcher {
-                bottom: 1rem;
-                right: 1rem;
-            }
-        }
     </style>
 </head>
 
@@ -885,13 +851,7 @@
         </div>
     </div>
 
-    <!-- Language Switcher -->
-    <div class="language-switcher">
-        <select id="language-select" onchange="changeLanguage(this.value)">
-            <option value="en">🇬🇧 English</option>
-            <option value="fr">🇫🇷 Français</option>
-        </select>
-    </div>
+
 
     <!-- JavaScript -->
     <script>
