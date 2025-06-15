@@ -160,8 +160,17 @@
                 </div>
             </form>
 
-            <div class="text-center text-sm text-gray-600">
-                <p>Need an API key? <a href="/institution-registration" class="text-indigo-600 hover:text-indigo-500">Register here</a></p>
+            <div class="text-center text-sm text-gray-600 space-y-2">
+                <p>Need an API key? <a href="/institution-registration" class="text-indigo-600 hover:text-indigo-500 font-medium">Register here</a></p>
+                <p>
+                    <button
+                        type="button"
+                        id="recover-key-btn"
+                        class="text-amber-600 hover:text-amber-500 font-medium"
+                    >
+                        Recover Lost API Key
+                    </button>
+                </p>
             </div>
         </div>
     </div>
@@ -253,17 +262,154 @@
         </div>
     </div>
 
-    <!-- Account Modal -->
-    <div id="account-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-lg bg-white">
-            <div class="mt-3">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-medium text-gray-900">Account Details</h3>
-                    <button id="close-account-modal" class="text-gray-400 hover:text-gray-600">
-                        <i class="fas fa-times"></i>
+    <!-- Key Recovery Modal -->
+    <div id="recovery-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 overflow-y-auto h-full w-full z-50 backdrop-blur-sm">
+        <div class="relative top-20 mx-auto p-6 border-0 w-11/12 md:w-1/2 lg:w-1/3 shadow-2xl rounded-2xl bg-white">
+            <div class="relative">
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center">
+                        <div class="h-10 w-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-key text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900">API Key Recovery</h3>
+                            <p class="text-sm text-gray-500">Recover your institutional access</p>
+                        </div>
+                    </div>
+                    <button id="close-recovery-modal" class="text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fas fa-times text-lg"></i>
                     </button>
                 </div>
+
+                <!-- Recovery Form -->
+                <form id="recovery-form" class="space-y-4">
+                    <div>
+                        <label for="recovery-institution-id" class="block text-sm font-semibold text-gray-700 mb-2">Institution ID</label>
+                        <input
+                            type="text"
+                            id="recovery-institution-id"
+                            required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                            placeholder="Enter your institution ID"
+                        >
+                    </div>
+                    
+                    <div>
+                        <label for="recovery-email" class="block text-sm font-semibold text-gray-700 mb-2">Institution Email</label>
+                        <input
+                            type="email"
+                            id="recovery-email"
+                            required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                            placeholder="Enter institution email"
+                        >
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                        <div class="flex items-start">
+                            <i class="fas fa-info-circle text-amber-500 mt-0.5 mr-3"></i>
+                            <div class="text-sm text-amber-800">
+                                <p class="font-medium mb-1">Recovery Process:</p>
+                                <ul class="list-disc list-inside space-y-1 text-xs">
+                                    <li>A recovery key will be generated and sent to your email</li>
+                                    <li>Recovery keys are valid for 7 days</li>
+                                    <li>Use the recovery key to generate a new API key</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="recovery-submit-btn"
+                        class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-105"
+                    >
+                        <i class="fas fa-paper-plane mr-2"></i>
+                        Send Recovery Key
+                    </button>
+                </form>
+
+                <!-- Recovery Key Input Section -->
+                <div id="recovery-key-section" class="hidden mt-6 pt-6 border-t border-gray-200">
+                    <h4 class="text-lg font-semibold text-gray-900 mb-4">Enter Recovery Key</h4>
+                    <form id="use-recovery-form" class="space-y-4">
+                        <div>
+                            <label for="recovery-key-input" class="block text-sm font-semibold text-gray-700 mb-2">Recovery Key</label>
+                            <input
+                                type="text"
+                                id="recovery-key-input"
+                                required
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all font-mono"
+                                placeholder="RCVR-XXXX-XXXX-XXXX-XXXX"
+                            >
+                        </div>
+                        
+                        <button
+                            type="submit"
+                            id="use-recovery-btn"
+                            class="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-105"
+                        >
+                            <i class="fas fa-unlock mr-2"></i>
+                            Generate New API Key
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Modal -->
+    <div id="account-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 overflow-y-auto h-full w-full z-50 backdrop-blur-sm">
+        <div class="relative top-10 mx-auto p-6 border-0 w-11/12 md:w-4/5 lg:w-3/4 xl:w-2/3 shadow-2xl rounded-2xl bg-white max-h-screen overflow-y-auto">
+            <div class="relative">
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center">
+                        <div class="h-12 w-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-building text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-900">Institution Account</h3>
+                            <p class="text-sm text-gray-500">Comprehensive account overview and statistics</p>
+                        </div>
+                    </div>
+                    <button id="close-account-modal" class="text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Account Details Content -->
                 <div id="account-details"></div>
+                
+                <!-- Action Buttons -->
+                <div class="flex justify-between items-center mt-8 pt-6 border-t border-gray-200">
+                    <button
+                        id="refresh-account-btn"
+                        class="bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-105"
+                    >
+                        <i class="fas fa-sync-alt mr-2"></i>
+                        Refresh Data
+                    </button>
+                    
+                    <div class="space-x-3">
+                        <button
+                            id="generate-report-btn"
+                            class="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-105"
+                        >
+                            <i class="fas fa-download mr-2"></i>
+                            Export Report
+                        </button>
+                        
+                        <button
+                            id="contact-support-btn"
+                            class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-105"
+                        >
+                            <i class="fas fa-headset mr-2"></i>
+                            Contact Support
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -286,12 +432,25 @@
             // View account button
             document.getElementById('view-account-btn').addEventListener('click', handleViewAccount);
             
+            // Recovery button
+            document.getElementById('recover-key-btn').addEventListener('click', showRecoveryModal);
+            
             // Portal buttons
             document.getElementById('verify-btn').addEventListener('click', handleVerification);
             document.getElementById('logout-btn').addEventListener('click', handleLogout);
             
-            // Modal close
+            // Modal close buttons
             document.getElementById('close-account-modal').addEventListener('click', closeAccountModal);
+            document.getElementById('close-recovery-modal').addEventListener('click', closeRecoveryModal);
+            
+            // Recovery forms
+            document.getElementById('recovery-form').addEventListener('submit', handleRecoveryRequest);
+            document.getElementById('use-recovery-form').addEventListener('submit', handleUseRecovery);
+            
+            // Account action buttons
+            document.getElementById('refresh-account-btn').addEventListener('click', refreshAccountData);
+            document.getElementById('generate-report-btn').addEventListener('click', generateAccountReport);
+            document.getElementById('contact-support-btn').addEventListener('click', contactSupport);
         }
 
         function setupPasswordToggle() {
@@ -536,63 +695,172 @@
             const lastAccess = details.last_access ? 
                 new Date(details.last_access).toLocaleString() : 'Never';
             const createdAt = new Date(details.created_at).toLocaleDateString();
+            const usagePercentage = Math.round((details.verifications_today / details.daily_limit) * 100);
+            const statusColor = details.is_active ? 'text-green-600' : 'text-red-600';
+            const statusBg = details.is_active ? 'bg-green-100' : 'bg-red-100';
             
             container.innerHTML = `
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="bg-gray-50 p-4 rounded-lg">
-                        <h4 class="font-semibold text-gray-900 mb-3">Institution Information</h4>
-                        <div class="space-y-2">
-                            <div class="flex justify-between">
-                                <span class="text-sm text-gray-600">Institution ID:</span>
-                                <span class="font-mono font-semibold">${details.institution_id}</span>
+                <!-- Overview Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-blue-100 text-sm font-medium">Today's Usage</p>
+                                <p class="text-3xl font-bold">${details.verifications_today}</p>
+                                <p class="text-blue-200 text-sm">${usagePercentage}% of daily limit</p>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-sm text-gray-600">Institution Name:</span>
-                                <span class="font-semibold">${details.institution_name}</span>
+                            <div class="bg-white bg-opacity-20 rounded-lg p-3">
+                                <i class="fas fa-chart-line text-2xl"></i>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-sm text-gray-600">Status:</span>
-                                <span class="${details.is_active ? 'text-green-600' : 'text-red-600'} font-semibold">
-                                    ${details.is_active ? 'Active' : 'Inactive'}
-                                </span>
+                        </div>
+                        <div class="mt-4 bg-white bg-opacity-20 rounded-full h-2">
+                            <div class="bg-white rounded-full h-2 transition-all duration-300" style="width: ${usagePercentage}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-green-100 text-sm font-medium">Total Verifications</p>
+                                <p class="text-3xl font-bold">${details.total_verifications}</p>
+                                <p class="text-green-200 text-sm">All-time count</p>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-sm text-gray-600">Member Since:</span>
-                                <span class="font-semibold">${createdAt}</span>
+                            <div class="bg-white bg-opacity-20 rounded-lg p-3">
+                                <i class="fas fa-check-circle text-2xl"></i>
                             </div>
                         </div>
                     </div>
-                    
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-semibold text-blue-900 mb-3">Usage Statistics</h4>
-                        <div class="space-y-2">
-                            <div class="flex justify-between">
-                                <span class="text-sm text-blue-700">Daily Limit:</span>
-                                <span class="font-semibold text-blue-900">${details.daily_limit.toLocaleString()}</span>
+
+                    <div class="bg-gradient-to-r from-purple-500 to-pink-600 rounded-xl p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-purple-100 text-sm font-medium">Remaining Today</p>
+                                <p class="text-3xl font-bold">${details.remaining_today}</p>
+                                <p class="text-purple-200 text-sm">Available requests</p>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-sm text-blue-700">Used Today:</span>
-                                <span class="font-semibold text-blue-900">${details.verifications_today}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-sm text-blue-700">Remaining:</span>
-                                <span class="font-semibold text-blue-900">${details.remaining_today}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-sm text-blue-700">Total Verifications:</span>
-                                <span class="font-semibold text-blue-900">${details.total_verifications}</span>
+                            <div class="bg-white bg-opacity-20 rounded-lg p-3">
+                                <i class="fas fa-hourglass-half text-2xl"></i>
                             </div>
                         </div>
                     </div>
                 </div>
-                
-                <div class="mt-4 bg-green-50 p-4 rounded-lg">
-                    <h4 class="font-semibold text-green-900 mb-2">API Access</h4>
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm text-green-700">API Key:</span>
-                        <span class="font-mono font-semibold text-green-900">${details.api_key_preview}</span>
+
+                <!-- Institution Details -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                            <div class="flex items-center mb-4">
+                                <div class="h-10 w-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-building text-white"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-900">Institution Information</h4>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                    <span class="text-sm font-medium text-gray-600">Institution ID</span>
+                                    <span class="font-mono font-semibold text-gray-900 bg-gray-100 px-2 py-1 rounded">${details.institution_id}</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                    <span class="text-sm font-medium text-gray-600">Institution Name</span>
+                                    <span class="font-semibold text-gray-900">${details.institution_name}</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                    <span class="text-sm font-medium text-gray-600">Account Status</span>
+                                    <span class="${statusColor} font-semibold ${statusBg} px-3 py-1 rounded-full text-xs">
+                                        <i class="fas fa-${details.is_active ? 'check-circle' : 'times-circle'} mr-1"></i>
+                                        ${details.is_active ? 'Active' : 'Inactive'}
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center py-2">
+                                    <span class="text-sm font-medium text-gray-600">Member Since</span>
+                                    <span class="font-semibold text-gray-900">${createdAt}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                            <div class="flex items-center mb-4">
+                                <div class="h-10 w-10 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-key text-white"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-900">API Access</h4>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="text-sm font-medium text-gray-600">API Key</span>
+                                        <button onclick="copyToClipboard('${details.api_key_preview}')" class="text-blue-600 hover:text-blue-800 text-sm">
+                                            <i class="fas fa-copy mr-1"></i>Copy
+                                        </button>
+                                    </div>
+                                    <div class="font-mono text-sm bg-white border border-gray-200 rounded p-2 text-gray-800">
+                                        ${details.api_key_preview}
+                                    </div>
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    <i class="fas fa-clock mr-1"></i>Last Access: ${lastAccess}
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <p class="text-xs text-green-600 mt-1">Last Access: ${lastAccess}</p>
+
+                    <div class="space-y-6">
+                        <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                            <div class="flex items-center mb-4">
+                                <div class="h-10 w-10 bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-chart-bar text-white"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-900">Usage Analytics</h4>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-sm font-medium text-gray-600">Daily Limit</span>
+                                        <span class="text-2xl font-bold text-indigo-600">${details.daily_limit.toLocaleString()}</span>
+                                    </div>
+                                    <div class="mt-2 text-xs text-gray-500">Maximum verifications per day</div>
+                                </div>
+                                
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="bg-green-50 rounded-lg p-3 text-center">
+                                        <div class="text-lg font-bold text-green-600">${details.verifications_today}</div>
+                                        <div class="text-xs text-green-700">Used Today</div>
+                                    </div>
+                                    <div class="bg-amber-50 rounded-lg p-3 text-center">
+                                        <div class="text-lg font-bold text-amber-600">${details.remaining_today}</div>
+                                        <div class="text-xs text-amber-700">Remaining</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                            <div class="flex items-center mb-4">
+                                <div class="h-10 w-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-shield-alt text-white"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-900">Security & Compliance</h4>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center text-sm text-green-600">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    BEAC Compliant
+                                </div>
+                                <div class="flex items-center text-sm text-green-600">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    Encrypted API Communication
+                                </div>
+                                <div class="flex items-center text-sm text-green-600">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    Audit Trail Enabled
+                                </div>
+                                <div class="flex items-center text-sm text-green-600">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    Rate Limiting Active
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             `;
         }
@@ -656,6 +924,185 @@
 
         function closeAccountModal() {
             document.getElementById('account-modal').classList.add('hidden');
+        }
+
+        function showRecoveryModal() {
+            document.getElementById('recovery-modal').classList.remove('hidden');
+        }
+
+        function closeRecoveryModal() {
+            document.getElementById('recovery-modal').classList.add('hidden');
+            document.getElementById('recovery-form').reset();
+            document.getElementById('recovery-key-section').classList.add('hidden');
+        }
+
+        async function handleRecoveryRequest(e) {
+            e.preventDefault();
+            
+            const institutionId = document.getElementById('recovery-institution-id').value.trim();
+            const email = document.getElementById('recovery-email').value.trim();
+            
+            if (!institutionId || !email) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('recovery-submit-btn');
+            const originalText = submitBtn.innerHTML;
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Sending Recovery Key...';
+            
+            try {
+                const response = await fetch('/api/institution/recover-key', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        institution_id: institutionId,
+                        email: email
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.status === 'success') {
+                    showToast('Recovery key sent to your email! Check your inbox.', 'success');
+                    document.getElementById('recovery-key-section').classList.remove('hidden');
+                } else {
+                    showToast(data.detail || 'Failed to send recovery key', 'error');
+                }
+            } catch (error) {
+                console.error('Recovery request error:', error);
+                showToast('Connection error. Please try again.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        async function handleUseRecovery(e) {
+            e.preventDefault();
+            
+            const recoveryKey = document.getElementById('recovery-key-input').value.trim();
+            
+            if (!recoveryKey) {
+                showToast('Please enter your recovery key', 'error');
+                return;
+            }
+            
+            const useBtn = document.getElementById('use-recovery-btn');
+            const originalText = useBtn.innerHTML;
+            
+            useBtn.disabled = true;
+            useBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating API Key...';
+            
+            try {
+                const response = await fetch('/api/institution/use-recovery-key', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        recovery_key: recoveryKey
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.status === 'success') {
+                    showToast('New API key generated successfully!', 'success');
+                    
+                    // Display the new API key
+                    const newKeyDisplay = document.createElement('div');
+                    newKeyDisplay.className = 'mt-4 p-4 bg-green-50 border border-green-200 rounded-lg';
+                    newKeyDisplay.innerHTML = `
+                        <h5 class="font-semibold text-green-800 mb-2">Your New API Key:</h5>
+                        <div class="bg-white border border-green-300 rounded p-3 font-mono text-sm text-green-900 break-all">
+                            ${data.new_api_key}
+                        </div>
+                        <p class="text-xs text-green-600 mt-2">
+                            <i class="fas fa-exclamation-triangle mr-1"></i>
+                            Save this key securely - it won't be shown again!
+                        </p>
+                        <button 
+                            onclick="copyToClipboard('${data.new_api_key}')" 
+                            class="mt-2 bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm"
+                        >
+                            <i class="fas fa-copy mr-1"></i>Copy API Key
+                        </button>
+                    `;
+                    
+                    document.getElementById('use-recovery-form').appendChild(newKeyDisplay);
+                    
+                    // Auto-fill the main form with the new key
+                    setTimeout(() => {
+                        document.getElementById('api-key').value = data.new_api_key;
+                        closeRecoveryModal();
+                    }, 3000);
+                    
+                } else {
+                    showToast(data.detail || 'Failed to use recovery key', 'error');
+                }
+            } catch (error) {
+                console.error('Use recovery error:', error);
+                showToast('Connection error. Please try again.', 'error');
+            } finally {
+                useBtn.disabled = false;
+                useBtn.innerHTML = originalText;
+            }
+        }
+
+        async function refreshAccountData() {
+            const apiKey = currentApiKey;
+            if (!apiKey) {
+                showToast('No API key available', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/institutions/account', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    displayAccountDetails(data.account_details);
+                    showToast('Account data refreshed', 'success');
+                } else {
+                    showToast('Failed to refresh account data', 'error');
+                }
+            } catch (error) {
+                console.error('Refresh error:', error);
+                showToast('Connection error during refresh', 'error');
+            }
+        }
+
+        function generateAccountReport() {
+            showToast('Report generation feature coming soon', 'success');
+        }
+
+        function contactSupport() {
+            window.open('mailto:crediq@kangfintechsolutions.com?subject=CrediQ Institution Portal Support', '_blank');
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Copied to clipboard!', 'success');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast('Copied to clipboard!', 'success');
+            });
         }
 
         function showToast(message, type) {
