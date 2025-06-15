@@ -995,6 +995,177 @@
                 healthScoreEl.textContent = healthScore;
                 healthScoreEl.className = 'text-4xl font-bold text-blue-600';
             }
+
+            // Integrate with Latest Score Breakdown data
+            if (scoreData.breakdown) {
+                integrateBreakdownWithSnapshot(scoreData.breakdown, scoreData);
+            }
+        }
+
+        function integrateBreakdownWithSnapshot(breakdown, fullScoreData) {
+            try {
+                // Use breakdown data to enhance Financial Health Snapshot cards
+                
+                // Payment Reliability Enhancement
+                if (breakdown.payment_history !== undefined) {
+                    const paymentCard = document.querySelector('.bg-gradient-to-br.from-green-50');
+                    if (paymentCard) {
+                        const score = Math.round(breakdown.payment_history);
+                        const scoreBar = paymentCard.querySelector('.w-full.bg-gray-200') || createProgressBar();
+                        updateProgressBar(scoreBar, score, getScoreColor(score));
+                        
+                        // Add score indicator
+                        const scoreIndicator = paymentCard.querySelector('.score-indicator') || createScoreIndicator();
+                        scoreIndicator.textContent = `${score}/100`;
+                        scoreIndicator.className = `score-indicator text-xs font-bold ${getScoreTextColor(score)}`;
+                        if (!paymentCard.querySelector('.score-indicator')) {
+                            paymentCard.querySelector('.space-y-2').appendChild(scoreIndicator);
+                        }
+                    }
+                }
+
+                // Financial Activity Enhancement
+                if (breakdown.mobile_money !== undefined) {
+                    const activityCard = document.querySelector('.bg-gradient-to-br.from-blue-50');
+                    if (activityCard) {
+                        const score = Math.round(breakdown.mobile_money);
+                        const scoreBar = activityCard.querySelector('.w-full.bg-gray-200') || createProgressBar();
+                        updateProgressBar(scoreBar, score, getScoreColor(score));
+                        
+                        const scoreIndicator = activityCard.querySelector('.score-indicator') || createScoreIndicator();
+                        scoreIndicator.textContent = `${score}/100`;
+                        scoreIndicator.className = `score-indicator text-xs font-bold ${getScoreTextColor(score)}`;
+                        if (!activityCard.querySelector('.score-indicator')) {
+                            activityCard.querySelector('.space-y-2').appendChild(scoreIndicator);
+                        }
+                    }
+                }
+
+                // Income Stability Enhancement
+                if (breakdown.income_stability !== undefined) {
+                    const incomeCard = document.querySelector('.bg-gradient-to-br.from-purple-50');
+                    if (incomeCard) {
+                        const score = Math.round(breakdown.income_stability);
+                        const scoreBar = incomeCard.querySelector('.w-full.bg-gray-200') || createProgressBar();
+                        updateProgressBar(scoreBar, score, getScoreColor(score));
+                        
+                        const scoreIndicator = incomeCard.querySelector('.score-indicator') || createScoreIndicator();
+                        scoreIndicator.textContent = `${score}/100`;
+                        scoreIndicator.className = `score-indicator text-xs font-bold ${getScoreTextColor(score)}`;
+                        if (!incomeCard.querySelector('.score-indicator')) {
+                            incomeCard.querySelector('.space-y-2').appendChild(scoreIndicator);
+                        }
+                    }
+                }
+
+                // Profile Info Enhancement with regional adjustment
+                if (breakdown.regional_adjustment !== undefined) {
+                    const profileCard = document.querySelector('.bg-gradient-to-br.from-orange-50');
+                    if (profileCard) {
+                        const adjustment = breakdown.regional_adjustment;
+                        const adjustmentPercent = Math.round((adjustment - 1) * 100);
+                        
+                        const adjustmentEl = profileCard.querySelector('.regional-adjustment') || createRegionalAdjustment();
+                        adjustmentEl.textContent = adjustmentPercent >= 0 ? `+${adjustmentPercent}%` : `${adjustmentPercent}%`;
+                        adjustmentEl.className = `regional-adjustment text-xs font-bold ${adjustmentPercent >= 0 ? 'text-green-600' : 'text-red-600'}`;
+                        if (!profileCard.querySelector('.regional-adjustment')) {
+                            profileCard.querySelector('.space-y-2').appendChild(adjustmentEl);
+                        }
+                    }
+                }
+
+                // Update trend indicators based on breakdown data
+                updateTrendIndicators(breakdown, fullScoreData);
+
+            } catch (error) {
+                console.error('Error integrating breakdown with snapshot:', error);
+            }
+        }
+
+        function createProgressBar() {
+            const progressContainer = document.createElement('div');
+            progressContainer.className = 'w-full bg-gray-200 rounded-full h-2 mt-2';
+            
+            const progressBar = document.createElement('div');
+            progressBar.className = 'bg-blue-600 h-2 rounded-full transition-all duration-1000';
+            progressBar.style.width = '0%';
+            
+            progressContainer.appendChild(progressBar);
+            return progressContainer;
+        }
+
+        function createScoreIndicator() {
+            const indicator = document.createElement('div');
+            indicator.className = 'score-indicator text-xs font-bold text-gray-600 mt-1';
+            return indicator;
+        }
+
+        function createRegionalAdjustment() {
+            const adjustment = document.createElement('div');
+            adjustment.className = 'regional-adjustment text-xs font-bold text-gray-600 mt-1';
+            return adjustment;
+        }
+
+        function updateProgressBar(container, score, color) {
+            const progressBar = container.querySelector('div');
+            if (progressBar) {
+                progressBar.style.width = `${Math.min(score, 100)}%`;
+                progressBar.style.backgroundColor = color;
+            }
+        }
+
+        function getScoreColor(score) {
+            if (score >= 80) return '#10b981'; // green-500
+            if (score >= 60) return '#3b82f6'; // blue-500
+            if (score >= 40) return '#f59e0b'; // yellow-500
+            return '#ef4444'; // red-500
+        }
+
+        function getScoreTextColor(score) {
+            if (score >= 80) return 'text-green-600';
+            if (score >= 60) return 'text-blue-600';
+            if (score >= 40) return 'text-yellow-600';
+            return 'text-red-600';
+        }
+
+        function updateTrendIndicators(breakdown, fullScoreData) {
+            // Update the sparkline trend based on score components
+            const trendElement = document.getElementById('trend-direction');
+            if (trendElement && breakdown) {
+                const avgScore = Object.values(breakdown).reduce((a, b) => a + b, 0) / Object.keys(breakdown).length;
+                
+                if (avgScore >= 75) {
+                    trendElement.innerHTML = '<i class="fas fa-chart-line text-green-500"></i> Excellent';
+                    trendElement.className = 'text-sm text-green-600';
+                } else if (avgScore >= 60) {
+                    trendElement.innerHTML = '<i class="fas fa-chart-line text-blue-500"></i> Improving';
+                    trendElement.className = 'text-sm text-blue-600';
+                } else if (avgScore >= 40) {
+                    trendElement.innerHTML = '<i class="fas fa-chart-line text-yellow-500"></i> Stable';
+                    trendElement.className = 'text-sm text-yellow-600';
+                } else {
+                    trendElement.innerHTML = '<i class="fas fa-chart-line text-red-500"></i> Needs Focus';
+                    trendElement.className = 'text-sm text-red-600';
+                }
+            }
+
+            // Update the trend progress bar
+            const trendBar = document.querySelector('.sparkline-container .bg-gradient-to-r');
+            if (trendBar && breakdown) {
+                const overallHealth = (fullScoreData.score / 850) * 100;
+                trendBar.style.width = `${overallHealth}%`;
+                
+                // Update gradient based on health level
+                if (overallHealth >= 80) {
+                    trendBar.className = 'h-full bg-gradient-to-r from-green-400 to-green-600 rounded-full transition-all duration-500';
+                } else if (overallHealth >= 60) {
+                    trendBar.className = 'h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full transition-all duration-500';
+                } else if (overallHealth >= 40) {
+                    trendBar.className = 'h-full bg-gradient-to-r from-yellow-400 to-yellow-600 rounded-full transition-all duration-500';
+                } else {
+                    trendBar.className = 'h-full bg-gradient-to-r from-red-400 to-red-600 rounded-full transition-all duration-500';
+                }
+            }
         }
 
         function showToast(message, type = 'info') {
