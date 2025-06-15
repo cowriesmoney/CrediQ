@@ -183,6 +183,12 @@ class GoogleTranslateManager {
     }
     
     createLanguageSwitcher() {
+        // Ensure DOM is ready before manipulating elements
+        if (!document.body) {
+            setTimeout(() => this.createLanguageSwitcher(), 100);
+            return;
+        }
+        
         // Find navbar or create container
         let container = document.querySelector('nav .navbar-nav') || 
                       document.querySelector('nav') || 
@@ -198,7 +204,13 @@ class GoogleTranslateManager {
                 right: 20px;
                 z-index: 9999;
             `;
-            document.body.appendChild(container);
+            if (document.body) {
+                document.body.appendChild(container);
+            } else {
+                // Wait for body to be available
+                setTimeout(() => this.createLanguageSwitcher(), 100);
+                return;
+            }
         }
         
         // Create language switcher HTML
@@ -588,28 +600,43 @@ if (document.readyState === 'loading') {
 }
 
 // Create hidden div for Google Translate element if it doesn't exist
-if (!document.getElementById('google-translate-hidden')) {
-    const hiddenDiv = document.createElement('div');
-    hiddenDiv.id = 'google-translate-hidden';
-    hiddenDiv.style.display = 'none';
-    document.body.appendChild(hiddenDiv);
+function createHiddenTranslateDiv() {
+    if (!document.getElementById('google-translate-hidden') && document.body) {
+        const hiddenDiv = document.createElement('div');
+        hiddenDiv.id = 'google-translate-hidden';
+        hiddenDiv.style.display = 'none';
+        document.body.appendChild(hiddenDiv);
+    } else if (!document.body) {
+        // Wait for body to be available
+        setTimeout(createHiddenTranslateDiv, 100);
+    }
+}
+
+// Call when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', createHiddenTranslateDiv);
+} else {
+    createHiddenTranslateDiv();
 }
 
 // Export for global access
 window.googleTranslateManager = googleTranslateManager;
 
 // Additional CSS animations
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes slideOut {
-        from {
-            transform: translateX(0);
-            opacity: 1;
+if (!document.getElementById('google-translate-animations')) {
+    const animationStyle = document.createElement('style');
+    animationStyle.id = 'google-translate-animations';
+    animationStyle.textContent = `
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
         }
-        to {
-            transform: translateX(100%);
-            opacity: 0;
-        }
-    }
-`;
-document.head.appendChild(style);
+    `;
+    document.head.appendChild(animationStyle);
+}
