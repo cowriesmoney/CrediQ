@@ -135,6 +135,7 @@ The deployment supports both development and production environments with proper
 - **Modern Institution Portal Design**: Complete visual overhaul with CSS variables, glass-morphism effects, gradient backgrounds, and floating elements (June 15, 2025)
 - **Enhanced Visual Hierarchy**: Implemented backdrop blur effects, smooth animations, hover transitions, and professional button styling with shimmer effects
 - **Responsive Modern UI**: Added floating background elements, improved form animations, enhanced institution detection cards, and mobile-optimized responsive design
+- **Button Visibility Enhancement**: Removed fading and scaling effects from Institution Account popup buttons to improve visibility and user interaction (June 15, 2025)
 - **Mobile Money Payment Integration**: Implemented comprehensive Flutterwave payment system with MTN and Orange Money support for credit score assessments (June 15, 2025)
 - **Free Score Model**: Established "first score free, subsequent scores 500 XAF" payment structure with user eligibility tracking and automated payment flow
 - **Payment Database Architecture**: Added Payment table with transaction tracking, Flutterwave integration, and payment status management for BEAC compliance
