@@ -1189,6 +1189,11 @@ class InstitutionRegistrationRequest(BaseModel):
     use_case: str = Field(..., min_length=50, max_length=1000)
     terms_agreed: bool = Field(..., description="Must be true")
 
+class InstitutionRecoveryRequest(BaseModel):
+    institution_id: str = Field(..., min_length=2, max_length=50)
+    contact_email: EmailStr
+    reason: str = Field(..., pattern="^(forgotten|lost|security|employee_change|other)$")
+
 @app.post("/api/institution/register")
 async def register_institution(
     registration_data: InstitutionRegistrationRequest,
@@ -1422,6 +1427,70 @@ async def delete_institution(
     db.commit()
     
     return {"message": "Institution deleted successfully"}
+
+@app.post("/api/institution/recover-key")
+async def recover_api_key(
+    recovery_data: InstitutionRecoveryRequest,
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    """Recover/regenerate API key for an institution"""
+    try:
+        # Find the institution
+        institution = db.query(InstitutionAccess).filter(
+            InstitutionAccess.institution_id == recovery_data.institution_id
+        ).first()
+        
+        if not institution:
+            raise HTTPException(status_code=404, detail="Institution not found")
+        
+        # Verify the institution is active
+        if not institution.is_active:
+            raise HTTPException(status_code=403, detail="Institution account is inactive")
+        
+        # Generate new API key
+        new_api_key = generate_api_key()
+        new_api_key_hash = hash_api_key(new_api_key)
+        
+        # Update the institution with new API key hash
+        institution.api_key_hash = new_api_key_hash
+        institution.last_access = datetime.utcnow()
+        
+        # Log the recovery for audit purposes
+        client_ip = request.client.host if request.client else "unknown"
+        log_institution_verification(
+            recovery_data.institution_id,
+            "API_KEY_RECOVERY",
+            f"api_key_recovery_{recovery_data.reason}",
+            "security_verification",
+            {
+                "action": "api_key_regenerated",
+                "reason": recovery_data.reason,
+                "contact_email": recovery_data.contact_email,
+                "timestamp": datetime.utcnow().isoformat(),
+                "new_key_preview": get_api_key_preview(new_api_key)
+            },
+            client_ip,
+            db
+        )
+        
+        db.commit()
+        
+        return {
+            "status": "success",
+            "message": "API key regenerated successfully",
+            "new_api_key": new_api_key,
+            "institution_name": institution.institution_name,
+            "recovery_timestamp": datetime.utcnow().isoformat(),
+            "security_notice": "Your old API key has been invalidated. Update all applications immediately."
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        logger.error(f"Error recovering API key: {e}")
+        raise HTTPException(status_code=500, detail="Failed to recover API key")
 
 @app.get("/api/admin/institutions/{institution_id}")
 async def get_institution_details(

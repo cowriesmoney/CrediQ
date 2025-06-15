@@ -394,12 +394,15 @@
                     </div>
                 </div>
                 
-                <div class="flex space-x-3">
+                <div class="flex space-x-2">
                     <button type="submit" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
                         Authenticate
                     </button>
                     <button type="button" id="view-account-btn" class="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
                         View Account
+                    </button>
+                    <button type="button" id="recover-key-btn" class="flex-1 bg-yellow-600 text-white py-2 px-4 rounded-lg hover:bg-yellow-700 transition-colors">
+                        Recover Key
                     </button>
                 </div>
             </form>
@@ -425,6 +428,66 @@
                     Close
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- API Key Recovery Modal -->
+    <div id="recovery-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">Recover API Key</h2>
+                <button onclick="hideRecoveryModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="recovery-form" class="space-y-4">
+                <div>
+                    <label for="recovery-institution-select" class="block text-sm font-medium text-gray-700 mb-2">Select Your Institution</label>
+                    <select id="recovery-institution-select" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
+                        <option value="">Choose your institution...</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="recovery-email" class="block text-sm font-medium text-gray-700 mb-2">Contact Email</label>
+                    <input type="email" id="recovery-email" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                           placeholder="Enter your registered email address">
+                </div>
+                
+                <div>
+                    <label for="recovery-reason" class="block text-sm font-medium text-gray-700 mb-2">Reason for Recovery</label>
+                    <select id="recovery-reason" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
+                        <option value="">Select reason...</option>
+                        <option value="forgotten">Forgotten API Key</option>
+                        <option value="lost">Lost API Key</option>
+                        <option value="security">Security Breach</option>
+                        <option value="employee_change">Employee Change</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="bg-yellow-50 p-4 rounded-lg">
+                    <h3 class="font-semibold text-yellow-900 mb-2">Important Notice</h3>
+                    <p class="text-sm text-yellow-700 mb-2">Generating a new API key will:</p>
+                    <ul class="text-xs text-yellow-600 space-y-1 ml-4">
+                        <li>• Invalidate your current API key immediately</li>
+                        <li>• Require updating all your applications</li>
+                        <li>• Be logged for security and audit purposes</li>
+                        <li>• Need verification of your institution details</li>
+                    </ul>
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 bg-yellow-600 text-white py-2 px-4 rounded-lg hover:bg-yellow-700 transition-colors">
+                        Generate New Key
+                    </button>
+                    <button type="button" onclick="hideRecoveryModal()" class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700 transition-colors">
+                        Cancel
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -454,6 +517,10 @@
             if (e.target && e.target.id === 'view-account-btn') {
                 console.log('View Account button clicked via delegation');
                 handleViewAccount(e);
+            }
+            if (e.target && e.target.id === 'recover-key-btn') {
+                console.log('Recover Key button clicked');
+                showRecoveryModal();
             }
         });
 
@@ -1184,6 +1251,162 @@
             // Add batch upload event listener
             document.getElementById('upload-csv-btn').addEventListener('click', processBatchUpload);
         });
+
+        // Recovery modal functions
+        function showRecoveryModal() {
+            const modal = document.getElementById('recovery-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                loadRecoveryInstitutions();
+                
+                // Add form submission handler
+                const form = document.getElementById('recovery-form');
+                if (form) {
+                    form.removeEventListener('submit', handleRecoverySubmission);
+                    form.addEventListener('submit', handleRecoverySubmission);
+                }
+            }
+        }
+
+        function hideRecoveryModal() {
+            const modal = document.getElementById('recovery-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                // Reset form
+                const form = document.getElementById('recovery-form');
+                if (form) {
+                    form.reset();
+                }
+            }
+        }
+
+        async function loadRecoveryInstitutions() {
+            try {
+                const response = await fetch('/api/institutions/list');
+                const data = await response.json();
+                
+                const select = document.getElementById('recovery-institution-select');
+                if (select && data.status === 'success') {
+                    select.innerHTML = '<option value="">Choose your institution...</option>';
+                    data.institutions.forEach(institution => {
+                        const option = document.createElement('option');
+                        option.value = institution.institution_id;
+                        option.textContent = institution.institution_name;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading recovery institutions:', error);
+                showToast('Failed to load institutions', 'error');
+            }
+        }
+
+        async function handleRecoverySubmission(e) {
+            e.preventDefault();
+            
+            const institutionId = document.getElementById('recovery-institution-select').value;
+            const email = document.getElementById('recovery-email').value;
+            const reason = document.getElementById('recovery-reason').value;
+            
+            if (!institutionId || !email || !reason) {
+                showToast('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+            
+            try {
+                const response = await fetch('/api/institution/recover-key', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        institution_id: institutionId,
+                        contact_email: email,
+                        reason: reason
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.status === 'success') {
+                    hideRecoveryModal();
+                    showRecoverySuccessModal(data.new_api_key, data.institution_name);
+                } else {
+                    showToast(data.message || 'Recovery failed', 'error');
+                }
+            } catch (error) {
+                console.error('Recovery error:', error);
+                showToast('Network error during recovery', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        function showRecoverySuccessModal(apiKey, institutionName) {
+            // Create and show success modal with new API key
+            const successModal = document.createElement('div');
+            successModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            successModal.innerHTML = `
+                <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-check text-green-600 text-2xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-2">API Key Generated</h2>
+                        <p class="text-gray-600">New API key for ${institutionName}</p>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Your New API Key</label>
+                        <div class="flex items-center space-x-2">
+                            <input type="text" value="${apiKey}" readonly 
+                                   class="flex-1 px-3 py-2 border border-gray-300 rounded-lg bg-white font-mono text-sm">
+                            <button onclick="copyToClipboard('${apiKey}')" 
+                                    class="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-red-50 p-4 rounded-lg mb-6">
+                        <h3 class="font-semibold text-red-900 mb-2">Important Security Notice</h3>
+                        <ul class="text-sm text-red-700 space-y-1">
+                            <li>• Your old API key has been invalidated</li>
+                            <li>• Save this key securely - it won't be shown again</li>
+                            <li>• Update all your applications immediately</li>
+                            <li>• This recovery has been logged for audit</li>
+                        </ul>
+                    </div>
+                    
+                    <button onclick="closeRecoverySuccess()" 
+                            class="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                        I've Saved My API Key
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(successModal);
+            
+            // Add close function to global scope
+            window.closeRecoverySuccess = function() {
+                document.body.removeChild(successModal);
+                showToast('API key recovery completed successfully', 'success');
+            };
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('API key copied to clipboard', 'success');
+            }).catch(() => {
+                showToast('Failed to copy to clipboard', 'error');
+            });
+        }
     </script>
 </body>
 </html>
