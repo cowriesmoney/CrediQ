@@ -382,21 +382,25 @@
             <!-- Modal Body -->
             <div class="p-6">
                 <form id="institution-login-form" class="space-y-6">
-                    <!-- Institution Selection -->
-                    <div>
-                        <label for="institution-select" class="block text-sm font-semibold text-gray-700 mb-3">
-                            <i class="fas fa-building mr-2 text-blue-600"></i>Select Your Institution
+                    <!-- Institution Detection Display -->
+                    <div id="institution-detection" class="hidden">
+                        <label class="block text-sm font-semibold text-gray-700 mb-3">
+                            <i class="fas fa-building mr-2 text-blue-600"></i>Detected Institution
                         </label>
-                        <div class="relative">
-                            <select id="institution-select" required 
-                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 appearance-none bg-white">
-                                <option value="">Loading institutions...</option>
-                            </select>
-                            <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
-                                <i class="fas fa-chevron-down text-gray-400"></i>
+                        <div class="bg-green-50 border-2 border-green-200 rounded-xl p-4">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-university text-white"></i>
+                                </div>
+                                <div>
+                                    <div class="font-semibold text-green-900" id="detected-institution-name">Institution Name</div>
+                                    <div class="text-sm text-green-700" id="detected-institution-id">Institution ID</div>
+                                </div>
+                                <div class="ml-auto">
+                                    <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                                </div>
                             </div>
                         </div>
-                        <p class="text-xs text-gray-500 mt-2">Select your registered financial institution</p>
                     </div>
                     
                     <!-- API Key Input -->
@@ -407,11 +411,13 @@
                         <div class="relative">
                             <input type="password" id="api-key-input" required 
                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
-                                   placeholder="crediq_api_xxxxxxxxxx...">
+                                   placeholder="crediq_api_xxxxxxxxxx..."
+                                   autocomplete="off">
                             <button type="button" id="toggle-password" class="absolute inset-y-0 right-0 px-3 flex items-center">
                                 <i class="fas fa-eye text-gray-400 hover:text-gray-600 transition-colors"></i>
                             </button>
                         </div>
+                        <p class="text-xs text-gray-500 mt-2">Enter your API key - institution will be automatically detected</p>
                     </div>
                     
                     <!-- Information Panel -->
@@ -591,11 +597,11 @@
             const modal = document.getElementById('login-modal');
             modal.classList.remove('hidden');
             
-            // Load institutions into dropdown
-            loadInstitutions();
-            
             // Setup password toggle functionality
             setupPasswordToggle();
+            
+            // Setup API key input listener for institution detection
+            setupApiKeyDetection();
             
             // Add form submission handler
             const form = document.getElementById('institution-login-form');
@@ -610,40 +616,73 @@
             }
         }
 
-        async function loadInstitutions() {
-            const select = document.getElementById('institution-select');
+        function setupApiKeyDetection() {
+            const apiKeyInput = document.getElementById('api-key-input');
+            let detectionTimeout;
             
+            if (apiKeyInput) {
+                apiKeyInput.addEventListener('input', () => {
+                    const apiKey = apiKeyInput.value.trim();
+                    
+                    // Clear previous timeout
+                    if (detectionTimeout) {
+                        clearTimeout(detectionTimeout);
+                    }
+                    
+                    // Hide detection display if input is too short
+                    if (apiKey.length < 15) {
+                        hideInstitutionDetection();
+                        return;
+                    }
+                    
+                    // Debounce API calls
+                    detectionTimeout = setTimeout(() => {
+                        detectInstitutionFromApiKey(apiKey);
+                    }, 500);
+                });
+            }
+        }
+
+        async function detectInstitutionFromApiKey(apiKey) {
             try {
-                const response = await fetch('/api/institutions/list');
-                
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
+                const response = await fetch('/api/institutions/detect', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ api_key: apiKey })
+                });
                 
                 const data = await response.json();
                 
-                // Clear loading option
-                select.innerHTML = '<option value="">Choose your institution...</option>';
-                
-                // Check if institutions exist in response
-                if (data.institutions && data.institutions.length > 0) {
-                    data.institutions.forEach(institution => {
-                        const option = document.createElement('option');
-                        option.value = institution.institution_id;
-                        option.textContent = institution.institution_name;
-                        option.dataset.active = institution.is_active;
-                        select.appendChild(option);
-                    });
-                    console.log(`Loaded ${data.institutions.length} institutions`);
+                if (data.status === 'success' && data.institution) {
+                    showInstitutionDetection(data.institution);
                 } else {
-                    select.innerHTML = '<option value="">No registered institutions found</option>';
-                    console.log('No institutions available');
+                    hideInstitutionDetection();
                 }
                 
             } catch (error) {
-                console.error('Error loading institutions:', error);
-                select.innerHTML = '<option value="">Failed to load institutions</option>';
-                showToast('Failed to load institutions. Please try again.', 'error');
+                console.error('Error detecting institution:', error);
+                hideInstitutionDetection();
+            }
+        }
+
+        function showInstitutionDetection(institution) {
+            const detectionDiv = document.getElementById('institution-detection');
+            const institutionName = document.getElementById('detected-institution-name');
+            const institutionId = document.getElementById('detected-institution-id');
+            
+            if (detectionDiv && institutionName && institutionId) {
+                institutionName.textContent = institution.institution_name;
+                institutionId.textContent = institution.institution_id;
+                detectionDiv.classList.remove('hidden');
+            }
+        }
+
+        function hideInstitutionDetection() {
+            const detectionDiv = document.getElementById('institution-detection');
+            if (detectionDiv) {
+                detectionDiv.classList.add('hidden');
             }
         }
 
@@ -798,19 +837,34 @@
         async function handleInstitutionLogin(e) {
             e.preventDefault();
             
-            const institutionSelect = document.getElementById('institution-select');
             const apiKeyInput = document.getElementById('api-key-input');
+            const apiKey = apiKeyInput.value.trim();
             
-            const institution = institutionSelect.value;
-            const apiKey = apiKeyInput.value;
-            
-            if (!institution || !apiKey) {
-                showToast('Please select an institution and enter API key', 'error');
+            if (!apiKey) {
+                showToast('Please enter your API key', 'error');
                 return;
             }
             
-            // Validate API key with backend authentication
+            // First detect institution from API key
             try {
+                const detectionResponse = await fetch('/api/institutions/detect', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ api_key: apiKey })
+                });
+                
+                const detectionData = await detectionResponse.json();
+                
+                if (detectionData.status !== 'success') {
+                    showToast('Invalid API key. Please check your credentials.', 'error');
+                    return;
+                }
+                
+                const institution = detectionData.institution;
+                
+                // Validate API key with backend authentication using a test request
                 const response = await fetch('/api/v1/credit-check', {
                     method: 'POST',
                     headers: {
@@ -834,8 +888,8 @@
                 
                 // API key is valid, store authentication info
                 localStorage.setItem('institution_token', apiKey);
-                localStorage.setItem('institution_name', institution);
-                localStorage.setItem('institution_full_name', getInstitutionFullName(institution));
+                localStorage.setItem('institution_name', institution.institution_id);
+                localStorage.setItem('institution_full_name', institution.institution_name);
                 
                 institutionToken = apiKey;
                 hideInstitutionLogin();

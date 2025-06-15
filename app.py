@@ -1642,6 +1642,50 @@ async def get_registered_institutions():
     finally:
         db.close()
 
+@app.post("/api/institutions/detect")
+async def detect_institution_from_api_key(request: dict):
+    """Detect institution from API key without full authentication"""
+    api_key = request.get("api_key", "").strip()
+    
+    if not api_key or len(api_key) < 10:
+        return {
+            "status": "error",
+            "message": "Invalid API key format"
+        }
+    
+    db = next(get_db())
+    try:
+        # Hash the provided API key to match against stored hashes
+        api_key_hash = hash_api_key(api_key)
+        
+        # Find institution by API key hash
+        institution = db.query(InstitutionAccess).filter(
+            InstitutionAccess.api_key_hash == api_key_hash,
+            InstitutionAccess.is_active == True
+        ).first()
+        
+        if institution:
+            return {
+                "status": "success",
+                "institution": {
+                    "institution_id": institution.institution_id,
+                    "institution_name": institution.institution_name,
+                    "is_active": institution.is_active
+                }
+            }
+        else:
+            return {
+                "status": "error",
+                "message": "Institution not found or API key invalid"
+            }
+    except Exception as e:
+        return {
+            "status": "error",
+            "message": "Error detecting institution"
+        }
+    finally:
+        db.close()
+
 # Admin Portal Endpoints
 @app.get("/admin")
 async def admin_page():
