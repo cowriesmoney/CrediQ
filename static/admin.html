@@ -36,6 +36,51 @@
         .toast.error { background-color: #ef4444; }
         .toast.warning { background-color: #f59e0b; }
         .toast.info { background-color: #3b82f6; }
+        
+        .admin-tab {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: none;
+            color: #6b7280;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .admin-tab:hover {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+        
+        .admin-tab.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+        
+        .tab-content {
+            display: block;
+        }
+        
+        .tab-content.hidden {
+            display: none;
+        }
+        
+        .score-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .score-poor { background: #fef2f2; color: #dc2626; }
+        .score-fair { background: #fef3c7; color: #d97706; }
+        .score-good { background: #f0f9ff; color: #2563eb; }
+        .score-very-good { background: #f0fdf4; color: #16a34a; }
+        .score-excellent { background: #f3e8ff; color: #9333ea; }
+        
+        .status-active { background: #f0fdf4; color: #16a34a; }
+        .status-inactive { background: #fef2f2; color: #dc2626; }
     </style>
 </head>
 <body>
@@ -88,90 +133,257 @@
 
         <!-- Main Content -->
         <div id="mainContent" class="hidden">
-            <!-- Statistics Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                <div class="admin-card p-6 rounded-lg">
-                    <div class="flex items-center">
-                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-building text-blue-600 text-xl"></i>
-                        </div>
-                        <div class="ml-4">
-                            <p class="text-sm font-medium text-gray-600">Total Institutions</p>
-                            <p class="text-2xl font-bold text-gray-900" id="totalInstitutions">-</p>
+            <!-- Navigation Tabs -->
+            <div class="mb-8">
+                <div class="border-b border-gray-200">
+                    <nav class="-mb-px flex space-x-8">
+                        <button onclick="showTab('dashboard')" id="dashboardTab" class="admin-tab active">
+                            <i class="fas fa-chart-line mr-2"></i>Dashboard
+                        </button>
+                        <button onclick="showTab('institutions')" id="institutionsTab" class="admin-tab">
+                            <i class="fas fa-building mr-2"></i>Institutions
+                        </button>
+                        <button onclick="showTab('users')" id="usersTab" class="admin-tab">
+                            <i class="fas fa-users mr-2"></i>Users
+                        </button>
+                        <button onclick="showTab('scores')" id="scoresTab" class="admin-tab">
+                            <i class="fas fa-chart-bar mr-2"></i>Credit Scores
+                        </button>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboardContent" class="tab-content">
+                <!-- Statistics Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+                    <div class="admin-card p-6 rounded-lg">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-building text-blue-600 text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600">Total Institutions</p>
+                                <p class="text-2xl font-bold text-gray-900" id="totalInstitutions">-</p>
+                            </div>
                         </div>
                     </div>
-                </div>
-                
-                <div class="admin-card p-6 rounded-lg">
-                    <div class="flex items-center">
-                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-key text-green-600 text-xl"></i>
-                        </div>
-                        <div class="ml-4">
-                            <p class="text-sm font-medium text-gray-600">Active APIs</p>
-                            <p class="text-2xl font-bold text-gray-900" id="activeApis">-</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="admin-card p-6 rounded-lg">
-                    <div class="flex items-center">
-                        <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-clock text-yellow-600 text-xl"></i>
-                        </div>
-                        <div class="ml-4">
-                            <p class="text-sm font-medium text-gray-600">Pending Approvals</p>
-                            <p class="text-2xl font-bold text-gray-900" id="pendingApprovals">-</p>
+                    
+                    <div class="admin-card p-6 rounded-lg">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-key text-green-600 text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600">Active APIs</p>
+                                <p class="text-2xl font-bold text-gray-900" id="activeApis">-</p>
+                            </div>
                         </div>
                     </div>
-                </div>
-                
-                <div class="admin-card p-6 rounded-lg">
-                    <div class="flex items-center">
-                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-chart-line text-purple-600 text-xl"></i>
+                    
+                    <div class="admin-card p-6 rounded-lg">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-users text-indigo-600 text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600">Total Users</p>
+                                <p class="text-2xl font-bold text-gray-900" id="totalUsers">-</p>
+                            </div>
                         </div>
-                        <div class="ml-4">
-                            <p class="text-sm font-medium text-gray-600">API Calls Today</p>
-                            <p class="text-2xl font-bold text-gray-900" id="apiCallsToday">-</p>
+                    </div>
+                    
+                    <div class="admin-card p-6 rounded-lg">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-chart-bar text-yellow-600 text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600">Credit Scores</p>
+                                <p class="text-2xl font-bold text-gray-900" id="totalScores">-</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-card p-6 rounded-lg">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-chart-line text-purple-600 text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600">API Calls Today</p>
+                                <p class="text-2xl font-bold text-gray-900" id="apiCallsToday">-</p>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="flex flex-wrap gap-4 mb-8">
-                <button onclick="showAddInstitutionModal()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">
-                    <i class="fas fa-plus mr-2"></i>Add Institution
-                </button>
-                <button onclick="refreshData()" class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors">
-                    <i class="fas fa-sync-alt mr-2"></i>Refresh Data
-                </button>
+            <!-- Institutions Tab -->
+            <div id="institutionsContent" class="tab-content hidden">
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap gap-4 mb-8">
+                    <button onclick="showAddInstitutionModal()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Add Institution
+                    </button>
+                    <button onclick="refreshData()" class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh Data
+                    </button>
+                </div>
+
+                <!-- Institutions Table -->
+                <div class="admin-card rounded-lg overflow-hidden">
+                    <div class="p-6 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">Registered Institutions</h3>
+                        <p class="text-sm text-gray-600">Manage API keys and institution access</p>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Institution</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">API Key</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usage</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Access</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="institutionsTable" class="bg-white divide-y divide-gray-200">
+                                <!-- Dynamic content will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
-            <!-- Institutions Table -->
-            <div class="admin-card rounded-lg overflow-hidden">
-                <div class="p-6 border-b border-gray-200">
-                    <h3 class="text-lg font-semibold text-gray-900">Registered Institutions</h3>
-                    <p class="text-sm text-gray-600">Manage API keys and institution access</p>
+            <!-- Users Tab -->
+            <div id="usersContent" class="tab-content hidden">
+                <!-- Users Action Buttons -->
+                <div class="flex flex-wrap gap-4 mb-8">
+                    <button onclick="exportUsersCSV()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors">
+                        <i class="fas fa-file-csv mr-2"></i>Export CSV
+                    </button>
+                    <button onclick="exportUsersPDF()" class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition-colors">
+                        <i class="fas fa-file-pdf mr-2"></i>Export PDF
+                    </button>
+                    <button onclick="refreshUsers()" class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                    </button>
                 </div>
-                
-                <div class="overflow-x-auto">
-                    <table class="w-full">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Institution</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">API Key</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usage</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Access</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="institutionsTable" class="bg-white divide-y divide-gray-200">
-                            <!-- Dynamic content will be loaded here -->
-                        </tbody>
-                    </table>
+
+                <!-- Users Table -->
+                <div class="admin-card rounded-lg overflow-hidden">
+                    <div class="p-6 border-b border-gray-200">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900">User Management</h3>
+                                <p class="text-sm text-gray-600">Manage user accounts and status</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="text" id="userSearch" placeholder="Search users..." 
+                                       class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                       onkeyup="filterUsers()">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Account</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Scores</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable" class="bg-white divide-y divide-gray-200">
+                                <!-- Dynamic content will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Credit Scores Tab -->
+            <div id="scoresContent" class="tab-content hidden">
+                <!-- Scores Action Buttons -->
+                <div class="flex flex-wrap gap-4 mb-8">
+                    <button onclick="exportScoresCSV()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors">
+                        <i class="fas fa-file-csv mr-2"></i>Export CSV
+                    </button>
+                    <button onclick="exportScoresPDF()" class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition-colors">
+                        <i class="fas fa-file-pdf mr-2"></i>Export PDF
+                    </button>
+                    <button onclick="refreshScores()" class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                    </button>
+                </div>
+
+                <!-- Score Filters -->
+                <div class="admin-card rounded-lg p-6 mb-8">
+                    <h4 class="text-md font-semibold text-gray-900 mb-4">Filters</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Score Range</label>
+                            <select id="scoreRangeFilter" onchange="filterScores()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <option value="">All Scores</option>
+                                <option value="poor">Poor (300-579)</option>
+                                <option value="fair">Fair (580-669)</option>
+                                <option value="good">Good (670-739)</option>
+                                <option value="very_good">Very Good (740-799)</option>
+                                <option value="excellent">Excellent (800-850)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Date Range</label>
+                            <input type="date" id="dateFromFilter" onchange="filterScores()" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">To Date</label>
+                            <input type="date" id="dateToFilter" onchange="filterScores()" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">User Search</label>
+                            <input type="text" id="scoreUserSearch" placeholder="Search by username..."
+                                   onkeyup="filterScores()" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Credit Scores Table -->
+                <div class="admin-card rounded-lg overflow-hidden">
+                    <div class="p-6 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">Credit Scores Management</h3>
+                        <p class="text-sm text-gray-600">View and manage all credit score assessments</p>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Score</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Income</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Region</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scoresTable" class="bg-white divide-y divide-gray-200">
+                                <!-- Dynamic content will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -277,6 +489,36 @@
             document.getElementById('mainContent').classList.remove('hidden');
         }
 
+        // Tab navigation
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.admin-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + 'Content').classList.remove('hidden');
+            
+            // Add active class to selected tab
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            // Load data for the selected tab
+            if (tabName === 'dashboard') {
+                loadDashboard();
+            } else if (tabName === 'institutions') {
+                loadInstitutions();
+            } else if (tabName === 'users') {
+                loadUsers();
+            } else if (tabName === 'scores') {
+                loadScores();
+            }
+        }
+
         // Load dashboard data
         async function loadDashboard() {
             try {
@@ -303,7 +545,8 @@
                     const stats = await response.json();
                     document.getElementById('totalInstitutions').textContent = stats.total_institutions;
                     document.getElementById('activeApis').textContent = stats.active_apis;
-                    document.getElementById('pendingApprovals').textContent = stats.pending_approvals;
+                    document.getElementById('totalUsers').textContent = stats.total_users || 0;
+                    document.getElementById('totalScores').textContent = stats.total_scores || 0;
                     document.getElementById('apiCallsToday').textContent = stats.api_calls_today;
                 }
             } catch (error) {
@@ -505,6 +748,442 @@
             } catch (error) {
                 console.error('Delete institution error:', error);
                 showToast('Failed to delete institution', 'error');
+            }
+        }
+
+        // Users Management Functions
+        let users = [];
+        let filteredUsers = [];
+
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/admin/users', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    users = await response.json();
+                    filteredUsers = [...users];
+                    renderUsersTable();
+                }
+            } catch (error) {
+                console.error('Users loading error:', error);
+                showToast('Failed to load users', 'error');
+            }
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('usersTable');
+            
+            if (filteredUsers.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                            No users found
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = filteredUsers.map(user => `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div>
+                            <div class="text-sm font-medium text-gray-900">${user.username}</div>
+                            <div class="text-sm text-gray-500">${user.full_name || 'No name'}</div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${user.email}</div>
+                        <div class="text-sm text-gray-500">${user.phone_number || 'No phone'}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-mono text-gray-900">${user.account_number}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                            user.is_active ? 'status-active' : 'status-inactive'
+                        }">
+                            ${user.is_active ? 'Active' : 'Inactive'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${user.score_count || 0}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        ${new Date(user.created_at).toLocaleDateString()}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                        <button onclick="toggleUserStatus(${user.id})" 
+                                class="text-blue-600 hover:text-blue-900">
+                            ${user.is_active ? 'Deactivate' : 'Activate'}
+                        </button>
+                        <button onclick="viewUserDetails(${user.id})" 
+                                class="text-green-600 hover:text-green-900">
+                            View
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterUsers() {
+            const searchTerm = document.getElementById('userSearch').value.toLowerCase();
+            filteredUsers = users.filter(user => 
+                user.username.toLowerCase().includes(searchTerm) ||
+                user.email.toLowerCase().includes(searchTerm) ||
+                (user.full_name && user.full_name.toLowerCase().includes(searchTerm)) ||
+                user.account_number.toLowerCase().includes(searchTerm)
+            );
+            renderUsersTable();
+        }
+
+        async function refreshUsers() {
+            await loadUsers();
+            showToast('Users refreshed successfully', 'success');
+        }
+
+        async function toggleUserStatus(userId) {
+            try {
+                const response = await fetch(`/api/admin/users/${userId}/toggle`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    await loadUsers();
+                    showToast('User status updated successfully', 'success');
+                } else {
+                    showToast('Failed to update user status', 'error');
+                }
+            } catch (error) {
+                console.error('Toggle user status error:', error);
+                showToast('Error updating user status', 'error');
+            }
+        }
+
+        function viewUserDetails(userId) {
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                alert(`User Details:\n\nUsername: ${user.username}\nEmail: ${user.email}\nFull Name: ${user.full_name || 'Not provided'}\nPhone: ${user.phone_number || 'Not provided'}\nAccount: ${user.account_number}\nStatus: ${user.is_active ? 'Active' : 'Inactive'}\nScores: ${user.score_count || 0}\nJoined: ${new Date(user.created_at).toLocaleString()}`);
+            }
+        }
+
+        // Credit Scores Management Functions
+        let scores = [];
+        let filteredScores = [];
+
+        async function loadScores() {
+            try {
+                const response = await fetch('/api/admin/scores', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    scores = await response.json();
+                    filteredScores = [...scores];
+                    renderScoresTable();
+                }
+            } catch (error) {
+                console.error('Scores loading error:', error);
+                showToast('Failed to load credit scores', 'error');
+            }
+        }
+
+        function renderScoresTable() {
+            const tbody = document.getElementById('scoresTable');
+            
+            if (filteredScores.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                            No credit scores found
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = filteredScores.map(score => `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${score.username}</div>
+                        <div class="text-sm text-gray-500">${score.account_number}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-2xl font-bold ${getScoreColorClass(score.score)}">${score.score}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="score-badge ${getScoreBadgeClass(score.category)}">${score.category}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${formatCurrency(score.monthly_income)}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${score.region || 'Not specified'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        ${new Date(score.created_at).toLocaleDateString()}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                        <button onclick="viewScoreDetails(${score.id})" 
+                                class="text-blue-600 hover:text-blue-900">
+                            Details
+                        </button>
+                        <button onclick="downloadScoreReport(${score.id})" 
+                                class="text-green-600 hover:text-green-900">
+                            Report
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getScoreColorClass(score) {
+            if (score >= 800) return 'text-purple-600';
+            if (score >= 740) return 'text-green-600';
+            if (score >= 670) return 'text-blue-600';
+            if (score >= 580) return 'text-yellow-600';
+            return 'text-red-600';
+        }
+
+        function getScoreBadgeClass(category) {
+            const categoryMap = {
+                'Poor': 'score-poor',
+                'Fair': 'score-fair',
+                'Good': 'score-good',
+                'Very Good': 'score-very-good',
+                'Excellent': 'score-excellent'
+            };
+            return categoryMap[category] || 'score-fair';
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('fr-CM', {
+                style: 'currency',
+                currency: 'XAF',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function filterScores() {
+            const rangeFilter = document.getElementById('scoreRangeFilter').value;
+            const dateFrom = document.getElementById('dateFromFilter').value;
+            const dateTo = document.getElementById('dateToFilter').value;
+            const userSearch = document.getElementById('scoreUserSearch').value.toLowerCase();
+            
+            filteredScores = scores.filter(score => {
+                // Range filter
+                if (rangeFilter) {
+                    const scoreValue = score.score;
+                    switch (rangeFilter) {
+                        case 'poor': if (scoreValue < 300 || scoreValue > 579) return false; break;
+                        case 'fair': if (scoreValue < 580 || scoreValue > 669) return false; break;
+                        case 'good': if (scoreValue < 670 || scoreValue > 739) return false; break;
+                        case 'very_good': if (scoreValue < 740 || scoreValue > 799) return false; break;
+                        case 'excellent': if (scoreValue < 800) return false; break;
+                    }
+                }
+                
+                // Date filter
+                if (dateFrom) {
+                    const scoreDate = new Date(score.created_at);
+                    if (scoreDate < new Date(dateFrom)) return false;
+                }
+                if (dateTo) {
+                    const scoreDate = new Date(score.created_at);
+                    if (scoreDate > new Date(dateTo)) return false;
+                }
+                
+                // User search
+                if (userSearch) {
+                    if (!score.username.toLowerCase().includes(userSearch) &&
+                        !score.account_number.toLowerCase().includes(userSearch)) {
+                        return false;
+                    }
+                }
+                
+                return true;
+            });
+            
+            renderScoresTable();
+        }
+
+        async function refreshScores() {
+            await loadScores();
+            showToast('Credit scores refreshed successfully', 'success');
+        }
+
+        function viewScoreDetails(scoreId) {
+            const score = scores.find(s => s.id === scoreId);
+            if (score) {
+                const breakdown = JSON.parse(score.breakdown);
+                const recommendations = JSON.parse(score.recommendations);
+                
+                let details = `Credit Score Details:\n\n`;
+                details += `User: ${score.username} (${score.account_number})\n`;
+                details += `Score: ${score.score} (${score.category})\n`;
+                details += `Income: ${formatCurrency(score.monthly_income)}\n`;
+                details += `Region: ${score.region || 'Not specified'}\n`;
+                details += `Date: ${new Date(score.created_at).toLocaleString()}\n\n`;
+                details += `Breakdown:\n`;
+                Object.entries(breakdown).forEach(([key, value]) => {
+                    details += `• ${key}: ${value}\n`;
+                });
+                details += `\nRecommendations:\n`;
+                recommendations.forEach((rec, index) => {
+                    details += `${index + 1}. ${rec}\n`;
+                });
+                
+                alert(details);
+            }
+        }
+
+        async function downloadScoreReport(scoreId) {
+            try {
+                const response = await fetch(`/api/admin/scores/${scoreId}/report`, {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `credit_score_report_${scoreId}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    showToast('Report downloaded successfully', 'success');
+                } else {
+                    showToast('Failed to download report', 'error');
+                }
+            } catch (error) {
+                console.error('Download report error:', error);
+                showToast('Error downloading report', 'error');
+            }
+        }
+
+        // Export Functions
+        async function exportUsersCSV() {
+            try {
+                const response = await fetch('/api/admin/export/users/csv', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `crediq_users_${new Date().toISOString().split('T')[0]}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    showToast('Users exported to CSV successfully', 'success');
+                } else {
+                    showToast('Failed to export users', 'error');
+                }
+            } catch (error) {
+                console.error('Export users CSV error:', error);
+                showToast('Error exporting users', 'error');
+            }
+        }
+
+        async function exportUsersPDF() {
+            try {
+                const response = await fetch('/api/admin/export/users/pdf', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `crediq_users_${new Date().toISOString().split('T')[0]}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    showToast('Users exported to PDF successfully', 'success');
+                } else {
+                    showToast('Failed to export users', 'error');
+                }
+            } catch (error) {
+                console.error('Export users PDF error:', error);
+                showToast('Error exporting users', 'error');
+            }
+        }
+
+        async function exportScoresCSV() {
+            try {
+                const response = await fetch('/api/admin/export/scores/csv', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `crediq_scores_${new Date().toISOString().split('T')[0]}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    showToast('Credit scores exported to CSV successfully', 'success');
+                } else {
+                    showToast('Failed to export credit scores', 'error');
+                }
+            } catch (error) {
+                console.error('Export scores CSV error:', error);
+                showToast('Error exporting credit scores', 'error');
+            }
+        }
+
+        async function exportScoresPDF() {
+            try {
+                const response = await fetch('/api/admin/export/scores/pdf', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `crediq_scores_${new Date().toISOString().split('T')[0]}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    showToast('Credit scores exported to PDF successfully', 'success');
+                } else {
+                    showToast('Failed to export credit scores', 'error');
+                }
+            } catch (error) {
+                console.error('Export scores PDF error:', error);
+                showToast('Error exporting credit scores', 'error');
             }
         }
 
