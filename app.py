@@ -81,6 +81,7 @@ class User(Base):
     full_name = Column(String(255), nullable=True)
     phone_number = Column(String(20), nullable=True)
     account_number = Column(String(20), unique=True, index=True, nullable=False)
+    free_score_used = Column(Boolean, default=False, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
     is_admin = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
@@ -89,6 +90,7 @@ class User(Base):
     # Relationships
     credit_scores = relationship("CreditScore", back_populates="user", cascade="all, delete-orphan")
     user_profile = relationship("UserProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    payments = relationship("Payment", back_populates="user", cascade="all, delete-orphan")
 
 class UserProfile(Base):
     __tablename__ = "user_profiles"
@@ -198,6 +200,26 @@ class ConsentRequest(Base):
     fee_amount = Column(Float, default=50.0, nullable=False)  # XAF
     request_count = Column(Integer, default=1, nullable=False)  # Daily request tracking
     expires_at = Column(DateTime, nullable=False, index=True)
+
+class Payment(Base):
+    __tablename__ = "payments"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    tx_ref = Column(String(100), unique=True, nullable=False, index=True)  # Flutterwave transaction reference
+    flw_ref = Column(String(100), nullable=True, index=True)  # Flutterwave reference
+    amount = Column(Float, nullable=False)  # XAF
+    currency = Column(String(3), default='XAF', nullable=False)
+    payment_method = Column(String(50), nullable=True)  # card, mobilemoney, etc.
+    status = Column(String(20), default='pending', nullable=False, index=True)  # pending, success, failed, cancelled
+    purpose = Column(String(50), default='credit_score', nullable=False)  # credit_score, premium_features
+    payment_metadata = Column(Text, nullable=True)  # JSON string for additional data
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    completed_at = Column(DateTime, nullable=True)
+    
+    # Relationship
+    user = relationship("User", back_populates="payments")
+    
     responded_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
     
@@ -343,6 +365,26 @@ class WhatsAppWebhookRequest(BaseModel):
     MessageSid: str
     AccountSid: str
 
+# Payment Models for Flutterwave Integration
+class PaymentRequest(BaseModel):
+    amount: float = Field(default=500.0, ge=500.0, le=50000.0)
+    currency: str = Field(default="XAF")
+    purpose: str = Field(default="credit_score")
+
+class PaymentResponse(BaseModel):
+    payment_required: bool
+    amount: Optional[float] = None
+    currency: Optional[str] = None
+    checkout_url: Optional[str] = None
+    tx_ref: Optional[str] = None
+    message: str
+
+class FlutterwaveCallback(BaseModel):
+    status: str
+    tx_ref: str
+    transaction_id: str
+    flw_ref: Optional[str] = None
+
 # Utility Functions
 def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
@@ -375,6 +417,75 @@ def generate_account_number(db: Session) -> str:
         existing = db.query(User).filter(User.account_number == account_number).first()
         if not existing:
             return account_number
+
+# Flutterwave Payment Functions
+def generate_tx_ref() -> str:
+    """Generate unique transaction reference for Flutterwave"""
+    import time
+    timestamp = str(int(time.time()))
+    random_suffix = str(uuid.uuid4())[:8]
+    return f"CQ-{timestamp}-{random_suffix}"
+
+def create_flutterwave_payment_url(amount: float, user_email: str, user_phone: str, tx_ref: str) -> str:
+    """Create Flutterwave hosted payment URL for Mobile Money and Cards"""
+    flw_public_key = os.getenv("FLW_PUBLIC_KEY", "FLWPUBK_TEST-demo-key")
+    
+    base_url = "https://checkout.flutterwave.com/v3/hosted/pay"
+    callback_url = f"{os.getenv('REPLIT_DEV_DOMAIN', 'https://crediq.kangfintechsolutions.com')}/payment-callback"
+    
+    params = {
+        "public_key": flw_public_key,
+        "tx_ref": tx_ref,
+        "amount": amount,
+        "currency": "XAF",
+        "payment_options": "card,mobilemoney",
+        "redirect_url": callback_url,
+        "customer_email": user_email,
+        "customer_phone_number": user_phone,
+        "customer_name": "CrediQ User",
+        "payment_plan": "",
+        "customizations[title]": "CrediQ Credit Score",
+        "customizations[description]": "Pay 500 XAF for your personalized credit score assessment",
+        "customizations[logo]": ""
+    }
+    
+    from urllib.parse import urlencode
+    return f"{base_url}?{urlencode(params)}"
+
+def verify_flutterwave_payment(tx_ref: str) -> dict:
+    """Verify payment with Flutterwave API"""
+    flw_secret_key = os.getenv("FLW_SECRET_KEY", "FLWSECK_TEST-demo-secret")
+    
+    # In demo mode, simulate successful payment
+    if flw_secret_key == "FLWSECK_TEST-demo-secret":
+        return {
+            "status": "success",
+            "data": {
+                "status": "successful",
+                "amount": 500,
+                "currency": "XAF",
+                "tx_ref": tx_ref,
+                "flw_ref": f"FLW-MOCK-{tx_ref}",
+                "payment_type": "mobilemoney",
+                "customer": {
+                    "email": "demo@crediq.cm"
+                }
+            }
+        }
+    
+    try:
+        verify_url = f"https://api.flutterwave.com/v3/transactions/verify_by_reference"
+        headers = {
+            "Authorization": f"Bearer {flw_secret_key}",
+            "Content-Type": "application/json"
+        }
+        
+        response = requests.get(f"{verify_url}?tx_ref={tx_ref}", headers=headers, timeout=10)
+        return response.json()
+        
+    except requests.RequestException as e:
+        logger.error(f"Flutterwave verification error: {e}")
+        return {"status": "error", "message": "Payment verification failed"}
 
 def generate_api_key() -> str:
     """Generate a secure API key for institutional access"""
