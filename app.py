@@ -2485,7 +2485,11 @@ if __name__ == "__main__":
         host=host, 
         port=port,
         log_level="info",
-        access_log=False,  # Disable for faster startup
+        access_log=True,
+        reload=False,
+        workers=1,
         timeout_keep_alive=30,
-        timeout_graceful_shutdown=10
+        timeout_graceful_shutdown=10,
+        server_header=False,
+        date_header=False
     )

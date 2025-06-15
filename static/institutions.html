@@ -506,12 +506,7 @@
             
             // Initialize institution info
             initializeInstitution();
-            
-            // Event listeners
-            document.getElementById('check-credit-btn').addEventListener('click', verifyCreditScore);
-            document.getElementById('batch-upload-btn').addEventListener('click', showBatchModal);
-            document.getElementById('cancel-batch-btn').addEventListener('click', hideBatchModal);
-            document.getElementById('logout-btn').addEventListener('click', logout);
+            setupEventListeners();
         });
 
         // Event delegation for modal buttons
@@ -528,15 +523,24 @@
 
         function showInstitutionLogin() {
             const modal = document.getElementById('login-modal');
-            modal.classList.remove('hidden');
+            if (modal) {
+                modal.classList.remove('hidden');
+            } else {
+                // If modal doesn't exist, show main content immediately for demo
+                console.log('Login modal not found, showing demo access');
+                initializeDemoInstitution();
+                return;
+            }
             
             // Load institutions into dropdown
             loadInstitutions();
             
             // Add form submission handler
             const form = document.getElementById('institution-login-form');
-            form.removeEventListener('submit', handleInstitutionLogin); // Remove existing listener
-            form.addEventListener('submit', handleInstitutionLogin);
+            if (form) {
+                form.removeEventListener('submit', handleInstitutionLogin); // Remove existing listener
+                form.addEventListener('submit', handleInstitutionLogin);
+            }
             
             // Add view account handler
             const viewAccountBtn = document.getElementById('view-account-btn');
@@ -544,6 +548,18 @@
                 viewAccountBtn.removeEventListener('click', handleViewAccount); // Remove existing listener
                 viewAccountBtn.addEventListener('click', handleViewAccount);
             }
+        }
+
+        function initializeDemoInstitution() {
+            // Demo institution setup for immediate access
+            localStorage.setItem('institution_token', 'CREDIQ_DEMO_2025');
+            localStorage.setItem('institution_name', 'DEMO');
+            localStorage.setItem('institution_full_name', 'Demo Financial Institution');
+            
+            institutionToken = 'CREDIQ_DEMO_2025';
+            initializeInstitution();
+            setupEventListeners();
+            showToast('Demo access enabled - Full functionality available', 'success');
         }
 
         async function loadInstitutions() {
@@ -1408,6 +1424,66 @@
             }).catch(() => {
                 showToast('Failed to copy to clipboard', 'error');
             });
+        }
+
+        // Toast notification system
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toast-container') || createToastContainer();
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type} opacity-0 transform translate-y-2 transition-all duration-300`;
+            
+            const icons = {
+                success: 'fas fa-check-circle',
+                error: 'fas fa-exclamation-circle',
+                info: 'fas fa-info-circle',
+                warning: 'fas fa-exclamation-triangle'
+            };
+            
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500',
+                warning: 'bg-yellow-500'
+            };
+            
+            toast.innerHTML = `
+                <div class="${colors[type]} text-white px-6 py-4 rounded-lg shadow-lg flex items-center space-x-3">
+                    <i class="${icons[type]}"></i>
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-auto text-white hover:text-gray-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+                toast.classList.add('opacity-100', 'translate-y-0');
+            }, 100);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                    setTimeout(() => {
+                        if (toast.parentElement) {
+                            toast.remove();
+                        }
+                    }, 300);
+                }
+            }, 5000);
+        }
+        
+        function createToastContainer() {
+            const container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'fixed top-4 right-4 z-50 space-y-2';
+            document.body.appendChild(container);
+            return container;
         }
     </script>
 </body>
