@@ -124,6 +124,9 @@ The deployment supports both development and production environments with proper
 - **Recovery Key Database Architecture**: Added RecoveryKey table with persistent storage, secure hashing, usage tracking, and 7-day expiration for institutional account recovery
 - **Dual Recovery API Endpoints**: Created `/api/institution/recover-key` for generating recovery keys and `/api/institution/use-recovery-key` for consuming them with complete audit trails
 - **Secure Recovery Key Format**: Generated recovery keys use format RCVR-XXXX-XXXX-XXXX-XXXX with cryptographic security and database persistence for BEAC compliance
+- **Institution Portal Authentication Fix**: Resolved Authenticate button redirecting back to form by implementing proper API key validation through account endpoint (June 15, 2025)
+- **View Account Button Implementation**: Added `/api/institutions/account` endpoint with comprehensive institution details, usage statistics, and API key management
+- **Enhanced Institution Portal UX**: Fixed View Account functionality with real-time account details display including daily limits, verification counts, and access history
 - **Mobile Money Payment Integration**: Implemented comprehensive Flutterwave payment system with MTN and Orange Money support for credit score assessments (June 15, 2025)
 - **Free Score Model**: Established "first score free, subsequent scores 500 XAF" payment structure with user eligibility tracking and automated payment flow
 - **Payment Database Architecture**: Added Payment table with transaction tracking, Flutterwave integration, and payment status management for BEAC compliance

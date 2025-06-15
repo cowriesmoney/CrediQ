@@ -2042,6 +2042,72 @@ async def use_recovery_key(
         logger.error(f"Error using recovery key: {e}")
         raise HTTPException(status_code=500, detail="Failed to use recovery key")
 
+@app.get("/api/institutions/account")
+async def get_institution_account(
+    authorization: str = Header(...),
+    db: Session = Depends(get_db)
+):
+    """Get institution account details using API key"""
+    try:
+        # Extract API key from Bearer token
+        if not authorization.startswith("Bearer "):
+            raise HTTPException(status_code=401, detail="Invalid authorization format")
+        
+        api_key = authorization.replace("Bearer ", "").strip()
+        
+        # Find institution by API key
+        institution = None
+        institutions = db.query(InstitutionAccess).all()
+        
+        for inst in institutions:
+            if verify_password(api_key, str(inst.api_key_hash)):
+                institution = inst
+                break
+        
+        if not institution:
+            raise HTTPException(status_code=401, detail="Invalid API key")
+        
+        if not institution.is_active:
+            raise HTTPException(status_code=403, detail="Institution account is inactive")
+        
+        # Calculate usage statistics
+        today = datetime.utcnow().date()
+        verifications_today = db.query(InstitutionVerification).filter(
+            InstitutionVerification.institution_id == str(institution.institution_id),
+            func.date(InstitutionVerification.timestamp) == today
+        ).count()
+        
+        total_verifications = db.query(InstitutionVerification).filter(
+            InstitutionVerification.institution_id == str(institution.institution_id)
+        ).count()
+        
+        # Get API key preview (first 8 and last 4 characters)
+        api_key_preview = f"{api_key[:12]}...{api_key[-8:]}" if len(api_key) > 20 else api_key[:8] + "..."
+        
+        account_details = {
+            "institution_id": str(institution.institution_id),
+            "institution_name": str(institution.institution_name),
+            "is_active": bool(institution.is_active),
+            "created_at": institution.created_at.isoformat() if institution.created_at else None,
+            "last_access": institution.last_access.isoformat() if institution.last_access else None,
+            "daily_limit": institution.daily_limit,
+            "api_key_preview": api_key_preview,
+            "verifications_today": verifications_today,
+            "total_verifications": total_verifications,
+            "remaining_today": max(0, institution.daily_limit - verifications_today)
+        }
+        
+        return {
+            "status": "success",
+            "account_details": account_details
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting institution account: {e}")
+        raise HTTPException(status_code=500, detail="Failed to retrieve account details")
+
 @app.get("/api/admin/institutions/{institution_id}")
 async def get_institution_details(
     institution_id: str,

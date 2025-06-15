@@ -864,18 +864,12 @@
                 
                 const institution = detectionData.institution;
                 
-                // Validate API key with backend authentication using a test request
-                const response = await fetch('/api/v1/credit-check', {
-                    method: 'POST',
+                // Validate API key with account details endpoint
+                const response = await fetch('/api/institutions/account', {
+                    method: 'GET',
                     headers: {
-                        'Content-Type': 'application/json',
                         'Authorization': `Bearer ${apiKey}`
-                    },
-                    body: JSON.stringify({
-                        account_number: 'CQ-20250101-0000', // Test account
-                        purpose: 'loan_application',
-                        consent_method: 'digital'
-                    })
+                    }
                 });
                 
                 if (response.status === 401) {
@@ -883,6 +877,9 @@
                     return;
                 } else if (response.status === 403) {
                     showToast('Institution access suspended. Contact administrator.', 'error');
+                    return;
+                } else if (!response.ok) {
+                    showToast('Authentication failed. Please try again.', 'error');
                     return;
                 }
                 
