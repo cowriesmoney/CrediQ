@@ -854,31 +854,85 @@
         });
 
         function setupEventListeners() {
-            // Authentication form
-            document.getElementById('auth-form').addEventListener('submit', handleAuthentication);
-            
-            // View account button
-            document.getElementById('view-account-btn').addEventListener('click', handleViewAccount);
-            
-            // Recovery button
-            document.getElementById('recover-key-btn').addEventListener('click', showRecoveryModal);
-            
-            // Portal buttons
-            document.getElementById('verify-btn').addEventListener('click', handleVerification);
-            document.getElementById('logout-btn').addEventListener('click', handleLogout);
-            
-            // Modal close buttons
-            document.getElementById('close-account-modal').addEventListener('click', closeAccountModal);
-            document.getElementById('close-recovery-modal').addEventListener('click', closeRecoveryModal);
-            
-            // Recovery forms
-            document.getElementById('recovery-form').addEventListener('submit', handleRecoveryRequest);
-            document.getElementById('use-recovery-form').addEventListener('submit', handleUseRecovery);
-            
-            // Account action buttons
-            document.getElementById('refresh-account-btn').addEventListener('click', refreshAccountData);
-            document.getElementById('generate-report-btn').addEventListener('click', generateAccountReport);
-            document.getElementById('contact-support-btn').addEventListener('click', contactSupport);
+            try {
+                // Authentication form
+                const authForm = document.getElementById('auth-form');
+                if (authForm) {
+                    authForm.addEventListener('submit', handleAuthentication);
+                }
+                
+                // View account button
+                const viewAccountBtn = document.getElementById('view-account-btn');
+                if (viewAccountBtn) {
+                    viewAccountBtn.addEventListener('click', function(e) {
+                        console.log('View Account button clicked');
+                        handleViewAccount(e);
+                    });
+                }
+                
+                // Recovery button
+                const recoverKeyBtn = document.getElementById('recover-key-btn');
+                if (recoverKeyBtn) {
+                    recoverKeyBtn.addEventListener('click', function(e) {
+                        console.log('Recover Key button clicked');
+                        showRecoveryModal(e);
+                    });
+                }
+                
+                // Portal buttons (may not exist on initial load)
+                const verifyBtn = document.getElementById('verify-btn');
+                if (verifyBtn) {
+                    verifyBtn.addEventListener('click', handleVerification);
+                }
+                
+                const logoutBtn = document.getElementById('logout-btn');
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', handleLogout);
+                }
+                
+                // Modal close buttons
+                const closeAccountModalBtn = document.getElementById('close-account-modal');
+                if (closeAccountModalBtn) {
+                    closeAccountModalBtn.addEventListener('click', closeAccountModal);
+                }
+                
+                const closeRecoveryModalBtn = document.getElementById('close-recovery-modal');
+                if (closeRecoveryModalBtn) {
+                    closeRecoveryModalBtn.addEventListener('click', closeRecoveryModal);
+                }
+                
+                // Recovery forms
+                const recoveryForm = document.getElementById('recovery-form');
+                if (recoveryForm) {
+                    recoveryForm.addEventListener('submit', handleRecoveryRequest);
+                }
+                
+                const useRecoveryForm = document.getElementById('use-recovery-form');
+                if (useRecoveryForm) {
+                    useRecoveryForm.addEventListener('submit', handleUseRecovery);
+                }
+                
+                // Account action buttons
+                const refreshAccountBtn = document.getElementById('refresh-account-btn');
+                if (refreshAccountBtn) {
+                    refreshAccountBtn.addEventListener('click', refreshAccountData);
+                }
+                
+                const generateReportBtn = document.getElementById('generate-report-btn');
+                if (generateReportBtn) {
+                    generateReportBtn.addEventListener('click', generateAccountReport);
+                }
+                
+                const contactSupportBtn = document.getElementById('contact-support-btn');
+                if (contactSupportBtn) {
+                    contactSupportBtn.addEventListener('click', contactSupport);
+                }
+                
+                console.log('Event listeners setup completed');
+            } catch (error) {
+                console.error('Error setting up event listeners:', error);
+                showToast('Error initializing page functionality', 'error');
+            }
         }
 
         function setupPasswordToggle() {
@@ -1374,13 +1428,42 @@
         }
 
         function showRecoveryModal() {
-            document.getElementById('recovery-modal').classList.remove('hidden');
+            try {
+                console.log('Opening recovery modal');
+                const modal = document.getElementById('recovery-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    console.log('Recovery modal opened successfully');
+                } else {
+                    console.error('Recovery modal element not found');
+                    showToast('Error opening recovery form', 'error');
+                }
+            } catch (error) {
+                console.error('Error opening recovery modal:', error);
+                showToast('Error opening recovery form', 'error');
+            }
         }
 
         function closeRecoveryModal() {
-            document.getElementById('recovery-modal').classList.add('hidden');
-            document.getElementById('recovery-form').reset();
-            document.getElementById('recovery-key-section').classList.add('hidden');
+            try {
+                console.log('Closing recovery modal');
+                const modal = document.getElementById('recovery-modal');
+                const form = document.getElementById('recovery-form');
+                const keySection = document.getElementById('recovery-key-section');
+                
+                if (modal) {
+                    modal.classList.add('hidden');
+                }
+                if (form) {
+                    form.reset();
+                }
+                if (keySection) {
+                    keySection.classList.add('hidden');
+                }
+                console.log('Recovery modal closed successfully');
+            } catch (error) {
+                console.error('Error closing recovery modal:', error);
+            }
         }
 
         async function handleRecoveryRequest(e) {
