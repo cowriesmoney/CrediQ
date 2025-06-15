@@ -194,6 +194,7 @@ The deployment supports both development and production environments with proper
 - **Live Flutterwave API Integration**: Configured production Flutterwave API keys for real Mobile Money transactions with comprehensive payment verification (June 15, 2025)
 - **Production Payment Processing**: Enabled live 500 XAF payments through MTN Mobile Money and Orange Money with secure transaction handling and BEAC compliance
 - **Flutterwave Live Mode Configuration**: Activated production mode with live API endpoints, enhanced error handling, amount validation, and real-time payment processing (June 15, 2025)
+- **Animated Payment Info Modal**: Implemented beautiful pre-payment modal explaining "First CrediQ Score was free, future assessments cost 500 XAF" with professional styling, smooth animations, and user-friendly cancel/continue options (June 15, 2025)
 - **CrediQ Logo Favicon Implementation**: Applied professional CrediQ logo as favicon across all HTML pages and PWA manifest for consistent brand identity (June 15, 2025)
 - **Learn More Button Fix**: Fixed homepage "Learn More" button with proper ID and event listener to scroll to features section for better user navigation (June 15, 2025)
 - **Comprehensive Production Testing**: Completed full data flow verification from frontend to backend including user registration, JWT authentication, credit scoring, data persistence, and institutional API access

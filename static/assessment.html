@@ -454,6 +454,131 @@
             border-left: 4px solid #ef4444;
         }
 
+        /* Payment Info Modal */
+        .payment-info-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .payment-info-modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .payment-info-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            border: 1px solid #e2e8f0;
+            transform: scale(0.8) translateY(30px);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .payment-info-modal.show .payment-info-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .payment-info-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            animation: pulse-icon 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-icon {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .payment-info-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 1rem;
+        }
+
+        .payment-info-message {
+            font-size: 1rem;
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .payment-info-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .payment-info-btn {
+            padding: 0.75rem 2rem;
+            border-radius: 12px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        .payment-info-btn.primary {
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: white;
+        }
+
+        .payment-info-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .payment-info-btn.secondary {
+            background: #f8fafc;
+            color: #64748b;
+            border: 1px solid #e2e8f0;
+        }
+
+        .payment-info-btn.secondary:hover {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        @media (max-width: 768px) {
+            .payment-info-content {
+                padding: 2rem;
+                margin: 1rem;
+            }
+
+            .payment-info-buttons {
+                flex-direction: column;
+            }
+
+            .payment-info-btn {
+                width: 100%;
+            }
+        }
+
         /* Mobile Responsive */
         @media (max-width: 768px) {
             .assessment-container {
@@ -851,12 +976,29 @@
         </div>
     </div>
 
-
+    <!-- Payment Info Modal -->
+    <div class="payment-info-modal" id="paymentInfoModal">
+        <div class="payment-info-content">
+            <div class="payment-info-icon">
+                <i class="fas fa-credit-card"></i>
+            </div>
+            <h3 class="payment-info-title">Payment Information</h3>
+            <p class="payment-info-message">
+                Your first CrediQ Score was free, and you will be charged <strong>500 XAF</strong> for any future assessments.<br><br>
+                This helps us provide accurate, personalized credit scoring for Cameroon's financial market.
+            </p>
+            <div class="payment-info-buttons">
+                <button class="payment-info-btn secondary" onclick="closePaymentInfoModal()">Cancel</button>
+                <button class="payment-info-btn primary" onclick="proceedWithPayment()">Continue to Payment</button>
+            </div>
+        </div>
+    </div>
 
     <!-- JavaScript -->
     <script>
         let currentStep = 1;
         const totalSteps = 6;
+        let pendingPaymentData = null;
 
         function updateProgress() {
             const progressFill = document.querySelector('.progress-fill');
@@ -1167,30 +1309,9 @@
                 if (data.payment_required) {
                     // Payment is required for this assessment
                     console.log("Payment required:", data);
-                    showToast(`Payment required: ${data.amount} ${data.currency}`, 'info');
-                    
-                    if (data.payment_link) {
-                        // Open Flutterwave payment in new tab
-                        const paymentWindow = window.open(data.payment_link, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
-                        
-                        if (paymentWindow) {
-                            // Monitor payment window
-                            const checkClosed = setInterval(() => {
-                                if (paymentWindow.closed) {
-                                    clearInterval(checkClosed);
-                                    showToast('Payment window closed. Please try assessment again if payment was successful.', 'info');
-                                    setTimeout(() => {
-                                        location.reload(); // Reload to try assessment again
-                                    }, 2000);
-                                }
-                            }, 1000);
-                        } else {
-                            // Fallback if popup was blocked
-                            window.location.href = data.payment_link;
-                        }
-                    } else {
-                        throw new Error('Payment link not available');
-                    }
+                    // Store payment data and show info modal
+                    pendingPaymentData = data;
+                    showPaymentInfoModal();
                 } else if (data.success) {
                     console.log("Assessment successful:", data.data);
                     showToast('Assessment completed successfully!', 'success');
@@ -1215,6 +1336,65 @@
                 submitBtn.disabled = false;
             });
         }
+
+        // Payment Info Modal Functions
+        function showPaymentInfoModal() {
+            const modal = document.getElementById('paymentInfoModal');
+            modal.classList.add('show');
+        }
+
+        function closePaymentInfoModal() {
+            const modal = document.getElementById('paymentInfoModal');
+            modal.classList.remove('show');
+            pendingPaymentData = null;
+            
+            // Reset submit button
+            const submitBtn = document.querySelector('button[onclick="submitAssessment()"]');
+            if (submitBtn) {
+                submitBtn.innerHTML = 'Get My CrediQ Score';
+                submitBtn.disabled = false;
+            }
+        }
+
+        function proceedWithPayment() {
+            if (!pendingPaymentData) return;
+            
+            closePaymentInfoModal();
+            
+            // Show payment processing message
+            showToast(`Processing payment: ${pendingPaymentData.amount} ${pendingPaymentData.currency}`, 'info');
+            
+            if (pendingPaymentData.payment_link) {
+                // Open Flutterwave payment in new tab
+                const paymentWindow = window.open(pendingPaymentData.payment_link, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
+                
+                if (paymentWindow) {
+                    // Monitor payment window
+                    const checkClosed = setInterval(() => {
+                        if (paymentWindow.closed) {
+                            clearInterval(checkClosed);
+                            showToast('Payment window closed. Please try assessment again if payment was successful.', 'info');
+                            setTimeout(() => {
+                                location.reload(); // Reload to try assessment again
+                            }, 2000);
+                        }
+                    }, 1000);
+                } else {
+                    // Fallback if popup was blocked
+                    window.location.href = pendingPaymentData.payment_link;
+                }
+            } else {
+                showToast('Payment link not available. Please try again.', 'error');
+            }
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('paymentInfoModal');
+            if (event.target === modal) {
+                closePaymentInfoModal();
+            }
+        });
 
         // Initialize
         document.addEventListener('DOMContentLoaded', function() {
