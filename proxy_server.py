@@ -25,6 +25,9 @@ class ProxyHandler(SimpleHTTPRequestHandler):
             self.path = '/admin.html'
         elif self.path == '/consent-demo':
             self.path = '/consent-demo.html'
+        elif self.path.startswith('/static/'):
+            # Handle static files directly
+            self.path = self.path[8:]  # Remove '/static/' prefix
         elif self.path == '/health':
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
@@ -47,7 +50,12 @@ def run_proxy_server():
     port = 5000
     handler = ProxyHandler
     
-    with socketserver.TCPServer(("0.0.0.0", port), handler) as httpd:
+    # Allow port reuse to avoid "Address already in use" errors
+    class ReusePortTCPServer(socketserver.TCPServer):
+        allow_reuse_address = True
+        allow_reuse_port = True
+    
+    with ReusePortTCPServer(("0.0.0.0", port), handler) as httpd:
         print(f"Proxy server running on 0.0.0.0:{port}")
         try:
             httpd.serve_forever()
