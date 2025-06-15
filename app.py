@@ -1622,8 +1622,10 @@ async def submit_credit_assessment(
         
     except Exception as e:
         logger.error(f"Error processing credit assessment: {e}", exc_info=True)
-        logger.error(f"Assessment data keys: {list(assessment_data.keys())}")
-        logger.error(f"User ID: {current_user.id}")
+        try:
+            logger.error(f"User ID: {current_user.id}")
+        except:
+            logger.error("Current user not available")
         db.rollback()
         return {
             "success": False,
