@@ -417,7 +417,13 @@ def create_flutterwave_payment_url(amount: float, user_email: str, user_phone: s
         logger.warning("Using test keys - switch to live keys for production")
     
     # Get the current domain for redirect (production ready)
-    redirect_url = f"{os.getenv('REPLIT_DEV_DOMAIN', 'https://crediq.kangfintechsolutions.com')}/payment-callback"
+    base_url = os.getenv('REPLIT_DEV_DOMAIN')
+    if base_url and not base_url.startswith('http'):
+        base_url = f"https://{base_url}"
+    elif not base_url:
+        base_url = "https://crediq.kangfintechsolutions.com"
+    
+    redirect_url = f"{base_url}/payment-callback"
     
     # Create Flutterwave Standard payment
     try:

@@ -2391,8 +2391,37 @@
         }
         
         function proceedToPayment(checkoutUrl) {
-            // Redirect to Flutterwave payment page
-            window.location.href = checkoutUrl;
+            // Validate checkout URL before redirect
+            if (!checkoutUrl || checkoutUrl === 'null' || checkoutUrl === 'undefined') {
+                console.error('Invalid checkout URL:', checkoutUrl);
+                showToast('Payment URL not available. Please try again.', 'error');
+                closePaymentModal();
+                return;
+            }
+            
+            console.log('Redirecting to payment URL:', checkoutUrl);
+            
+            // Close modal first
+            closePaymentModal();
+            
+            // Open payment in new tab to prevent blank page issues
+            const paymentWindow = window.open(checkoutUrl, '_blank');
+            
+            if (!paymentWindow) {
+                // Fallback to same window if popup blocked
+                window.location.href = checkoutUrl;
+            } else {
+                // Monitor payment window
+                const checkPaymentWindow = setInterval(() => {
+                    if (paymentWindow.closed) {
+                        clearInterval(checkPaymentWindow);
+                        // Check for successful payment when window closes
+                        setTimeout(() => {
+                            checkForPendingAssessment();
+                        }, 1000);
+                    }
+                }, 1000);
+            }
         }
         
         function closePaymentModal() {

@@ -119,6 +119,10 @@ The deployment supports both development and production environments with proper
 - **Enhanced Consent Method Support**: Updated backend to accept all consent methods (digital, whatsapp_sms, physical, verbal) with flexible validation patterns
 - **Institution Authentication Enhancement**: Made institution_id optional in verification requests since API key authentication automatically determines institution identity
 - **Comprehensive Verification Testing**: Verified all four consent methods work correctly with complete credit data responses including score breakdown and recommendations
+- **Payment Flow Blank Page Fix**: Resolved Flutterwave payment redirect issue causing blank pages during 500 XAF credit score payments (June 15, 2025)
+- **Enhanced Payment Modal**: Updated payment flow to open Flutterwave checkout in new tab preventing navigation issues and improving user experience
+- **Payment URL Validation**: Added comprehensive URL validation and error handling to prevent payment failures due to invalid checkout URLs
+- **Payment Window Monitoring**: Implemented automatic detection when payment window closes for seamless callback handling and score generation
 - **Simplified Institution Authentication**: Streamlined authentication to API-key-only identification with automatic institution detection (June 15, 2025)
 - **Real-time Institution Detection**: Implemented `/api/institutions/detect` endpoint for automatic institution identification from API key input with debounced detection
 - **Visual Institution Display**: Created dynamic institution detection UI with green success card showing detected institution name and ID automatically
