@@ -1,0 +1,20 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <circle cx="16" cy="16" r="15" fill="#4f46e5" stroke="#fff" stroke-width="2"/>
+  
+  <!-- CrediQ logo elements -->
+  <g transform="translate(8, 8)">
+    <!-- Credit score meter -->
+    <path d="M2 12 C2 7, 6 3, 11 3 C16 3, 20 7, 20 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+    
+    <!-- Score indicator -->
+    <circle cx="14" cy="8" r="1.5" fill="#10b981"/>
+    
+    <!-- Q letter -->
+    <circle cx="8" cy="10" r="3" stroke="#fff" stroke-width="1.5" fill="none"/>
+    <path d="M10 12 L11.5 13.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+  
+  <!-- Brand accent -->
+  <path d="M24 8 L28 12 L24 16" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
