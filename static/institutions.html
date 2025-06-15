@@ -449,6 +449,14 @@
             document.getElementById('logout-btn').addEventListener('click', logout);
         });
 
+        // Event delegation for modal buttons
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.id === 'view-account-btn') {
+                console.log('View Account button clicked via delegation');
+                handleViewAccount(e);
+            }
+        });
+
         function showInstitutionLogin() {
             const modal = document.getElementById('login-modal');
             modal.classList.remove('hidden');
@@ -458,10 +466,15 @@
             
             // Add form submission handler
             const form = document.getElementById('institution-login-form');
+            form.removeEventListener('submit', handleInstitutionLogin); // Remove existing listener
             form.addEventListener('submit', handleInstitutionLogin);
             
             // Add view account handler
-            document.getElementById('view-account-btn').addEventListener('click', handleViewAccount);
+            const viewAccountBtn = document.getElementById('view-account-btn');
+            if (viewAccountBtn) {
+                viewAccountBtn.removeEventListener('click', handleViewAccount); // Remove existing listener
+                viewAccountBtn.addEventListener('click', handleViewAccount);
+            }
         }
 
         async function loadInstitutions() {
@@ -496,10 +509,13 @@
         }
 
         async function handleViewAccount(e) {
+            console.log('View Account button clicked'); // Debug log
             e.preventDefault();
             
             const apiKeyInput = document.getElementById('api-key-input');
-            const apiKey = apiKeyInput.value.trim();
+            const apiKey = apiKeyInput ? apiKeyInput.value.trim() : '';
+            
+            console.log('API Key entered:', apiKey ? 'Present' : 'Missing'); // Debug log
             
             if (!apiKey) {
                 showToast('Please enter your API key to view account details', 'error');
