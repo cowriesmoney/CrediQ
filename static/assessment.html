@@ -2173,7 +2173,83 @@
             
             try {
                 showLoadingModal(true);
-                console.log('Sending request to calculate score...');
+                console.log('Checking payment eligibility...');
+                
+                // First, check if payment is required
+                const eligibilityResponse = await fetch('/api/check-score-eligibility', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (eligibilityResponse.ok) {
+                    const eligibilityResult = await eligibilityResponse.json();
+                    console.log('Eligibility check result:', eligibilityResult);
+                    
+                    if (eligibilityResult.payment_required) {
+                        // Payment required - redirect to Flutterwave
+                        showLoadingModal(false);
+                        await handlePaymentFlow(data);
+                        return;
+                    } else {
+                        // Free score available - proceed with calculation
+                        console.log('Free score available, calculating...');
+                        await generateCreditScore(data);
+                        return;
+                    }
+                } else {
+                    throw new Error('Failed to check eligibility');
+                }
+            } catch (error) {
+                console.error('Error in form submission:', error);
+                showLoadingModal(false);
+                showToast('An error occurred. Please try again.', 'error');
+                isSubmitting = false;
+            }
+        }
+        
+        async function handlePaymentFlow(formData) {
+            try {
+                console.log('Initiating payment flow...');
+                
+                // Store form data for later use
+                sessionStorage.setItem('pendingAssessmentData', JSON.stringify(formData));
+                
+                // Initiate payment
+                const paymentResponse = await fetch('/api/initiate-payment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        amount: 500.0,
+                        currency: 'XAF',
+                        purpose: 'credit_score'
+                    })
+                });
+                
+                if (paymentResponse.ok) {
+                    const paymentResult = await paymentResponse.json();
+                    console.log('Payment initiated:', paymentResult);
+                    
+                    // Show payment modal with Flutterwave details
+                    showPaymentModal(paymentResult);
+                } else {
+                    throw new Error('Failed to initiate payment');
+                }
+            } catch (error) {
+                console.error('Payment flow error:', error);
+                showToast('Payment initiation failed. Please try again.', 'error');
+                isSubmitting = false;
+            }
+        }
+        
+        async function generateCreditScore(data) {
+            try {
+                console.log('Generating credit score...');
                 
                 const response = await fetch('/api/calculate-score', {
                     method: 'POST',
@@ -2260,6 +2336,87 @@
             });
             
             console.log('Form reset complete');
+        }
+
+        function showPaymentModal(paymentData) {
+            const modal = document.createElement('div');
+            modal.id = 'payment-modal';
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-lg max-w-md w-full p-6 text-center">
+                    <div class="mb-6">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-credit-card text-blue-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">Payment Required</h3>
+                        <p class="text-gray-600">Your first credit score was free! Additional scores cost 500 XAF.</p>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-600">Amount:</span>
+                            <span class="font-bold text-lg">500 XAF</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Payment Methods:</span>
+                            <div class="flex gap-2">
+                                <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">MTN Mobile Money</span>
+                                <span class="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded">Orange Money</span>
+                                <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">Card</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <button onclick="proceedToPayment('${paymentData.checkout_url}')" 
+                                class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-200 font-medium">
+                            Pay with Mobile Money / Card
+                        </button>
+                        <button onclick="closePaymentModal()" 
+                                class="w-full bg-gray-300 text-gray-700 py-3 px-4 rounded-lg hover:bg-gray-400 transition duration-200">
+                            Cancel
+                        </button>
+                    </div>
+                    
+                    <div class="mt-4 text-xs text-gray-500">
+                        <p>Secure payment powered by Flutterwave</p>
+                        <p>Transaction ID: ${paymentData.tx_ref}</p>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+        
+        function proceedToPayment(checkoutUrl) {
+            // Redirect to Flutterwave payment page
+            window.location.href = checkoutUrl;
+        }
+        
+        function closePaymentModal() {
+            const modal = document.getElementById('payment-modal');
+            if (modal) {
+                modal.remove();
+            }
+            isSubmitting = false;
+        }
+        
+        // Handle returning from payment
+        function checkForPendingAssessment() {
+            const pendingData = sessionStorage.getItem('pendingAssessmentData');
+            const urlParams = new URLSearchParams(window.location.search);
+            const paymentStatus = urlParams.get('payment_status');
+            
+            if (pendingData && paymentStatus === 'success') {
+                // Payment was successful, generate the credit score
+                const formData = JSON.parse(pendingData);
+                sessionStorage.removeItem('pendingAssessmentData');
+                
+                showToast('Payment successful! Generating your credit score...', 'success');
+                setTimeout(() => {
+                    generateCreditScore(formData);
+                }, 1000);
+            }
         }
 
         function toggleMobileMenu() {

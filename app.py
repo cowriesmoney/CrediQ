@@ -217,14 +217,30 @@ class Payment(Base):
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
     completed_at = Column(DateTime, nullable=True)
     
-    # Relationship
-    user = relationship("User", back_populates="payments")
-    
     responded_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
     
     # Relationships
     user = relationship("User", backref="consent_requests")
+
+class Payment(Base):
+    __tablename__ = "payments"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    tx_ref = Column(String(100), unique=True, nullable=False, index=True)
+    flw_ref = Column(String(100), nullable=True, index=True)
+    amount = Column(Float, nullable=False)
+    currency = Column(String(10), default="XAF", nullable=False)
+    purpose = Column(String(50), nullable=False)  # 'credit_score', 'premium_access'
+    status = Column(String(20), default="pending", nullable=False, index=True)  # pending, success, failed, cancelled
+    payment_method = Column(String(50), nullable=True)  # mobile_money, card, bank_transfer
+    payment_metadata = Column(Text, nullable=True)  # JSON string with additional data
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    completed_at = Column(DateTime, nullable=True)
+    
+    # Relationship
+    user = relationship("User", back_populates="payments")
 
 class ConsentResponse(Base):
     __tablename__ = "consent_responses"
@@ -2581,6 +2597,219 @@ async def admin_get_consent_stats(
     except Exception as e:
         logger.error(f"Error getting consent stats: {e}")
         raise HTTPException(status_code=500, detail="Failed to get consent statistics")
+
+# Mobile Money Payment Endpoints for Flutterwave Integration
+@app.post("/api/check-score-eligibility")
+async def check_score_eligibility(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Check if user needs to pay for credit score or can get free score"""
+    try:
+        # Check if user has already used their free score
+        if current_user.free_score_used:
+            # User needs to pay 500 XAF for subsequent scores
+            return PaymentResponse(
+                payment_required=True,
+                amount=500.0,
+                currency="XAF",
+                message="Payment required for additional credit score assessment"
+            )
+        else:
+            # Mark free score as used and allow free assessment
+            current_user.free_score_used = True
+            db.commit()
+            
+            return PaymentResponse(
+                payment_required=False,
+                message="Free credit score assessment available"
+            )
+            
+    except Exception as e:
+        logger.error(f"Error checking score eligibility: {e}")
+        raise HTTPException(status_code=500, detail="Failed to check score eligibility")
+
+@app.post("/api/initiate-payment")
+async def initiate_payment(
+    payment_request: PaymentRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Initiate Flutterwave payment for credit score"""
+    try:
+        # Generate unique transaction reference
+        tx_ref = generate_tx_ref()
+        
+        # Create payment record
+        payment = Payment(
+            user_id=current_user.id,
+            tx_ref=tx_ref,
+            amount=payment_request.amount,
+            currency=payment_request.currency,
+            purpose=payment_request.purpose,
+            payment_metadata=json.dumps({
+                "user_email": current_user.email,
+                "user_phone": current_user.phone_number or "+237000000000",
+                "initiated_at": datetime.utcnow().isoformat()
+            })
+        )
+        
+        db.add(payment)
+        db.commit()
+        
+        # Create Flutterwave payment URL
+        checkout_url = create_flutterwave_payment_url(
+            amount=payment_request.amount,
+            user_email=current_user.email,
+            user_phone=current_user.phone_number or "+237000000000",
+            tx_ref=tx_ref
+        )
+        
+        return PaymentResponse(
+            payment_required=True,
+            amount=payment_request.amount,
+            currency=payment_request.currency,
+            checkout_url=checkout_url,
+            tx_ref=tx_ref,
+            message="Payment initiated successfully. Complete payment via Mobile Money or card."
+        )
+        
+    except Exception as e:
+        logger.error(f"Error initiating payment: {e}")
+        raise HTTPException(status_code=500, detail="Failed to initiate payment")
+
+@app.get("/payment-callback")
+async def payment_callback(
+    request: Request,
+    status: str = None,
+    tx_ref: str = None,
+    transaction_id: str = None,
+    db: Session = Depends(get_db)
+):
+    """Handle Flutterwave payment callback"""
+    try:
+        if not tx_ref:
+            return HTMLResponse("""
+                <html><body>
+                <div style="text-align: center; margin-top: 50px;">
+                    <h2>Payment Error</h2>
+                    <p>Invalid payment reference. Please try again.</p>
+                    <a href="/dashboard" style="color: #3b82f6;">Return to Dashboard</a>
+                </div>
+                </body></html>
+            """)
+        
+        # Find payment record
+        payment = db.query(Payment).filter(Payment.tx_ref == tx_ref).first()
+        if not payment:
+            return HTMLResponse("""
+                <html><body>
+                <div style="text-align: center; margin-top: 50px;">
+                    <h2>Payment Not Found</h2>
+                    <p>Payment record not found. Please contact support.</p>
+                    <a href="/dashboard" style="color: #3b82f6;">Return to Dashboard</a>
+                </div>
+                </body></html>
+            """)
+        
+        # Verify payment with Flutterwave
+        verification_result = verify_flutterwave_payment(tx_ref)
+        
+        if (verification_result.get("status") == "success" and 
+            verification_result.get("data", {}).get("status") == "successful"):
+            
+            # Update payment status
+            payment.status = "success"
+            payment.flw_ref = verification_result.get("data", {}).get("flw_ref")
+            payment.payment_method = verification_result.get("data", {}).get("payment_type", "unknown")
+            payment.completed_at = datetime.utcnow()
+            db.commit()
+            
+            return HTMLResponse("""
+                <html><body>
+                <div style="text-align: center; margin-top: 50px; font-family: Arial, sans-serif;">
+                    <div style="background: #10b981; color: white; padding: 20px; border-radius: 10px; display: inline-block;">
+                        <h2 style="margin: 0;">Payment Successful! ✓</h2>
+                        <p style="margin: 10px 0 0 0;">Your payment of 500 XAF has been processed successfully.</p>
+                    </div>
+                    <div style="margin-top: 30px;">
+                        <p>You can now proceed to generate your credit score.</p>
+                        <a href="/assessment" style="background: #3b82f6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block; margin-top: 10px;">
+                            Get Credit Score
+                        </a>
+                        <br><br>
+                        <a href="/dashboard" style="color: #3b82f6;">Return to Dashboard</a>
+                    </div>
+                </div>
+                </body></html>
+            """)
+        else:
+            # Payment failed
+            payment.status = "failed"
+            payment.completed_at = datetime.utcnow()
+            db.commit()
+            
+            return HTMLResponse("""
+                <html><body>
+                <div style="text-align: center; margin-top: 50px; font-family: Arial, sans-serif;">
+                    <div style="background: #ef4444; color: white; padding: 20px; border-radius: 10px; display: inline-block;">
+                        <h2 style="margin: 0;">Payment Failed ✗</h2>
+                        <p style="margin: 10px 0 0 0;">Your payment could not be processed. Please try again.</p>
+                    </div>
+                    <div style="margin-top: 30px;">
+                        <a href="/assessment" style="background: #3b82f6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block; margin-top: 10px;">
+                            Try Again
+                        </a>
+                        <br><br>
+                        <a href="/dashboard" style="color: #3b82f6;">Return to Dashboard</a>
+                    </div>
+                </div>
+                </body></html>
+            """)
+            
+    except Exception as e:
+        logger.error(f"Error in payment callback: {e}")
+        return HTMLResponse("""
+            <html><body>
+            <div style="text-align: center; margin-top: 50px;">
+                <h2>Payment Processing Error</h2>
+                <p>There was an error processing your payment. Please contact support.</p>
+                <a href="/dashboard" style="color: #3b82f6;">Return to Dashboard</a>
+            </div>
+            </body></html>
+        """)
+
+@app.get("/api/payment-status/{tx_ref}")
+async def get_payment_status(
+    tx_ref: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Check payment status for a transaction"""
+    try:
+        payment = db.query(Payment).filter(
+            Payment.tx_ref == tx_ref,
+            Payment.user_id == current_user.id
+        ).first()
+        
+        if not payment:
+            raise HTTPException(status_code=404, detail="Payment not found")
+        
+        return {
+            "tx_ref": payment.tx_ref,
+            "amount": payment.amount,
+            "currency": payment.currency,
+            "status": payment.status,
+            "payment_method": payment.payment_method,
+            "created_at": payment.created_at.isoformat(),
+            "completed_at": payment.completed_at.isoformat() if payment.completed_at else None
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting payment status: {e}")
+        raise HTTPException(status_code=500, detail="Failed to get payment status")
 
 if __name__ == "__main__":
     import uvicorn
