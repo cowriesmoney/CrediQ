@@ -392,13 +392,17 @@ def generate_tx_ref() -> str:
     return f"CREDIQ_{uuid.uuid4().hex[:16].upper()}"
 
 def create_flutterwave_payment_url(amount: float, user_email: str, user_phone: str, tx_ref: str) -> str:
-    """Create Flutterwave payment URL for Mobile Money"""
+    """Create Flutterwave payment URL for Mobile Money - LIVE MODE"""
     flutterwave_public_key = os.getenv("FLUTTERWAVE_PUBLIC_KEY")
     
     if not flutterwave_public_key:
         raise ValueError("FLUTTERWAVE_PUBLIC_KEY not configured")
     
-    # Get the current domain for redirect
+    # Ensure we're using live mode API
+    if flutterwave_public_key.startswith("FLWPUBK_TEST"):
+        logger.warning("Using test keys - switch to live keys for production")
+    
+    # Get the current domain for redirect (production ready)
     redirect_url = f"{os.getenv('REPLIT_DEV_DOMAIN', 'https://crediq.kangfintechsolutions.com')}/payment-callback"
     
     # Create Flutterwave Standard payment
@@ -430,10 +434,12 @@ def create_flutterwave_payment_url(amount: float, user_email: str, user_phone: s
             }
         }
         
+        # Use live Flutterwave API endpoint
         response = requests.post(
             "https://api.flutterwave.com/v3/payments",
             headers=headers,
-            json=payload
+            json=payload,
+            timeout=30  # Production timeout
         )
         
         if response.status_code == 200:
@@ -467,21 +473,25 @@ def create_flutterwave_payment_url(amount: float, user_email: str, user_phone: s
     return f"https://checkout.flutterwave.com/v3/hosted/pay?{query_string}"
 
 def verify_flutterwave_payment(tx_ref: str) -> dict:
-    """Verify payment with Flutterwave API"""
+    """Verify payment with Flutterwave API - LIVE MODE"""
     flutterwave_secret_key = os.getenv("FLUTTERWAVE_SECRET_KEY")
     
     if not flutterwave_secret_key:
         return {"status": "error", "message": "FLUTTERWAVE_SECRET_KEY not configured"}
     
+    # Ensure we're using live mode API
+    if flutterwave_secret_key.startswith("FLWSECK_TEST"):
+        logger.warning("Using test secret key - switch to live keys for production")
+    
     try:
-        # Verify payment with Flutterwave API
+        # Verify payment with Flutterwave LIVE API
         url = f"https://api.flutterwave.com/v3/transactions/{tx_ref}/verify"
         headers = {
             "Authorization": f"Bearer {flutterwave_secret_key}",
             "Content-Type": "application/json"
         }
         
-        response = requests.get(url, headers=headers)
+        response = requests.get(url, headers=headers, timeout=30)  # Production timeout
         
         if response.status_code == 200:
             result = response.json()
