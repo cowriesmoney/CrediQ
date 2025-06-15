@@ -25,6 +25,14 @@ from jose import JWTError, jwt
 import secrets
 import uuid
 import hashlib
+import csv
+import io
+from reportlab.lib.pagesizes import letter, A4
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib import colors
+from reportlab.lib.units import inch
+from fastapi.responses import StreamingResponse
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -265,6 +273,8 @@ class AdminStats(BaseModel):
     active_apis: int
     pending_approvals: int
     api_calls_today: int
+    total_users: int = 0
+    total_scores: int = 0
 
 # Utility Functions
 def get_password_hash(password: str) -> str:
@@ -1354,17 +1364,22 @@ async def get_admin_stats(
     total_institutions = db.query(InstitutionAccess).count()
     active_apis = db.query(InstitutionAccess).filter(InstitutionAccess.is_active == True).count()
     
-    # Calculate today's API calls
+    # Calculate today's API calls and user/score counts
     today = datetime.utcnow().date()
     api_calls_today = db.query(InstitutionVerification).filter(
         InstitutionVerification.timestamp >= today
     ).count()
     
+    total_users = db.query(User).count()
+    total_scores = db.query(CreditScore).count()
+    
     return AdminStats(
         total_institutions=total_institutions,
         active_apis=active_apis,
-        pending_approvals=0,  # No approval workflow currently
-        api_calls_today=api_calls_today
+        pending_approvals=0,
+        api_calls_today=api_calls_today,
+        total_users=total_users,
+        total_scores=total_scores
     )
 
 @app.post("/api/admin/institutions/{institution_id}/toggle")
@@ -1513,6 +1528,447 @@ async def get_institution_details(
         "last_access": institution.last_access,
         "created_at": institution.created_at
     }
+
+# User Management API Endpoints
+@app.get("/api/admin/users")
+async def get_users(
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Get all users with score counts"""
+    try:
+        users_query = db.query(User).all()
+        users_data = []
+        
+        for user in users_query:
+            score_count = db.query(CreditScore).filter(CreditScore.user_id == user.id).count()
+            users_data.append({
+                "id": user.id,
+                "username": user.username,
+                "email": user.email,
+                "full_name": user.full_name,
+                "phone_number": user.phone_number,
+                "account_number": user.account_number,
+                "is_active": user.is_active,
+                "is_admin": user.is_admin,
+                "score_count": score_count,
+                "created_at": user.created_at.isoformat() if user.created_at else None,
+                "updated_at": user.updated_at.isoformat() if user.updated_at else None
+            })
+        
+        return users_data
+    except Exception as e:
+        logger.error(f"Error fetching users: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch users")
+
+@app.post("/api/admin/users/{user_id}/toggle")
+async def toggle_user_status(
+    user_id: int,
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Toggle user active status"""
+    try:
+        user = db.query(User).filter(User.id == user_id).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        user.is_active = not user.is_active
+        user.updated_at = datetime.utcnow()
+        db.commit()
+        
+        return {
+            "status": "success",
+            "message": f"User {'activated' if user.is_active else 'deactivated'} successfully",
+            "user_id": user_id,
+            "is_active": user.is_active
+        }
+    except Exception as e:
+        logger.error(f"Error toggling user status: {e}")
+        raise HTTPException(status_code=500, detail="Failed to update user status")
+
+# Credit Score Management API Endpoints
+@app.get("/api/admin/scores")
+async def get_credit_scores(
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Get all credit scores with user information"""
+    try:
+        scores_query = db.query(CreditScore, User).join(User, CreditScore.user_id == User.id).all()
+        scores_data = []
+        
+        for score, user in scores_query:
+            scores_data.append({
+                "id": score.id,
+                "user_id": score.user_id,
+                "username": user.username,
+                "account_number": user.account_number,
+                "score": score.score,
+                "category": score.category,
+                "monthly_income": score.monthly_income,
+                "loan_repayment_history": score.loan_repayment_history,
+                "mobile_money_usage": score.mobile_money_usage,
+                "utility_bill_consistency": score.utility_bill_consistency,
+                "region": score.region,
+                "urban_rural": score.urban_rural,
+                "savings_account": score.savings_account,
+                "business_ownership": score.business_ownership,
+                "breakdown": score.breakdown,
+                "recommendations": score.recommendations,
+                "created_at": score.created_at.isoformat() if score.created_at else None
+            })
+        
+        return scores_data
+    except Exception as e:
+        logger.error(f"Error fetching credit scores: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch credit scores")
+
+@app.get("/api/admin/scores/{score_id}/report")
+async def download_score_report(
+    score_id: int,
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Generate and download PDF report for a specific credit score"""
+    try:
+        score_query = db.query(CreditScore, User).join(User, CreditScore.user_id == User.id).filter(CreditScore.id == score_id).first()
+        
+        if not score_query:
+            raise HTTPException(status_code=404, detail="Credit score not found")
+        
+        score, user = score_query
+        
+        # Create PDF in memory
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=A4)
+        styles = getSampleStyleSheet()
+        story = []
+        
+        # Title
+        title = Paragraph("CrediQ Credit Score Report", styles['Title'])
+        story.append(title)
+        story.append(Spacer(1, 12))
+        
+        # User Information
+        user_info = [
+            ['User Information', ''],
+            ['Username:', user.username],
+            ['Account Number:', user.account_number],
+            ['Email:', user.email],
+            ['Full Name:', user.full_name or 'Not provided'],
+            ['Phone:', user.phone_number or 'Not provided']
+        ]
+        
+        user_table = Table(user_info, colWidths=[2*inch, 4*inch])
+        user_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 14),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black)
+        ]))
+        story.append(user_table)
+        story.append(Spacer(1, 12))
+        
+        # Credit Score Information
+        score_info = [
+            ['Credit Score Details', ''],
+            ['Score:', str(score.score)],
+            ['Category:', score.category],
+            ['Monthly Income:', f"{score.monthly_income:,.0f} XAF"],
+            ['Region:', score.region or 'Not specified'],
+            ['Assessment Date:', score.created_at.strftime("%Y-%m-%d %H:%M:%S") if score.created_at else 'Unknown']
+        ]
+        
+        score_table = Table(score_info, colWidths=[2*inch, 4*inch])
+        score_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.blue),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 14),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.lightblue),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black)
+        ]))
+        story.append(score_table)
+        story.append(Spacer(1, 12))
+        
+        # Score Breakdown
+        try:
+            breakdown = json.loads(score.breakdown) if score.breakdown else {}
+            breakdown_data = [['Score Breakdown', 'Value']]
+            for key, value in breakdown.items():
+                breakdown_data.append([key.replace('_', ' ').title(), str(value)])
+            
+            breakdown_table = Table(breakdown_data, colWidths=[3*inch, 3*inch])
+            breakdown_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.green),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, 0), 14),
+                ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                ('BACKGROUND', (0, 1), (-1, -1), colors.lightgreen),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black)
+            ]))
+            story.append(breakdown_table)
+        except json.JSONDecodeError:
+            story.append(Paragraph("Score breakdown data unavailable", styles['Normal']))
+        
+        story.append(Spacer(1, 12))
+        
+        # Recommendations
+        try:
+            recommendations = json.loads(score.recommendations) if score.recommendations else []
+            story.append(Paragraph("Recommendations:", styles['Heading2']))
+            for i, rec in enumerate(recommendations, 1):
+                story.append(Paragraph(f"{i}. {rec}", styles['Normal']))
+                story.append(Spacer(1, 6))
+        except json.JSONDecodeError:
+            story.append(Paragraph("Recommendations data unavailable", styles['Normal']))
+        
+        # Footer
+        story.append(Spacer(1, 24))
+        footer = Paragraph(f"Generated by CrediQ Admin Portal on {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC", styles['Normal'])
+        story.append(footer)
+        
+        doc.build(story)
+        buffer.seek(0)
+        
+        return StreamingResponse(
+            io.BytesIO(buffer.read()),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename=credit_score_report_{score_id}.pdf"}
+        )
+    except Exception as e:
+        logger.error(f"Error generating PDF report: {e}")
+        raise HTTPException(status_code=500, detail="Failed to generate PDF report")
+
+# Export Functions
+@app.get("/api/admin/export/users/csv")
+async def export_users_csv(
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Export all users to CSV format"""
+    try:
+        users = db.query(User).all()
+        
+        output = io.StringIO()
+        writer = csv.writer(output)
+        
+        # CSV Headers
+        writer.writerow([
+            'ID', 'Username', 'Email', 'Full Name', 'Phone Number', 
+            'Account Number', 'Is Active', 'Is Admin', 'Created At', 'Updated At'
+        ])
+        
+        # CSV Data
+        for user in users:
+            writer.writerow([
+                user.id,
+                user.username,
+                user.email,
+                user.full_name or '',
+                user.phone_number or '',
+                user.account_number,
+                'Yes' if user.is_active else 'No',
+                'Yes' if user.is_admin else 'No',
+                user.created_at.strftime('%Y-%m-%d %H:%M:%S') if user.created_at else '',
+                user.updated_at.strftime('%Y-%m-%d %H:%M:%S') if user.updated_at else ''
+            ])
+        
+        output.seek(0)
+        
+        return StreamingResponse(
+            io.StringIO(output.getvalue()),
+            media_type="text/csv",
+            headers={"Content-Disposition": f"attachment; filename=crediq_users_{datetime.utcnow().strftime('%Y%m%d')}.csv"}
+        )
+    except Exception as e:
+        logger.error(f"Error exporting users CSV: {e}")
+        raise HTTPException(status_code=500, detail="Failed to export users to CSV")
+
+@app.get("/api/admin/export/users/pdf")
+async def export_users_pdf(
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Export all users to PDF format"""
+    try:
+        users = db.query(User).all()
+        
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=A4)
+        styles = getSampleStyleSheet()
+        story = []
+        
+        # Title
+        title = Paragraph("CrediQ Users Report", styles['Title'])
+        story.append(title)
+        story.append(Spacer(1, 12))
+        
+        # Summary
+        summary = Paragraph(f"Total Users: {len(users)} | Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC", styles['Normal'])
+        story.append(summary)
+        story.append(Spacer(1, 12))
+        
+        # Users table
+        table_data = [['Username', 'Email', 'Account Number', 'Status', 'Created']]
+        
+        for user in users:
+            table_data.append([
+                user.username,
+                user.email,
+                user.account_number,
+                'Active' if user.is_active else 'Inactive',
+                user.created_at.strftime('%Y-%m-%d') if user.created_at else 'Unknown'
+            ])
+        
+        table = Table(table_data, colWidths=[1.5*inch, 2*inch, 1.5*inch, 1*inch, 1*inch])
+        table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 10),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('FONTSIZE', (0, 1), (-1, -1), 8)
+        ]))
+        story.append(table)
+        
+        doc.build(story)
+        buffer.seek(0)
+        
+        return StreamingResponse(
+            io.BytesIO(buffer.read()),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename=crediq_users_{datetime.utcnow().strftime('%Y%m%d')}.pdf"}
+        )
+    except Exception as e:
+        logger.error(f"Error exporting users PDF: {e}")
+        raise HTTPException(status_code=500, detail="Failed to export users to PDF")
+
+@app.get("/api/admin/export/scores/csv")
+async def export_scores_csv(
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Export all credit scores to CSV format"""
+    try:
+        scores_query = db.query(CreditScore, User).join(User, CreditScore.user_id == User.id).all()
+        
+        output = io.StringIO()
+        writer = csv.writer(output)
+        
+        # CSV Headers
+        writer.writerow([
+            'Score ID', 'Username', 'Account Number', 'Score', 'Category', 
+            'Monthly Income', 'Loan History', 'Mobile Money Usage', 'Region', 
+            'Urban/Rural', 'Savings Account', 'Business Owner', 'Created At'
+        ])
+        
+        # CSV Data
+        for score, user in scores_query:
+            writer.writerow([
+                score.id,
+                user.username,
+                user.account_number,
+                score.score,
+                score.category,
+                score.monthly_income,
+                score.loan_repayment_history,
+                score.mobile_money_usage,
+                score.region or '',
+                score.urban_rural or '',
+                'Yes' if score.savings_account else 'No',
+                'Yes' if score.business_ownership else 'No',
+                score.created_at.strftime('%Y-%m-%d %H:%M:%S') if score.created_at else ''
+            ])
+        
+        output.seek(0)
+        
+        return StreamingResponse(
+            io.StringIO(output.getvalue()),
+            media_type="text/csv",
+            headers={"Content-Disposition": f"attachment; filename=crediq_scores_{datetime.utcnow().strftime('%Y%m%d')}.csv"}
+        )
+    except Exception as e:
+        logger.error(f"Error exporting scores CSV: {e}")
+        raise HTTPException(status_code=500, detail="Failed to export scores to CSV")
+
+@app.get("/api/admin/export/scores/pdf")
+async def export_scores_pdf(
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Export all credit scores to PDF format"""
+    try:
+        scores_query = db.query(CreditScore, User).join(User, CreditScore.user_id == User.id).all()
+        
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=A4)
+        styles = getSampleStyleSheet()
+        story = []
+        
+        # Title
+        title = Paragraph("CrediQ Credit Scores Report", styles['Title'])
+        story.append(title)
+        story.append(Spacer(1, 12))
+        
+        # Summary
+        total_scores = len(scores_query)
+        avg_score = sum(score.score for score, _ in scores_query) / total_scores if total_scores > 0 else 0
+        summary = Paragraph(f"Total Scores: {total_scores} | Average Score: {avg_score:.0f} | Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC", styles['Normal'])
+        story.append(summary)
+        story.append(Spacer(1, 12))
+        
+        # Scores table
+        table_data = [['Username', 'Account', 'Score', 'Category', 'Income (XAF)', 'Region', 'Date']]
+        
+        for score, user in scores_query:
+            table_data.append([
+                user.username,
+                user.account_number[-8:] + '...',  # Show last 8 characters
+                str(score.score),
+                score.category,
+                f"{score.monthly_income:,.0f}",
+                score.region or 'N/A',
+                score.created_at.strftime('%Y-%m-%d') if score.created_at else 'Unknown'
+            ])
+        
+        table = Table(table_data, colWidths=[1*inch, 1*inch, 0.7*inch, 1*inch, 1*inch, 1*inch, 1*inch])
+        table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 9),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('FONTSIZE', (0, 1), (-1, -1), 7)
+        ]))
+        story.append(table)
+        
+        doc.build(story)
+        buffer.seek(0)
+        
+        return StreamingResponse(
+            io.BytesIO(buffer.read()),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename=crediq_scores_{datetime.utcnow().strftime('%Y%m%d')}.pdf"}
+        )
+    except Exception as e:
+        logger.error(f"Error exporting scores PDF: {e}")
+        raise HTTPException(status_code=500, detail="Failed to export scores to PDF")
 
 if __name__ == "__main__":
     import uvicorn
