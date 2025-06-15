@@ -1456,23 +1456,17 @@ async def recover_api_key(
         institution.api_key_hash = new_api_key_hash
         institution.last_access = datetime.utcnow()
         
-        # Log the recovery for audit purposes
-        client_ip = request.client.host if request.client else "unknown"
-        log_institution_verification(
-            recovery_data.institution_id,
-            "API_KEY_RECOVERY",
-            f"api_key_recovery_{recovery_data.reason}",
-            "security_verification",
-            {
-                "action": "api_key_regenerated",
-                "reason": recovery_data.reason,
-                "contact_email": recovery_data.contact_email,
-                "timestamp": datetime.utcnow().isoformat(),
-                "new_key_preview": get_api_key_preview(new_api_key)
-            },
-            client_ip,
-            db
+        # Log the recovery in audit logs table directly for BEAC compliance
+        audit_log = AuditLog(
+            user_id=None,
+            action="api_key_recovery",
+            resource=f"institution_{recovery_data.institution_id}",
+            details=f"API key regenerated - Reason: {recovery_data.reason}, Email: {recovery_data.contact_email}",
+            ip_address=request.client.host if request.client else "unknown",
+            user_agent=request.headers.get("user-agent", "unknown"),
+            timestamp=datetime.utcnow()
         )
+        db.add(audit_log)
         
         db.commit()
         
