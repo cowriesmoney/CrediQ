@@ -336,7 +336,7 @@
             submitButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Submitting Application...';
 
             try {
-                // Simulate API call to submit institution registration
+                // Submit institution registration to backend
                 const response = await fetch('/api/institution/register', {
                     method: 'POST',
                     headers: {
@@ -350,11 +350,16 @@
                     showApplicationStatus(result);
                     showToast('Application submitted successfully!', 'success');
                 } else {
-                    throw new Error('Submission failed');
+                    const errorData = await response.json().catch(() => ({}));
+                    const errorMessage = errorData.detail || `Server error: ${response.status}`;
+                    throw new Error(errorMessage);
                 }
             } catch (error) {
                 console.error('Submission error:', error);
-                showToast('Error submitting application. Please try again.', 'error');
+                const errorMessage = error.message.includes('fetch') 
+                    ? 'Network error. Please check your connection and try again.'
+                    : error.message || 'Error submitting application. Please try again.';
+                showToast(errorMessage, 'error');
             } finally {
                 submitButton.disabled = false;
                 submitButton.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>Submit Registration Application';
@@ -396,34 +401,23 @@
             statusSection.classList.remove('hidden');
             
             // Populate status information
-            document.getElementById('application-id').textContent = result.application_id || 'INST-' + Date.now();
+            document.getElementById('application-id').textContent = result.application_id;
             document.getElementById('submission-date').textContent = new Date().toLocaleDateString();
             
-            // For demo purposes, simulate approval after a few seconds
-            setTimeout(() => {
-                simulateApproval();
-            }, 3000);
-        }
-
-        function simulateApproval() {
-            // Update status
+            // Show immediate approval and API key
             document.getElementById('application-status').textContent = 'Approved';
             document.getElementById('application-status').className = 'status-approved';
             
-            // Show API key section
+            // Show API key section immediately
             setTimeout(() => {
                 document.getElementById('status-section').classList.add('hidden');
                 document.getElementById('api-key-section').classList.remove('hidden');
                 
-                // Generate demo API key
-                const timestamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-                const randomSuffix = Math.random().toString(36).substring(2, 8).toUpperCase();
-                const apiKey = `CREDIQ_${document.getElementById('institution-name').value.replace(/\s+/g, '_').toUpperCase()}_${timestamp}_${randomSuffix}`;
+                // Display the actual API key from backend
+                document.getElementById('generated-api-key').textContent = result.api_key;
                 
-                document.getElementById('generated-api-key').textContent = apiKey;
-                
-                showToast('API key generated successfully!', 'success');
-            }, 2000);
+                showToast('Institution registered successfully! API key generated.', 'success');
+            }, 1500);
         }
 
         function showToast(message, type = 'info') {
