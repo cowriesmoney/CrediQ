@@ -1618,6 +1618,30 @@ async def register_institution(
         ]
     }
 
+# Public Institutions API
+@app.get("/api/institutions/list")
+async def get_registered_institutions():
+    """Get list of registered institutions for authentication form"""
+    db = next(get_db())
+    try:
+        institutions = db.query(InstitutionAccess).filter(
+            InstitutionAccess.is_active == True
+        ).all()
+        
+        return {
+            "status": "success",
+            "institutions": [
+                {
+                    "institution_id": inst.institution_id,
+                    "institution_name": inst.institution_name,
+                    "is_active": inst.is_active
+                }
+                for inst in institutions
+            ]
+        }
+    finally:
+        db.close()
+
 # Admin Portal Endpoints
 @app.get("/admin")
 async def admin_page():

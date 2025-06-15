@@ -364,50 +364,111 @@
     </div>
 
     <!-- Institution Login Modal -->
-    <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
-            <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center">Institution Authentication</h2>
-            
-            <form id="institution-login-form" class="space-y-4">
-                <div>
-                    <label for="institution-select" class="block text-sm font-medium text-gray-700 mb-2">Select Institution</label>
-                    <select id="institution-select" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                        <option value="">Loading institutions...</option>
-                    </select>
-                </div>
-                
-                <div>
-                    <label for="api-key-input" class="block text-sm font-medium text-gray-700 mb-2">API Key</label>
-                    <input type="password" id="api-key-input" required 
-                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                           placeholder="Enter your institution API key">
-                </div>
-                
-                <div class="bg-blue-50 p-4 rounded-lg">
-                    <h3 class="font-semibold text-blue-900 mb-2">API Key Information</h3>
-                    <p class="text-sm text-blue-700 mb-2">Enter your institution's API key provided by CrediQ administrators.</p>
-                    <div class="text-xs text-blue-600 space-y-1">
-                        <div><strong>Format:</strong> crediq_api_[32-character-hash]</div>
-                        <div><strong>Need API access?</strong> 
-                            <a href="/institution-registration" class="text-blue-800 underline hover:text-blue-900 font-medium">
-                                Apply for registration
-                            </a>
-                        </div>
+    <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-screen overflow-y-auto">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6 rounded-t-2xl">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold mb-1">Institution Portal</h2>
+                        <p class="text-blue-100 text-sm">Secure Credit Verification Access</p>
+                    </div>
+                    <div class="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-university text-xl"></i>
                     </div>
                 </div>
-                
-                <div class="flex space-x-2">
-                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
-                        Authenticate
-                    </button>
-                    <button type="button" id="view-account-btn" class="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
-                        View Account
-                    </button>
-                    <button type="button" id="recover-key-btn" class="flex-1 bg-yellow-600 text-white py-2 px-4 rounded-lg hover:bg-yellow-700 transition-colors">
-                        Recover Key
-                    </button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="p-6">
+                <form id="institution-login-form" class="space-y-6">
+                    <!-- Institution Selection -->
+                    <div>
+                        <label for="institution-select" class="block text-sm font-semibold text-gray-700 mb-3">
+                            <i class="fas fa-building mr-2 text-blue-600"></i>Select Your Institution
+                        </label>
+                        <div class="relative">
+                            <select id="institution-select" required 
+                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 appearance-none bg-white">
+                                <option value="">Loading institutions...</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                                <i class="fas fa-chevron-down text-gray-400"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">Select your registered financial institution</p>
+                    </div>
+                    
+                    <!-- API Key Input -->
+                    <div>
+                        <label for="api-key-input" class="block text-sm font-semibold text-gray-700 mb-3">
+                            <i class="fas fa-key mr-2 text-green-600"></i>API Authentication Key
+                        </label>
+                        <div class="relative">
+                            <input type="password" id="api-key-input" required 
+                                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                                   placeholder="crediq_api_xxxxxxxxxx...">
+                            <button type="button" id="toggle-password" class="absolute inset-y-0 right-0 px-3 flex items-center">
+                                <i class="fas fa-eye text-gray-400 hover:text-gray-600 transition-colors"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Information Panel -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4">
+                        <h3 class="font-semibold text-blue-900 mb-3 flex items-center">
+                            <i class="fas fa-info-circle mr-2"></i>Authentication Information
+                        </h3>
+                        <div class="space-y-2 text-sm text-blue-700">
+                            <p>• Enter your institution's secure API key from CrediQ administrators</p>
+                            <p>• API keys follow format: <code class="bg-blue-100 px-2 py-1 rounded text-xs font-mono">crediq_api_[32-chars]</code></p>
+                            <p>• Contact support for assistance: <span class="font-medium">crediq@kangfintechsolutions.com</span></p>
+                        </div>
+                        
+                        <div class="mt-4 pt-3 border-t border-blue-200">
+                            <p class="text-xs text-blue-600 mb-2">
+                                <strong>Need API access?</strong> 
+                                <a href="/institution-registration" class="text-blue-800 underline hover:text-blue-900 font-medium transition-colors">
+                                    Apply for institutional registration →
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button type="submit" class="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 px-4 rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all duration-200 font-semibold flex items-center justify-center">
+                            <i class="fas fa-sign-in-alt mr-2"></i>
+                            <span class="hidden sm:inline">Authenticate</span>
+                            <span class="sm:hidden">Login</span>
+                        </button>
+                        <button type="button" id="view-account-btn" class="bg-gradient-to-r from-green-600 to-green-700 text-white py-3 px-4 rounded-xl hover:from-green-700 hover:to-green-800 transition-all duration-200 font-semibold flex items-center justify-center">
+                            <i class="fas fa-eye mr-2"></i>
+                            <span class="hidden sm:inline">View Account</span>
+                            <span class="sm:hidden">Account</span>
+                        </button>
+                        <button type="button" id="recover-key-btn" class="bg-gradient-to-r from-yellow-600 to-yellow-700 text-white py-3 px-4 rounded-xl hover:from-yellow-700 hover:to-yellow-800 transition-all duration-200 font-semibold flex items-center justify-center">
+                            <i class="fas fa-undo mr-2"></i>
+                            <span class="hidden sm:inline">Recover Key</span>
+                            <span class="sm:hidden">Recover</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Modal Footer -->
+            <div class="bg-gray-50 px-6 py-4 rounded-b-2xl">
+                <div class="flex items-center justify-between text-xs text-gray-500">
+                    <div class="flex items-center">
+                        <i class="fas fa-shield-alt mr-1 text-green-500"></i>
+                        <span>BEAC Compliant</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-lock mr-1 text-blue-500"></i>
+                        <span>256-bit Encryption</span>
+                    </div>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
 
@@ -533,6 +594,9 @@
             // Load institutions into dropdown
             loadInstitutions();
             
+            // Setup password toggle functionality
+            setupPasswordToggle();
+            
             // Add form submission handler
             const form = document.getElementById('institution-login-form');
             form.removeEventListener('submit', handleInstitutionLogin); // Remove existing listener
@@ -547,28 +611,60 @@
         }
 
         async function loadInstitutions() {
+            const select = document.getElementById('institution-select');
+            
             try {
                 const response = await fetch('/api/institutions/list');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
                 const data = await response.json();
                 
-                const select = document.getElementById('institution-select');
+                // Clear loading option
                 select.innerHTML = '<option value="">Choose your institution...</option>';
                 
-                if (data.status === 'success' && data.institutions.length > 0) {
+                // Check if institutions exist in response
+                if (data.institutions && data.institutions.length > 0) {
                     data.institutions.forEach(institution => {
                         const option = document.createElement('option');
                         option.value = institution.institution_id;
                         option.textContent = institution.institution_name;
+                        option.dataset.active = institution.is_active;
                         select.appendChild(option);
                     });
+                    console.log(`Loaded ${data.institutions.length} institutions`);
                 } else {
-                    select.innerHTML = '<option value="">No institutions available</option>';
+                    select.innerHTML = '<option value="">No registered institutions found</option>';
+                    console.log('No institutions available');
                 }
+                
             } catch (error) {
                 console.error('Error loading institutions:', error);
-                const select = document.getElementById('institution-select');
-                select.innerHTML = '<option value="">Error loading institutions</option>';
-                showToast('Failed to load institutions', 'error');
+                select.innerHTML = '<option value="">Failed to load institutions</option>';
+                showToast('Failed to load institutions. Please try again.', 'error');
+            }
+        }
+
+        function setupPasswordToggle() {
+            const toggleButton = document.getElementById('toggle-password');
+            const passwordInput = document.getElementById('api-key-input');
+            
+            if (toggleButton && passwordInput) {
+                toggleButton.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const icon = toggleButton.querySelector('i');
+                    if (passwordInput.type === 'password') {
+                        passwordInput.type = 'text';
+                        icon.className = 'fas fa-eye-slash text-gray-400 hover:text-gray-600 transition-colors';
+                    } else {
+                        passwordInput.type = 'password';
+                        icon.className = 'fas fa-eye text-gray-400 hover:text-gray-600 transition-colors';
+                    }
+                });
             }
         }
 
