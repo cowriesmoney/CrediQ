@@ -386,11 +386,11 @@
                 </div>
                 
                 <div class="bg-blue-50 p-4 rounded-lg">
-                    <h3 class="font-semibold text-blue-900 mb-2">Demo Credentials</h3>
-                    <p class="text-sm text-blue-700 mb-2">For testing purposes:</p>
+                    <h3 class="font-semibold text-blue-900 mb-2">API Key Information</h3>
+                    <p class="text-sm text-blue-700 mb-2">Enter your institution's API key provided by CrediQ administrators.</p>
                     <div class="text-xs text-blue-600 space-y-1">
-                        <div><strong>BICEC:</strong> CREDIQ_BICEC_2025</div>
-                        <div><strong>SCB:</strong> CREDIQ_SCB_2025</div>
+                        <div><strong>Format:</strong> crediq_api_[32-character-hash]</div>
+                        <div><strong>Need API access?</strong> Contact admin portal</div>
                     </div>
                 </div>
                 
@@ -450,28 +450,57 @@
                 return;
             }
             
-            // Validate API key format and store institution info
-            const validCredentials = {
-                'BICEC': 'CREDIQ_BICEC_2025',
-                'SCB': 'CREDIQ_SCB_2025'
-            };
-            
-            if (validCredentials[institution] && validCredentials[institution] === apiKey) {
-                // Store authentication info
+            // Validate API key with backend authentication
+            try {
+                const response = await fetch('/api/v1/credit-check', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        account_number: 'CQ-20250101-0000', // Test account
+                        purpose: 'loan_application',
+                        consent_method: 'digital'
+                    })
+                });
+                
+                if (response.status === 401) {
+                    showToast('Invalid API key. Please check your credentials.', 'error');
+                    return;
+                } else if (response.status === 403) {
+                    showToast('Institution access suspended. Contact administrator.', 'error');
+                    return;
+                }
+                
+                // API key is valid, store authentication info
                 localStorage.setItem('institution_token', apiKey);
                 localStorage.setItem('institution_name', institution);
-                localStorage.setItem('institution_full_name', 
-                    institution === 'BICEC' ? 'BICEC Cameroun' : 
-                    institution === 'SCB' ? 'Standard Chartered Bank' : institution);
+                localStorage.setItem('institution_full_name', getInstitutionFullName(institution));
                 
                 institutionToken = apiKey;
                 hideInstitutionLogin();
                 initializeInstitution();
                 setupEventListeners();
                 showToast('Authentication successful!', 'success');
-            } else {
-                showToast('Invalid credentials. Please check your API key.', 'error');
+                
+            } catch (error) {
+                console.error('Authentication error:', error);
+                showToast('Authentication failed. Please try again.', 'error');
             }
+        }
+
+        function getInstitutionFullName(institution) {
+            const institutionNames = {
+                'BICEC': 'BICEC Cameroun',
+                'SCB': 'Standard Chartered Bank',
+                'UBA': 'UBA Cameroun',
+                'SGBC': 'Société Générale Cameroun',
+                'ECOBANK': 'Ecobank Cameroun',
+                'CCA': 'Crédit Communautaire d\'Afrique',
+                'AFRILAND': 'Afriland First Bank'
+            };
+            return institutionNames[institution] || institution;
         }
 
         function initializeInstitution() {

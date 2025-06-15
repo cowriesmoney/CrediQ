@@ -321,23 +321,25 @@ def get_api_key_preview(api_key: str) -> str:
 
 def authenticate_institution(api_key: str, db: Session) -> Optional[InstitutionAccess]:
     """Authenticate institution using API key"""
-    if not api_key or not api_key.startswith('CREDIQ_'):
+    if not api_key:
         return None
     
-    # First, check database for registered institutions
-    institutions = db.query(InstitutionAccess).filter(InstitutionAccess.is_active == True).all()
+    # Check database for registered institutions with new API key format
+    if api_key.startswith('crediq_api_'):
+        institutions = db.query(InstitutionAccess).filter(InstitutionAccess.is_active == True).all()
+        
+        for institution in institutions:
+            if verify_password(api_key, institution.api_key_hash):
+                return institution
     
-    for institution in institutions:
-        if verify_password(api_key, institution.api_key_hash):
-            return institution
-    
-    # Fallback to demo institutions for backward compatibility
-    demo_institutions = {
-        'CREDIQ_BICEC_2025': {
-            'institution_id': 'BICEC-CM',
-            'institution_name': 'BICEC Cameroun',
-            'daily_limit': 1000
-        },
+    # Legacy support for old demo API keys
+    elif api_key.startswith('CREDIQ_'):
+        demo_institutions = {
+            'CREDIQ_BICEC_2025': {
+                'institution_id': 'BICEC-CM',
+                'institution_name': 'BICEC Cameroun',
+                'daily_limit': 1000
+            },
         'CREDIQ_SCB_2025': {
             'institution_id': 'SCB-CM', 
             'institution_name': 'Standard Chartered Bank Cameroun',

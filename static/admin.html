@@ -3,333 +3,294 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CrediQ Admin Portal - Institution Management</title>
+    <title>Admin Portal - CrediQ</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        .gradient-bg {
+        body {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
         }
-        
-        .card-hover {
+        .admin-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(100%);
             transition: all 0.3s ease;
         }
-        
-        .card-hover:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
         }
-        
-        .api-key {
-            font-family: 'Courier New', monospace;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 4px;
-            padding: 8px;
-            word-break: break-all;
-        }
-        
-        .status-active {
-            background: #dcfce7;
-            color: #166534;
-        }
-        
-        .status-inactive {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-        
-        .status-pending {
-            background: #fef3c7;
-            color: #92400e;
-        }
+        .toast.success { background-color: #10b981; }
+        .toast.error { background-color: #ef4444; }
+        .toast.warning { background-color: #f59e0b; }
+        .toast.info { background-color: #3b82f6; }
     </style>
 </head>
-<body class="bg-gray-50">
-    <!-- Navigation -->
-    <nav class="bg-white shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
-                        <i class="fas fa-shield-alt text-white"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-xl font-bold text-gray-900">CrediQ Admin Portal</h1>
-                        <p class="text-sm text-gray-500">Institution Management System</p>
-                    </div>
-                </div>
+<body>
+    <div class="min-h-screen p-4">
+        <!-- Navigation -->
+        <nav class="mb-6">
+            <div class="flex justify-between items-center">
                 <div class="flex items-center space-x-4">
-                    <div class="text-right">
-                        <div class="text-sm font-medium text-gray-900" id="admin-name">System Administrator</div>
-                        <div class="text-xs text-gray-500">CrediQ Platform</div>
+                    <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+                        <i class="fas fa-shield-alt text-blue-600"></i>
                     </div>
-                    <button id="logout-btn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors">
-                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
-                    </button>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Main Content -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- Header Section -->
-        <div class="gradient-bg rounded-2xl p-8 text-white mb-8">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                    <h2 class="text-3xl font-bold mb-2">Institution Management</h2>
-                    <p class="text-blue-100">Manage financial institution registrations and API access</p>
-                </div>
-                <div class="mt-4 lg:mt-0">
-                    <button id="add-institution-btn" class="bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors">
-                        <i class="fas fa-plus mr-2"></i>Add Institution
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Stats Overview -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div class="bg-white rounded-xl shadow-sm p-6">
-                <div class="flex items-center">
-                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                        <i class="fas fa-university text-blue-600"></i>
-                    </div>
-                    <div class="ml-4">
-                        <p class="text-sm font-medium text-gray-600">Total Institutions</p>
-                        <p class="text-2xl font-bold text-gray-900" id="total-institutions">0</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="bg-white rounded-xl shadow-sm p-6">
-                <div class="flex items-center">
-                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                        <i class="fas fa-check-circle text-green-600"></i>
-                    </div>
-                    <div class="ml-4">
-                        <p class="text-sm font-medium text-gray-600">Active APIs</p>
-                        <p class="text-2xl font-bold text-gray-900" id="active-apis">0</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="bg-white rounded-xl shadow-sm p-6">
-                <div class="flex items-center">
-                    <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
-                        <i class="fas fa-clock text-yellow-600"></i>
-                    </div>
-                    <div class="ml-4">
-                        <p class="text-sm font-medium text-gray-600">Pending Approval</p>
-                        <p class="text-2xl font-bold text-gray-900" id="pending-approvals">0</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="bg-white rounded-xl shadow-sm p-6">
-                <div class="flex items-center">
-                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                        <i class="fas fa-chart-line text-purple-600"></i>
-                    </div>
-                    <div class="ml-4">
-                        <p class="text-sm font-medium text-gray-600">API Calls Today</p>
-                        <p class="text-2xl font-bold text-gray-900" id="api-calls-today">0</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Institutions Table -->
-        <div class="bg-white rounded-xl shadow-sm">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900">Registered Institutions</h3>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Institution</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">API Key</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Daily Limit</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usage Today</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Access</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="institutions-table" class="bg-white divide-y divide-gray-200">
-                        <!-- Dynamically populated -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- Add Institution Modal -->
-    <div id="add-institution-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
-        <div class="bg-white rounded-lg p-8 max-w-lg w-full mx-4">
-            <h2 class="text-2xl font-bold text-gray-900 mb-6">Register New Institution</h2>
-            
-            <form id="add-institution-form" class="space-y-4">
-                <div>
-                    <label for="institution-name" class="block text-sm font-medium text-gray-700 mb-2">Institution Name</label>
-                    <input type="text" id="institution-name" required 
-                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                           placeholder="e.g., BICEC Cameroun">
-                </div>
-                
-                <div>
-                    <label for="institution-id" class="block text-sm font-medium text-gray-700 mb-2">Institution Code</label>
-                    <input type="text" id="institution-id" required 
-                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                           placeholder="e.g., BICEC, SCB, UBA">
-                </div>
-                
-                <div>
-                    <label for="contact-email" class="block text-sm font-medium text-gray-700 mb-2">Contact Email</label>
-                    <input type="email" id="contact-email" required 
-                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                           placeholder="api-support@institution.com">
-                </div>
-                
-                <div>
-                    <label for="daily-limit" class="block text-sm font-medium text-gray-700 mb-2">Daily API Limit</label>
-                    <select id="daily-limit" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                        <option value="100">100 calls/day - Basic</option>
-                        <option value="500">500 calls/day - Standard</option>
-                        <option value="1000" selected>1,000 calls/day - Premium</option>
-                        <option value="5000">5,000 calls/day - Enterprise</option>
-                        <option value="10000">10,000 calls/day - Enterprise+</option>
-                    </select>
-                </div>
-                
-                <div class="flex justify-end space-x-4 pt-4">
-                    <button type="button" id="cancel-add-btn" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
-                    <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-                        Generate API Key
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- API Key Display Modal -->
-    <div id="api-key-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
-        <div class="bg-white rounded-lg p-8 max-w-lg w-full mx-4">
-            <h2 class="text-2xl font-bold text-gray-900 mb-6">API Key Generated</h2>
-            
-            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
-                <div class="flex">
-                    <i class="fas fa-exclamation-triangle text-yellow-600 mt-1 mr-3"></i>
                     <div>
-                        <h3 class="font-semibold text-yellow-800">Important Security Notice</h3>
-                        <p class="text-sm text-yellow-700 mt-1">This API key will only be shown once. Please copy and store it securely.</p>
+                        <h1 class="text-2xl font-bold text-white">CrediQ Admin Portal</h1>
+                        <p class="text-blue-100">Institution & API Key Management</p>
                     </div>
                 </div>
-            </div>
-            
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Institution</label>
-                    <p id="generated-institution" class="text-gray-900 font-semibold"></p>
-                </div>
-                
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">API Key</label>
-                    <div class="flex items-center">
-                        <input type="text" id="generated-api-key" readonly 
-                               class="api-key flex-1 cursor-pointer"
-                               onclick="this.select()">
-                        <button id="copy-api-key" class="ml-2 bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-                            <i class="fas fa-copy"></i>
-                        </button>
-                    </div>
-                </div>
-                
-                <div class="bg-blue-50 rounded-lg p-4">
-                    <h4 class="font-semibold text-blue-900 mb-2">Integration Instructions</h4>
-                    <div class="text-sm text-blue-800">
-                        <p class="mb-2">Use this API key in your requests:</p>
-                        <code class="block bg-blue-100 p-2 rounded text-xs">Authorization: Bearer YOUR_API_KEY</code>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="flex justify-end pt-6">
-                <button id="close-api-key-modal" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-                    I've Saved the Key
+                <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
                 </button>
             </div>
+        </nav>
+
+        <!-- Login Modal -->
+        <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="admin-card rounded-lg p-8 max-w-md w-full mx-4">
+                <div class="text-center mb-6">
+                    <i class="fas fa-lock text-4xl text-blue-600 mb-4"></i>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Admin Access Required</h2>
+                    <p class="text-gray-600">Enter admin credentials to access the portal</p>
+                </div>
+                
+                <form onsubmit="adminLogin(event)">
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Admin Token</label>
+                        <input type="password" id="adminToken" required 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="Enter admin authentication token">
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-key mr-2"></i>Authenticate
+                    </button>
+                </form>
+                
+                <div class="mt-4 text-xs text-gray-500 text-center">
+                    Contact system administrator for access credentials
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div id="mainContent" class="hidden">
+            <!-- Statistics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="admin-card p-6 rounded-lg">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-building text-blue-600 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Total Institutions</p>
+                            <p class="text-2xl font-bold text-gray-900" id="totalInstitutions">-</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="admin-card p-6 rounded-lg">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-key text-green-600 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Active APIs</p>
+                            <p class="text-2xl font-bold text-gray-900" id="activeApis">-</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="admin-card p-6 rounded-lg">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Pending Approvals</p>
+                            <p class="text-2xl font-bold text-gray-900" id="pendingApprovals">-</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="admin-card p-6 rounded-lg">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-chart-line text-purple-600 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">API Calls Today</p>
+                            <p class="text-2xl font-bold text-gray-900" id="apiCallsToday">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-4 mb-8">
+                <button onclick="showAddInstitutionModal()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Add Institution
+                </button>
+                <button onclick="refreshData()" class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-sync-alt mr-2"></i>Refresh Data
+                </button>
+            </div>
+
+            <!-- Institutions Table -->
+            <div class="admin-card rounded-lg overflow-hidden">
+                <div class="p-6 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Registered Institutions</h3>
+                    <p class="text-sm text-gray-600">Manage API keys and institution access</p>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Institution</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">API Key</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usage</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Access</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="institutionsTable" class="bg-white divide-y divide-gray-200">
+                            <!-- Dynamic content will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Institution Modal -->
+        <div id="addInstitutionModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="admin-card rounded-lg p-8 max-w-md w-full mx-4">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-gray-900">Add New Institution</h3>
+                    <button onclick="hideAddInstitutionModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <form onsubmit="addInstitution(event)">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Institution ID</label>
+                        <input type="text" id="institutionId" required 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                               placeholder="e.g., BICEC_CM">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Institution Name</label>
+                        <input type="text" id="institutionName" required 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                               placeholder="e.g., BICEC Cameroun">
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Daily Limit</label>
+                        <select id="dailyLimit" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option value="100">100 verifications/day</option>
+                            <option value="500">500 verifications/day</option>
+                            <option value="1000" selected>1,000 verifications/day</option>
+                            <option value="5000">5,000 verifications/day</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex space-x-4">
+                        <button type="button" onclick="hideAddInstitutionModal()" 
+                                class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-400 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                            Add Institution
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed top-4 right-4 z-50 hidden">
-        <div id="toast-content" class="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg">
-            <span id="toast-message">Success!</span>
-        </div>
-    </div>
+    <!-- Toast notification container -->
+    <div id="toastContainer"></div>
 
     <script>
-        // Admin portal functionality
-        let adminToken = localStorage.getItem('admin_token');
-        
+        let adminToken = null;
+        let institutions = [];
+
+        // Initialize the page
         document.addEventListener('DOMContentLoaded', function() {
-            // Check admin authentication
-            if (!adminToken) {
-                showAdminLogin();
-                return;
+            // Check if already authenticated
+            const storedToken = localStorage.getItem('admin_token');
+            if (storedToken) {
+                adminToken = storedToken;
+                hideLoginModal();
+                loadDashboard();
             }
-            
-            // Initialize admin portal
-            loadInstitutions();
-            loadStats();
-            
-            // Event listeners
-            document.getElementById('add-institution-btn').addEventListener('click', showAddInstitutionModal);
-            document.getElementById('cancel-add-btn').addEventListener('click', hideAddInstitutionModal);
-            document.getElementById('add-institution-form').addEventListener('submit', handleAddInstitution);
-            document.getElementById('copy-api-key').addEventListener('click', copyApiKey);
-            document.getElementById('close-api-key-modal').addEventListener('click', hideApiKeyModal);
-            document.getElementById('logout-btn').addEventListener('click', logout);
         });
 
-        function showAdminLogin() {
-            const password = prompt('Enter admin password:');
-            if (password === 'crediq_admin_2025') {
-                localStorage.setItem('admin_token', 'admin_authenticated');
-                adminToken = 'admin_authenticated';
-                loadInstitutions();
-                loadStats();
-            } else {
-                showToast('Invalid admin password', 'error');
-                setTimeout(() => {
-                    window.location.href = '/';
-                }, 1000);
-            }
-        }
-
-        async function loadInstitutions() {
+        // Admin login
+        async function adminLogin(event) {
+            event.preventDefault();
+            const token = document.getElementById('adminToken').value;
+            
             try {
-                const response = await fetch('/api/admin/institutions', {
+                // Test authentication with admin endpoint
+                const response = await fetch('/api/admin/stats', {
                     headers: {
-                        'Authorization': `Bearer ${adminToken}`
+                        'Authorization': `Bearer ${token}`
                     }
                 });
                 
                 if (response.ok) {
-                    const institutions = await response.json();
-                    displayInstitutions(institutions);
+                    adminToken = token;
+                    localStorage.setItem('admin_token', token);
+                    hideLoginModal();
+                    loadDashboard();
+                    showToast('Admin authentication successful!', 'success');
                 } else {
-                    showToast('Failed to load institutions', 'error');
+                    showToast('Invalid admin credentials', 'error');
                 }
             } catch (error) {
-                console.error('Load institutions error:', error);
-                showToast('Error loading institutions', 'error');
+                console.error('Login error:', error);
+                showToast('Authentication failed. Please try again.', 'error');
             }
         }
 
+        // Hide login modal and show main content
+        function hideLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+            document.getElementById('mainContent').classList.remove('hidden');
+        }
+
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                await Promise.all([
+                    loadStats(),
+                    loadInstitutions()
+                ]);
+            } catch (error) {
+                console.error('Dashboard loading error:', error);
+                showToast('Failed to load dashboard data', 'error');
+            }
+        }
+
+        // Load statistics
         async function loadStats() {
             try {
                 const response = await fetch('/api/admin/stats', {
@@ -340,57 +301,80 @@
                 
                 if (response.ok) {
                     const stats = await response.json();
-                    updateStats(stats);
-                } else {
-                    console.error('Failed to load stats');
+                    document.getElementById('totalInstitutions').textContent = stats.total_institutions;
+                    document.getElementById('activeApis').textContent = stats.active_apis;
+                    document.getElementById('pendingApprovals').textContent = stats.pending_approvals;
+                    document.getElementById('apiCallsToday').textContent = stats.api_calls_today;
                 }
             } catch (error) {
-                console.error('Load stats error:', error);
+                console.error('Stats loading error:', error);
             }
         }
 
-        function displayInstitutions(institutions) {
-            const tbody = document.getElementById('institutions-table');
-            tbody.innerHTML = '';
+        // Load institutions
+        async function loadInstitutions() {
+            try {
+                const response = await fetch('/api/admin/institutions', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    institutions = await response.json();
+                    renderInstitutionsTable();
+                }
+            } catch (error) {
+                console.error('Institutions loading error:', error);
+            }
+        }
+
+        // Render institutions table
+        function renderInstitutionsTable() {
+            const tbody = document.getElementById('institutionsTable');
             
-            institutions.forEach(institution => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
+            if (institutions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-6 py-4 text-center text-gray-500">
+                            No institutions registered yet
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = institutions.map(institution => `
+                <tr>
                     <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="flex items-center">
-                            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
-                                <i class="fas fa-university text-blue-600"></i>
-                            </div>
-                            <div>
-                                <div class="text-sm font-medium text-gray-900">${institution.institution_name}</div>
-                                <div class="text-sm text-gray-500">${institution.institution_id}</div>
-                            </div>
+                        <div>
+                            <div class="text-sm font-medium text-gray-900">${institution.institution_name}</div>
+                            <div class="text-sm text-gray-500">${institution.institution_id}</div>
                         </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="api-key text-xs">${institution.api_key_preview}...</div>
+                        <div class="text-sm text-gray-900 font-mono">${institution.api_key_preview}...</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                        <span class="px-2 py-1 text-xs font-semibold rounded-full ${institution.is_active ? 'status-active' : 'status-inactive'}">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                            institution.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                        }">
                             ${institution.is_active ? 'Active' : 'Inactive'}
                         </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        ${institution.daily_limit.toLocaleString()}
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        ${institution.verification_count || 0}
+                        ${institution.verification_count}/${institution.daily_limit}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         ${institution.last_access ? new Date(institution.last_access).toLocaleDateString() : 'Never'}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                         <button onclick="toggleInstitution('${institution.institution_id}')" 
-                                class="text-blue-600 hover:text-blue-900 mr-3">
-                            ${institution.is_active ? 'Disable' : 'Enable'}
+                                class="text-blue-600 hover:text-blue-900">
+                            ${institution.is_active ? 'Deactivate' : 'Activate'}
                         </button>
                         <button onclick="regenerateApiKey('${institution.institution_id}')" 
-                                class="text-green-600 hover:text-green-900 mr-3">
+                                class="text-yellow-600 hover:text-yellow-900">
                             Regenerate
                         </button>
                         <button onclick="deleteInstitution('${institution.institution_id}')" 
@@ -398,35 +382,29 @@
                             Delete
                         </button>
                     </td>
-                `;
-                tbody.appendChild(row);
-            });
+                </tr>
+            `).join('');
         }
 
-        function updateStats(stats) {
-            document.getElementById('total-institutions').textContent = stats.total_institutions;
-            document.getElementById('active-apis').textContent = stats.active_apis;
-            document.getElementById('pending-approvals').textContent = stats.pending_approvals;
-            document.getElementById('api-calls-today').textContent = stats.api_calls_today;
-        }
-
+        // Add institution modal functions
         function showAddInstitutionModal() {
-            document.getElementById('add-institution-modal').classList.remove('hidden');
+            document.getElementById('addInstitutionModal').classList.remove('hidden');
         }
 
         function hideAddInstitutionModal() {
-            document.getElementById('add-institution-modal').classList.add('hidden');
-            document.getElementById('add-institution-form').reset();
+            document.getElementById('addInstitutionModal').classList.add('hidden');
+            document.getElementById('addInstitutionModal').querySelector('form').reset();
         }
 
-        async function handleAddInstitution(e) {
-            e.preventDefault();
+        // Add institution
+        async function addInstitution(event) {
+            event.preventDefault();
             
-            const formData = {
-                institution_name: document.getElementById('institution-name').value,
-                institution_id: document.getElementById('institution-id').value,
-                contact_email: document.getElementById('contact-email').value,
-                daily_limit: parseInt(document.getElementById('daily-limit').value)
+            const institutionData = {
+                institution_id: document.getElementById('institutionId').value,
+                institution_name: document.getElementById('institutionName').value,
+                contact_email: 'admin@example.com', // Placeholder
+                daily_limit: parseInt(document.getElementById('dailyLimit').value)
             };
             
             try {
@@ -436,43 +414,25 @@
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${adminToken}`
                     },
-                    body: JSON.stringify(formData)
+                    body: JSON.stringify(institutionData)
                 });
                 
                 if (response.ok) {
                     const result = await response.json();
                     hideAddInstitutionModal();
-                    showApiKeyModal(formData.institution_name, result.api_key);
-                    loadInstitutions();
-                    loadStats();
-                    showToast('Institution registered successfully!', 'success');
+                    showToast(`Institution added successfully! API Key: ${result.api_key}`, 'success');
+                    loadDashboard();
                 } else {
                     const error = await response.json();
-                    showToast(error.detail || 'Failed to register institution', 'error');
+                    showToast(error.detail || 'Failed to add institution', 'error');
                 }
             } catch (error) {
                 console.error('Add institution error:', error);
-                showToast('Error registering institution', 'error');
+                showToast('Failed to add institution', 'error');
             }
         }
 
-        function showApiKeyModal(institutionName, apiKey) {
-            document.getElementById('generated-institution').textContent = institutionName;
-            document.getElementById('generated-api-key').value = apiKey;
-            document.getElementById('api-key-modal').classList.remove('hidden');
-        }
-
-        function hideApiKeyModal() {
-            document.getElementById('api-key-modal').classList.add('hidden');
-        }
-
-        function copyApiKey() {
-            const apiKeyInput = document.getElementById('generated-api-key');
-            apiKeyInput.select();
-            document.execCommand('copy');
-            showToast('API key copied to clipboard!', 'success');
-        }
-
+        // Toggle institution status
         async function toggleInstitution(institutionId) {
             try {
                 const response = await fetch(`/api/admin/institutions/${institutionId}/toggle`, {
@@ -483,20 +443,21 @@
                 });
                 
                 if (response.ok) {
-                    loadInstitutions();
-                    loadStats();
-                    showToast('Institution status updated', 'success');
+                    const result = await response.json();
+                    showToast(result.message, 'success');
+                    loadDashboard();
                 } else {
-                    showToast('Failed to update institution status', 'error');
+                    showToast('Failed to toggle institution status', 'error');
                 }
             } catch (error) {
                 console.error('Toggle institution error:', error);
-                showToast('Error updating institution status', 'error');
+                showToast('Failed to toggle institution status', 'error');
             }
         }
 
+        // Regenerate API key
         async function regenerateApiKey(institutionId) {
-            if (!confirm('Are you sure you want to regenerate the API key? The old key will stop working immediately.')) {
+            if (!confirm('Are you sure you want to regenerate the API key? The old key will be invalidated.')) {
                 return;
             }
             
@@ -510,19 +471,18 @@
                 
                 if (response.ok) {
                     const result = await response.json();
-                    const institution = await getInstitutionName(institutionId);
-                    showApiKeyModal(institution.institution_name, result.api_key);
-                    loadInstitutions();
-                    showToast('API key regenerated successfully!', 'success');
+                    showToast(`API key regenerated! New key: ${result.api_key}`, 'success');
+                    loadDashboard();
                 } else {
                     showToast('Failed to regenerate API key', 'error');
                 }
             } catch (error) {
                 console.error('Regenerate API key error:', error);
-                showToast('Error regenerating API key', 'error');
+                showToast('Failed to regenerate API key', 'error');
             }
         }
 
+        // Delete institution
         async function deleteInstitution(institutionId) {
             if (!confirm('Are you sure you want to delete this institution? This action cannot be undone.')) {
                 return;
@@ -537,55 +497,46 @@
                 });
                 
                 if (response.ok) {
-                    loadInstitutions();
-                    loadStats();
                     showToast('Institution deleted successfully', 'success');
+                    loadDashboard();
                 } else {
                     showToast('Failed to delete institution', 'error');
                 }
             } catch (error) {
                 console.error('Delete institution error:', error);
-                showToast('Error deleting institution', 'error');
+                showToast('Failed to delete institution', 'error');
             }
         }
 
-        async function getInstitutionName(institutionId) {
-            const response = await fetch(`/api/admin/institutions/${institutionId}`, {
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`
-                }
-            });
-            return response.json();
+        // Refresh data
+        async function refreshData() {
+            showToast('Refreshing data...', 'info');
+            await loadDashboard();
+            showToast('Data refreshed successfully', 'success');
         }
 
+        // Logout
         function logout() {
             localStorage.removeItem('admin_token');
-            showToast('Logged out successfully', 'info');
-            setTimeout(() => {
-                window.location.href = '/';
-            }, 1000);
+            location.reload();
         }
 
+        // Toast notification system
         function showToast(message, type = 'info') {
-            const toast = document.getElementById('toast');
-            const toastContent = document.getElementById('toast-content');
-            const toastMessage = document.getElementById('toast-message');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
             
-            toastMessage.textContent = message;
+            document.getElementById('toastContainer').appendChild(toast);
             
-            const colorClasses = {
-                success: 'bg-green-500',
-                error: 'bg-red-500',
-                warning: 'bg-yellow-500',
-                info: 'bg-blue-500'
-            };
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 100);
             
-            toastContent.className = `${colorClasses[type]} text-white px-6 py-3 rounded-lg shadow-lg`;
-            
-            toast.classList.remove('hidden');
+            // Remove toast after 5 seconds
             setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 4000);
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
         }
     </script>
 </body>
