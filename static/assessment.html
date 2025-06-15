@@ -10,37 +10,37 @@
         .gradient-bg {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         }
-        
+
         .form-card {
             background: white;
             border-radius: 20px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
             transition: all 0.3s ease;
         }
-        
+
         .form-section {
             border-bottom: 1px solid #e5e7eb;
             padding-bottom: 2rem;
             margin-bottom: 2rem;
         }
-        
+
         .form-section:last-child {
             border-bottom: none;
             margin-bottom: 0;
         }
-        
+
         .input-group {
             position: relative;
             margin-bottom: 1.5rem;
         }
-        
+
         .input-group label {
             display: block;
             margin-bottom: 0.5rem;
             color: #374151;
             font-weight: 600;
         }
-        
+
         .input-group input,
         .input-group select {
             width: 100%;
@@ -50,14 +50,14 @@
             font-size: 1rem;
             transition: border-color 0.3s ease;
         }
-        
+
         .input-group input:focus,
         .input-group select:focus {
             outline: none;
             border-color: #3b82f6;
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
         }
-        
+
         .btn-primary {
             background: linear-gradient(135deg, #3b82f6, #1d4ed8);
             color: white;
@@ -69,12 +69,12 @@
             cursor: pointer;
             font-size: 1.1rem;
         }
-        
+
         .btn-primary:hover {
             transform: translateY(-2px);
             box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
         }
-        
+
         .btn-secondary {
             background: white;
             color: #3b82f6;
@@ -85,12 +85,12 @@
             transition: all 0.3s ease;
             cursor: pointer;
         }
-        
+
         .btn-secondary:hover {
             background: #3b82f6;
             color: white;
         }
-        
+
         /* Responsive Authentication Buttons */
         .nav-btn-text { 
             display: inline-block; 
@@ -164,12 +164,12 @@
             display: flex;
             align-items: center;
         }
-        
+
         .section-title i {
             margin-right: 0.5rem;
             color: #3b82f6;
         }
-        
+
         .progress-bar {
             height: 4px;
             background: #e5e7eb;
@@ -177,41 +177,41 @@
             overflow: hidden;
             margin-bottom: 2rem;
         }
-        
+
         .progress-fill {
             height: 100%;
             background: linear-gradient(90deg, #3b82f6, #1d4ed8);
             transition: width 0.3s ease;
         }
-        
+
         .mobile-nav {
             display: none;
         }
-        
+
         @media (max-width: 768px) {
             .mobile-nav {
                 display: block;
             }
-            
+
             .desktop-nav {
                 display: none;
             }
-            
+
             .form-card {
                 margin: 1rem;
                 border-radius: 16px;
             }
-            
+
             .input-group {
                 margin-bottom: 1rem;
             }
         }
-        
+
         .tooltip {
             position: relative;
             display: inline-block;
         }
-        
+
         .tooltip .tooltiptext {
             visibility: hidden;
             width: 200px;
@@ -229,12 +229,12 @@
             transition: opacity 0.3s;
             font-size: 0.875rem;
         }
-        
+
         .tooltip:hover .tooltiptext {
             visibility: visible;
             opacity: 1;
         }
-        
+
         /* Milestone Badges */
         .milestone-badge {
             position: relative;
@@ -253,28 +253,28 @@
             cursor: pointer;
             transition: all 0.3s ease;
         }
-        
+
         .milestone-badge.completed {
             background: linear-gradient(135deg, #10b981, #059669);
             animation: none;
         }
-        
+
         .milestone-badge.locked {
             background: linear-gradient(135deg, #6b7280, #4b5563);
             opacity: 0.6;
             cursor: not-allowed;
         }
-        
+
         .milestone-badge:hover:not(.locked) {
             transform: scale(1.1);
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
         }
-        
+
         @keyframes pulse {
             0%, 100% { transform: scale(1); }
             50% { transform: scale(1.05); }
         }
-        
+
         /* Health Snapshot */
         .health-snapshot {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -286,12 +286,12 @@
             cursor: pointer;
             transition: all 0.3s ease;
         }
-        
+
         .health-snapshot:hover {
             transform: translateY(-4px);
             box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
         }
-        
+
         .health-snapshot::before {
             content: '';
             position: absolute;
@@ -302,12 +302,12 @@
             background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
             animation: rotate 20s linear infinite;
         }
-        
+
         @keyframes rotate {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
         }
-        
+
         /* Sparkline */
         .sparkline-container {
             position: relative;
@@ -317,12 +317,12 @@
             padding: 8px;
             margin: 1rem 0;
         }
-        
+
         .sparkline {
             width: 100%;
             height: 100%;
         }
-        
+
         /* Enhanced Card Stack - Single Card Display */
         .form-card-stack {
             perspective: 1000px;
@@ -330,7 +330,7 @@
             min-height: 600px;
             margin-bottom: 120px; /* Space for navigation buttons */
         }
-        
+
         .form-card-item {
             background: white;
             border-radius: 20px;
@@ -344,25 +344,25 @@
             transform: translateX(100px);
             pointer-events: none;
         }
-        
+
         .form-card-item.active {
             opacity: 1;
             transform: translateX(0);
             pointer-events: all;
             z-index: 10;
         }
-        
+
         .form-card-item.prev {
             opacity: 0;
             transform: translateX(-100px);
             pointer-events: none;
         }
-        
+
         .form-card-item:hover.active {
             transform: translateY(-8px) rotateX(2deg);
             box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
         }
-        
+
         .form-card-header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
@@ -370,7 +370,7 @@
             position: relative;
             overflow: hidden;
         }
-        
+
         .form-card-header::after {
             content: '';
             position: absolute;
@@ -381,20 +381,20 @@
             background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
             animation: shimmer 3s infinite;
         }
-        
+
         @keyframes shimmer {
             0% { left: -100%; }
             100% { left: 100%; }
         }
-        
+
         .form-card-content {
             padding: 2rem;
         }
-        
+
         .card-enter {
             animation: cardSlideIn 0.6s ease-out forwards;
         }
-        
+
         @keyframes cardSlideIn {
             from {
                 opacity: 0;
@@ -405,34 +405,34 @@
                 transform: translateY(0) rotateX(0);
             }
         }
-        
+
         /* Enhanced Input Animations */
         .input-group input:focus,
         .input-group select:focus {
             transform: translateY(-2px);
             box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);
         }
-        
+
         .input-group label {
             transition: all 0.3s ease;
         }
-        
+
         .input-group input:focus + label,
         .input-group select:focus + label {
             color: #3b82f6;
             transform: translateY(-2px);
         }
-        
+
         /* Floating Action Elements */
         .floating-element {
             animation: float 6s ease-in-out infinite;
         }
-        
+
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-10px); }
         }
-        
+
         /* Score Visualization */
         .score-circle {
             width: 120px;
@@ -445,7 +445,7 @@
             position: relative;
             animation: scoreRotate 2s ease-in-out;
         }
-        
+
         .score-circle::before {
             content: '';
             position: absolute;
@@ -454,28 +454,28 @@
             background: white;
             border-radius: 50%;
         }
-        
+
         @keyframes scoreRotate {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
         }
-        
+
         /* Trend Indicators */
         .trend-up {
             color: #10b981;
             animation: trendBounce 1s infinite;
         }
-        
+
         .trend-down {
             color: #ef4444;
             animation: trendBounce 1s infinite reverse;
         }
-        
+
         @keyframes trendBounce {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-5px); }
         }
-        
+
         /* Step Navigation - Fixed at Bottom */
         .step-navigation-bottom {
             position: fixed;
@@ -491,7 +491,7 @@
             z-index: 1000;
             backdrop-filter: blur(10px);
         }
-        
+
         .step-nav-btn {
             display: flex;
             align-items: center;
@@ -511,14 +511,14 @@
             letter-spacing: 0.5px;
             justify-content: center;
         }
-        
+
         .step-nav-btn:hover:not(:disabled) {
             background: rgba(255, 255, 255, 0.25);
             border-color: rgba(255, 255, 255, 0.5);
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         }
-        
+
         .step-nav-btn:disabled {
             background: rgba(255, 255, 255, 0.1);
             color: rgba(255, 255, 255, 0.5);
@@ -526,13 +526,13 @@
             cursor: not-allowed;
             transform: none;
         }
-        
+
         .step-indicator {
             display: flex;
             gap: 15px;
             align-items: center;
         }
-        
+
         .step-dot {
             width: 50px;
             height: 50px;
@@ -549,7 +549,7 @@
             border: 3px solid rgba(255, 255, 255, 0.3);
             backdrop-filter: blur(5px);
         }
-        
+
         .step-dot.active {
             background: rgba(255, 255, 255, 0.9);
             color: #3b82f6;
@@ -557,28 +557,28 @@
             transform: scale(1.2);
             box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
         }
-        
+
         .step-dot.completed {
             background: rgba(16, 185, 129, 0.9);
             color: white;
             border-color: #10b981;
             transform: scale(1.1);
         }
-        
+
         .step-dot:hover {
             transform: scale(1.1);
             background: rgba(255, 255, 255, 0.3);
         }
-        
+
         .step-dot.active:hover {
             transform: scale(1.2);
         }
-        
+
         /* Add padding to body to prevent content from being hidden behind fixed navigation */
         body {
             padding-bottom: 140px;
         }
-        
+
         .step-nav-btn {
             display: flex;
             align-items: center;
@@ -595,43 +595,43 @@
             justify-content: center;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
         }
-        
+
         .step-nav-btn.prev {
             background: linear-gradient(135deg, #6b7280, #4b5563);
             color: white;
             border: 2px solid #374151;
         }
-        
+
         .step-nav-btn.prev:hover:not(:disabled) {
             background: linear-gradient(135deg, #4b5563, #374151);
             transform: translateX(-2px);
             box-shadow: 0 4px 15px rgba(75, 85, 99, 0.3);
         }
-        
+
         .step-nav-btn.next {
             background: linear-gradient(135deg, #3b82f6, #1d4ed8);
             color: white;
             border: 2px solid #1d4ed8;
         }
-        
+
         .step-nav-btn.next:hover {
             background: linear-gradient(135deg, #1d4ed8, #1e40af);
             transform: translateX(2px);
             box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
         }
-        
+
         .step-nav-btn.submit {
             background: linear-gradient(135deg, #10b981, #059669);
             color: white;
             border: 2px solid #059669;
         }
-        
+
         .step-nav-btn.submit:hover {
             background: linear-gradient(135deg, #059669, #047857);
             transform: translateY(-2px);
             box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
         }
-        
+
         .step-nav-btn:disabled {
             opacity: 0.4;
             cursor: not-allowed;
@@ -639,20 +639,20 @@
             background: linear-gradient(135deg, #9ca3af, #6b7280) !important;
             border-color: #9ca3af !important;
         }
-        
+
         .step-nav-btn:disabled:hover {
             background: linear-gradient(135deg, #9ca3af, #6b7280) !important;
             transform: none !important;
             box-shadow: none !important;
         }
-        
+
         .step-indicator {
             display: flex;
             align-items: center;
             gap: 15px;
             margin: 0 20px;
         }
-        
+
         .step-dot {
             width: 20px;
             height: 20px;
@@ -669,7 +669,7 @@
             font-weight: bold;
             color: #64748b;
         }
-        
+
         .step-dot.active {
             background: #3b82f6;
             border-color: #1d4ed8;
@@ -677,13 +677,13 @@
             color: white;
             box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
         }
-        
+
         .step-dot.completed {
             background: #10b981;
             border-color: #059669;
             color: white;
         }
-        
+
         /* Card Step Numbers */
         .card-step-number {
             position: absolute;
@@ -703,19 +703,19 @@
             border: 3px solid rgba(255, 255, 255, 0.2);
             z-index: 20;
         }
-        
+
         /* Review Section Styles */
         .review-section {
             border-bottom: 1px solid #e5e7eb;
             padding-bottom: 1.5rem;
             margin-bottom: 1.5rem;
         }
-        
+
         .review-section:last-child {
             border-bottom: none;
             margin-bottom: 0;
         }
-        
+
         .review-item {
             display: flex;
             justify-content: between;
@@ -723,40 +723,40 @@
             flex-wrap: wrap;
             gap: 0.5rem;
         }
-        
+
         .review-item span:first-child {
             flex: 1;
             min-width: 120px;
         }
-        
+
         .review-item span:last-child {
             flex: 2;
             text-align: right;
             color: #1f2937;
         }
-        
+
         @media (max-width: 768px) {
             .review-item {
                 flex-direction: column;
                 align-items: flex-start;
                 gap: 0.25rem;
             }
-            
+
             .review-item span:last-child {
                 text-align: left;
                 width: 100%;
                 font-weight: 500;
             }
-            
+
             .review-section .grid {
                 grid-template-columns: 1fr;
                 gap: 1rem;
             }
-            
+
             .form-card-item[data-step="6"] .form-card-content {
                 padding: 1rem;
             }
-            
+
             .form-card-item[data-step="6"] .review-section {
                 margin-bottom: 1.5rem;
                 padding-bottom: 1rem;
@@ -772,21 +772,21 @@
                 <div class="flex items-center">
                     <h1 class="text-2xl font-bold text-white">CrediQ</h1>
                 </div>
-                
+
                 <!-- Desktop Navigation -->
                 <div class="desktop-nav hidden md:flex items-center space-x-6">
                     <a href="/" class="text-white hover:text-blue-200 transition-colors">Home</a>
                     <a href="/dashboard" class="text-white hover:text-blue-200 transition-colors">Dashboard</a>
                     <a href="/assessment" class="text-blue-200 font-semibold">Assessment</a>
                 </div>
-                
+
                 <!-- Mobile Navigation -->
                 <div class="mobile-nav md:hidden">
                     <button id="mobile-menu-btn" class="text-white p-2">
                         <i class="fas fa-bars text-xl"></i>
                     </button>
                 </div>
-                
+
                 <!-- User Profile -->
                 <div class="hidden md:flex items-center">
                     <span id="user-name" class="text-white mr-4">User</span>
@@ -795,7 +795,7 @@
                     </button>
                 </div>
             </div>
-            
+
             <!-- Mobile Menu -->
             <div id="mobile-menu" class="hidden md:hidden bg-blue-800 rounded-lg mt-2 p-4">
                 <div class="flex flex-col space-y-3">
@@ -821,7 +821,7 @@
             <p class="text-lg text-gray-600 max-w-2xl mx-auto mb-8">
                 Complete this comprehensive assessment to receive your personalized credit score and recommendations for Cameroon's financial landscape.
             </p>
-            
+
             <!-- Milestone Badges -->
             <div class="flex justify-center items-center space-x-4 mb-8">
                 <div class="milestone-badge completed" data-milestone="start" title="Assessment Started">
@@ -857,12 +857,11 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                     <div class="text-center">
                         <div class="text-2xl font-bold" id="income-indicator">--</div>
-                        <div class="text-sm opacity-75">Income Level</div>
-                    </div>
+                        <div class="text-sm opacity-75">Income Level                    </div>
                     <div class="text-center">
                         <div class="text-2xl font-bold" id="payment-indicator">--</div>
                         <div class="text-sm opacity-75">Payment History</div>
@@ -876,7 +875,7 @@
                         <div class="text-sm opacity-75">Stability Score</div>
                     </div>
                 </div>
-                
+
                 <!-- Credit Score Trend Sparkline -->
                 <div class="sparkline-container">
                     <div class="flex items-center justify-between mb-2">
@@ -887,7 +886,7 @@
                     </div>
                     <canvas id="sparkline-chart" class="sparkline"></canvas>
                 </div>
-                
+
                 <div class="text-center">
                     <p class="text-sm opacity-75">Click to view detailed breakdown</p>
                 </div>
@@ -918,17 +917,17 @@
                                 <label for="monthly-income">Monthly Income (XAF) *</label>
                                 <input type="number" id="monthly-income" name="monthly_income" required min="0" step="1000" placeholder="250000">
                             </div>
-                            
+
                             <div class="input-group">
                                 <label for="age">Age *</label>
                                 <input type="number" id="age" name="age" required min="18" max="100" placeholder="30">
                             </div>
-                            
+
                             <div class="input-group">
                                 <label for="employment-years">Years of Employment</label>
                                 <input type="number" id="employment-years" name="employment_years" min="0" step="0.5" placeholder="5">
                             </div>
-                            
+
                             <div class="input-group">
                                 <label for="education-level">Education Level</label>
                                 <select id="education-level" name="education_level">
@@ -966,7 +965,7 @@
                                     <option value="often_late">Often late</option>
                                 </select>
                             </div>
-                            
+
                             <div class="input-group">
                                 <label for="utility-bills">Utility Bill Payment Consistency *</label>
                                 <select id="utility-bills" name="utility_bill_consistency" required>
@@ -977,7 +976,7 @@
                                     <option value="rarely">Rarely on time</option>
                                 </select>
                             </div>
-                            
+
                             <div class="input-group">
                                 <label for="rent-payment">Rent Payment Consistency</label>
                                 <select id="rent-payment" name="rent_payment_consistency">
@@ -988,7 +987,7 @@
                                     <option value="not_applicable">Not applicable</option>
                                 </select>
                             </div>
-                            
+
                             <div class="input-group">
                                 <label for="mobile-money">Mobile Money Usage *</label>
                                 <select id="mobile-money" name="mobile_money_usage" required>
@@ -1024,7 +1023,7 @@
                                     <option value="large">Large loans (over 2,000,000 XAF)</option>
                                 </select>
                             </div>
-                            
+
                             <div class="input-group">
                                 <label for="savings-frequency">Savings Frequency</label>
                                 <select id="savings-frequency" name="savings_frequency">
@@ -1036,7 +1035,7 @@
                                     <option value="never">Never</option>
                                 </select>
                             </div>
-                            
+
                             <div class="input-group">
                                 <label for="banking-relationship">Banking Relationship (months)</label>
                                 <input type="number" id="banking-relationship" name="banking_relationship_months" min="0" placeholder="24">
@@ -1073,7 +1072,7 @@
                                     <option value="south">South</option>
                                 </select>
                             </div>
-                            
+
                             <div class="input-group">
                                 <label for="urban-rural">Area Type</label>
                                 <select id="urban-rural" name="urban_rural">
@@ -1107,7 +1106,7 @@
                                     </div>
                                 </label>
                             </div>
-                            
+
                             <div class="input-group">
                                 <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
                                     <input type="checkbox" id="business-ownership" name="business_ownership" class="mr-3 h-5 w-5 text-blue-600">
@@ -1117,7 +1116,7 @@
                                     </div>
                                 </label>
                             </div>
-                            
+
                             <div class="input-group md:col-span-2">
                                 <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
                                     <input type="checkbox" id="no-savings-business" name="no_savings_business" class="mr-3 h-5 w-5 text-blue-600">
@@ -1298,8 +1297,8 @@
                 </div>
 
             </form>
-            
-            
+
+
         </div>
     </div>
 
@@ -1308,7 +1307,7 @@
         <button type="button" id="prev-step" class="step-nav-btn prev" disabled>
             <i class="fas fa-chevron-left mr-2"></i>Previous
         </button>
-        
+
         <div class="step-indicator">
             <div class="step-dot active" data-step="1">1</div>
             <div class="step-dot" data-step="2">2</div>
@@ -1317,11 +1316,11 @@
             <div class="step-dot" data-step="5">5</div>
             <div class="step-dot hidden" data-step="6">6</div>
         </div>
-        
+
         <button type="button" id="next-step" class="step-nav-btn next">
             Next<i class="fas fa-chevron-right ml-2"></i>
         </button>
-        
+
         <button type="submit" id="final-submit" class="step-nav-btn submit" style="display: none;">
             <i class="fas fa-calculator mr-2"></i>Calculate Score
         </button>
@@ -1366,12 +1365,12 @@
                         'Authorization': `Bearer ${authToken}`
                     }
                 });
-                
+
                 if (response.ok) {
                     currentUser = await response.json();
                     const userNameEl = document.getElementById('user-name');
                     const mobileUserNameEl = document.getElementById('mobile-user-name');
-                    
+
                     if (userNameEl) userNameEl.textContent = currentUser.full_name || currentUser.username || 'User';
                     if (mobileUserNameEl) mobileUserNameEl.textContent = currentUser.full_name || currentUser.username || 'User';
                 } else {
@@ -1388,7 +1387,7 @@
                         currentUser = JSON.parse(userData);
                         const userNameEl = document.getElementById('user-name');
                         const mobileUserNameEl = document.getElementById('mobile-user-name');
-                        
+
                         if (userNameEl) userNameEl.textContent = currentUser.username || 'User';
                         if (mobileUserNameEl) mobileUserNameEl.textContent = currentUser.username || 'User';
                     } catch (parseError) {
@@ -1412,32 +1411,32 @@
             }
 
             const inputs = form.querySelectorAll('input, select');
-            
+
             // Initialize step navigation
             window.currentStep = 1;
             window.totalSteps = 6;
             window.formSubmitting = false; // Prevent multiple submissions
-            
+
             // Clear any existing event listeners to prevent duplicates
             form.removeEventListener('submit', handleFormSubmit);
-            
+
             // Single form submission handler with proper error handling
             form.addEventListener('submit', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
-                
+
                 if (window.formSubmitting) {
                     console.log('Form submission already in progress');
                     return;
                 }
-                
+
                 handleFormSubmit(e).catch(error => {
                     console.error('Form submission error:', error);
                     showToast('An error occurred during submission. Please try again.', 'error');
                     window.formSubmitting = false;
                 });
             });
-            
+
             // Update progress and health snapshot with debouncing
             let updateTimeout;
             const debouncedUpdate = function() {
@@ -1451,29 +1450,29 @@
                     }
                 }, 100);
             };
-            
+
             inputs.forEach(input => {
                 // Remove existing listeners to prevent duplicates
                 input.removeEventListener('input', debouncedUpdate);
                 input.removeEventListener('change', debouncedUpdate);
-                
+
                 input.addEventListener('input', debouncedUpdate);
                 input.addEventListener('change', debouncedUpdate);
             });
-            
+
             // Initialize UI components with null safety
             initializeUIComponents();
-            
+
             // Initialize checkbox interactions
             initializeCheckboxes();
-            
+
             // Initialize sparkline chart
             try {
                 initializeSparkline();
             } catch (error) {
                 console.error('Sparkline initialization error:', error);
             }
-            
+
             // Initialize step display
             setTimeout(() => {
                 try {
@@ -1491,11 +1490,11 @@
                 mobileMenuBtn.removeEventListener('click', toggleMobileMenu);
                 mobileMenuBtn.addEventListener('click', toggleMobileMenu);
             }
-            
+
             // Handle logout buttons
             const logoutBtn = document.getElementById('logout-btn');
             const mobileLogoutBtn = document.getElementById('mobile-logout-btn');
-            
+
             if (logoutBtn) {
                 logoutBtn.removeEventListener('click', logout);
                 logoutBtn.addEventListener('click', logout);
@@ -1504,12 +1503,12 @@
                 mobileLogoutBtn.removeEventListener('click', logout);
                 mobileLogoutBtn.addEventListener('click', logout);
             }
-            
+
             // Handle step navigation
             const nextBtn = document.getElementById('next-step');
             const prevBtn = document.getElementById('prev-step');
             const submitBtn = document.getElementById('final-submit');
-            
+
             if (nextBtn) {
                 nextBtn.removeEventListener('click', nextStep);
                 nextBtn.addEventListener('click', function(e) {
@@ -1522,7 +1521,7 @@
                     }
                 });
             }
-            
+
             if (prevBtn) {
                 prevBtn.removeEventListener('click', prevStep);
                 prevBtn.addEventListener('click', function(e) {
@@ -1535,20 +1534,20 @@
                     }
                 });
             }
-            
+
             if (submitBtn) {
                 // Remove any existing listeners
                 const newSubmitBtn = submitBtn.cloneNode(true);
                 submitBtn.parentNode.replaceChild(newSubmitBtn, submitBtn);
-                
+
                 newSubmitBtn.addEventListener('click', function(e) {
                     e.preventDefault();
                     e.stopPropagation();
-                    
+
                     if (window.formSubmitting) {
                         return;
                     }
-                    
+
                     try {
                         if (validateCurrentStep()) {
                             const form = document.getElementById('assessment-form');
@@ -1569,13 +1568,13 @@
             const noSavingsBusiness = document.getElementById('no-savings-business');
             const savingsAccount = document.getElementById('savings-account');
             const businessOwnership = document.getElementById('business-ownership');
-            
+
             if (noSavingsBusiness && savingsAccount && businessOwnership) {
                 // Remove existing listeners
                 noSavingsBusiness.removeEventListener('change', handleNoSavingsBusinessChange);
                 savingsAccount.removeEventListener('change', handleSavingsAccountChange);
                 businessOwnership.removeEventListener('change', handleBusinessOwnershipChange);
-                
+
                 // Add new listeners
                 noSavingsBusiness.addEventListener('change', handleNoSavingsBusinessChange);
                 savingsAccount.addEventListener('change', handleSavingsAccountChange);
@@ -1587,7 +1586,7 @@
             const noSavingsBusiness = document.getElementById('no-savings-business');
             const savingsAccount = document.getElementById('savings-account');
             const businessOwnership = document.getElementById('business-ownership');
-            
+
             if (noSavingsBusiness && noSavingsBusiness.checked) {
                 if (savingsAccount) savingsAccount.checked = false;
                 if (businessOwnership) businessOwnership.checked = false;
@@ -1597,7 +1596,7 @@
         function handleSavingsAccountChange() {
             const noSavingsBusiness = document.getElementById('no-savings-business');
             const savingsAccount = document.getElementById('savings-account');
-            
+
             if (savingsAccount && savingsAccount.checked && noSavingsBusiness) {
                 noSavingsBusiness.checked = false;
             }
@@ -1606,7 +1605,7 @@
         function handleBusinessOwnershipChange() {
             const noSavingsBusiness = document.getElementById('no-savings-business');
             const businessOwnership = document.getElementById('business-ownership');
-            
+
             if (businessOwnership && businessOwnership.checked && noSavingsBusiness) {
                 noSavingsBusiness.checked = false;
             }
@@ -1616,28 +1615,28 @@
             const form = document.getElementById('assessment-form');
             const requiredInputs = form.querySelectorAll('input[required], select[required]');
             const allInputs = form.querySelectorAll('input, select');
-            
+
             let filledRequired = 0;
             let filledOptional = 0;
-            
+
             requiredInputs.forEach(input => {
                 if (input.value.trim() !== '') {
                     filledRequired++;
                 }
             });
-            
+
             allInputs.forEach(input => {
                 if (!input.hasAttribute('required') && input.value.trim() !== '') {
                     filledOptional++;
                 }
             });
-            
+
             const requiredProgress = (filledRequired / requiredInputs.length) * 70;
             const optionalProgress = (filledOptional / (allInputs.length - requiredInputs.length)) * 30;
             const totalProgress = Math.min(requiredProgress + optionalProgress, 100);
-            
+
             document.getElementById('progress-fill').style.width = totalProgress + '%';
-            
+
             // Update milestone badges
             updateMilestoneBadges(totalProgress);
         }
@@ -1649,7 +1648,7 @@
                 { id: 'milestone-75', threshold: 75 },
                 { id: 'milestone-complete', threshold: 100 }
             ];
-            
+
             milestones.forEach(milestone => {
                 const badge = document.getElementById(milestone.id);
                 if (progress >= milestone.threshold) {
@@ -1671,31 +1670,31 @@
             const mobileMoneyUsage = document.getElementById('mobile-money').value;
             const utilityBills = document.getElementById('utility-bills').value;
             const employmentYears = parseFloat(document.getElementById('employment-years').value) || 0;
-            
+
             // Update income indicator
             let incomeLevel = 'Low';
             if (monthlyIncome >= 500000) incomeLevel = 'High';
             else if (monthlyIncome >= 200000) incomeLevel = 'Medium';
             document.getElementById('income-indicator').textContent = incomeLevel;
-            
+
             // Update payment indicator
             let paymentScore = 0;
             if (loanRepayment === 'always_on_time') paymentScore = 100;
             else if (loanRepayment === 'occasionally_late') paymentScore = 70;
             else if (loanRepayment === 'often_late') paymentScore = 40;
             document.getElementById('payment-indicator').textContent = paymentScore || '--';
-            
+
             // Update usage indicator
             let usageScore = 0;
             if (mobileMoneyUsage === 'high') usageScore = 90;
             else if (mobileMoneyUsage === 'medium') usageScore = 70;
             else if (mobileMoneyUsage === 'low') usageScore = 50;
             document.getElementById('usage-indicator').textContent = usageScore || '--';
-            
+
             // Update stability indicator
             let stabilityScore = Math.min(100, (employmentYears * 10) + (age > 25 ? 20 : 0));
             document.getElementById('stability-indicator').textContent = Math.round(stabilityScore) || '--';
-            
+
             // Calculate rough credit estimate
             if (monthlyIncome && age && loanRepayment && mobileMoneyUsage) {
                 const estimate = Math.round((paymentScore + usageScore + stabilityScore + (incomeLevel === 'High' ? 80 : incomeLevel === 'Medium' ? 60 : 40)) / 4);
@@ -1707,12 +1706,12 @@
         function initializeSparkline() {
             const canvas = document.getElementById('sparkline-chart');
             const ctx = canvas.getContext('2d');
-            
+
             // Set canvas size
             canvas.width = canvas.offsetWidth * 2;
             canvas.height = canvas.offsetHeight * 2;
             ctx.scale(2, 2);
-            
+
             // Initial data points
             window.sparklineData = [300, 320, 315, 340, 360, 350, 370];
             drawSparkline(ctx, canvas.offsetWidth, canvas.offsetHeight);
@@ -1720,29 +1719,29 @@
 
         function drawSparkline(ctx, width, height) {
             ctx.clearRect(0, 0, width, height);
-            
+
             const data = window.sparklineData;
             const max = Math.max(...data);
             const min = Math.min(...data);
             const range = max - min || 1;
-            
+
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            
+
             data.forEach((point, index) => {
                 const x = (index / (data.length - 1)) * width;
                 const y = height - ((point - min) / range) * height;
-                
+
                 if (index === 0) {
                     ctx.moveTo(x, y);
                 } else {
                     ctx.lineTo(x, y);
                 }
             });
-            
+
             ctx.stroke();
-            
+
             // Add gradient fill
             ctx.globalAlpha = 0.3;
             ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
@@ -1759,16 +1758,16 @@
                 if (window.sparklineData.length > 10) {
                     window.sparklineData.shift();
                 }
-                
+
                 const canvas = document.getElementById('sparkline-chart');
                 const ctx = canvas.getContext('2d');
                 drawSparkline(ctx, canvas.offsetWidth, canvas.offsetHeight);
-                
+
                 // Update trend direction
                 const recent = window.sparklineData.slice(-3);
                 const isImproving = recent[recent.length - 1] > recent[0];
                 const trendElement = document.getElementById('trend-direction');
-                
+
                 if (isImproving) {
                     trendElement.innerHTML = '<i class="fas fa-chart-line trend-up"></i> Improving';
                 } else {
@@ -1780,7 +1779,7 @@
         function toggleHealthSnapshot() {
             const snapshot = document.getElementById('health-snapshot');
             snapshot.style.transform = snapshot.style.transform === 'scale(1.05)' ? 'scale(1)' : 'scale(1.05)';
-            
+
             // Add a pulse effect
             snapshot.style.animation = 'pulse 0.5s ease-in-out';
             setTimeout(() => {
@@ -1795,9 +1794,9 @@
             const stepDots = document.querySelectorAll('.step-dot');
             const prevBtn = document.getElementById('prev-step');
             const nextBtn = document.getElementById('next-step');
-            
+
             console.log('Found elements:', { cards: cards.length, stepDots: stepDots.length, prevBtn, nextBtn });
-            
+
             // Hide all cards
             cards.forEach(card => {
                 card.classList.remove('active', 'prev');
@@ -1807,7 +1806,7 @@
                     card.classList.add('prev');
                 }
             });
-            
+
             // Update step indicators
             stepDots.forEach(dot => {
                 const dotStep = parseInt(dot.dataset.step);
@@ -1818,10 +1817,10 @@
                     dot.classList.add('completed');
                 }
             });
-            
+
             // Update navigation buttons
             const finalSubmit = document.getElementById('final-submit');
-            
+
             if (prevBtn) {
                 prevBtn.disabled = stepNumber === 1;
                 prevBtn.style.display = 'flex';
@@ -1835,20 +1834,20 @@
                     finalSubmit.style.display = 'none';
                 }
             }
-            
+
             // Update review data when showing step 6
             if (stepNumber === 6) {
                 updateReviewData();
             }
-            
+
             window.currentStep = stepNumber;
         }
-        
+
         function populateReviewData() {
             // Alias to updateReviewData for compatibility
             updateReviewData();
         }
-        
+
         function updateReviewData() {
             // Helper function to get display text for select options
             function getSelectDisplayText(elementId) {
@@ -1857,7 +1856,7 @@
                 const selectedOption = element.options[element.selectedIndex];
                 return selectedOption ? selectedOption.text : element.value;
             }
-            
+
             // Helper function to format currency
             function formatCurrency(value) {
                 if (!value) return 'Not specified';
@@ -1868,36 +1867,36 @@
                     maximumFractionDigits: 0
                 }).format(value).replace('XAF', 'XAF ');
             }
-            
+
             // Basic Financial Information
             const monthlyIncome = document.getElementById('monthly-income').value;
             document.getElementById('review-monthly-income').textContent = monthlyIncome ? formatCurrency(monthlyIncome) : 'Not specified';
-            
+
             const age = document.getElementById('age').value;
             document.getElementById('review-age').textContent = age ? `${age} years` : 'Not specified';
-            
+
             const employmentYears = document.getElementById('employment-years').value;
             document.getElementById('review-employment-years').textContent = employmentYears ? `${employmentYears} years` : 'Not specified';
-            
+
             document.getElementById('review-education-level').textContent = getSelectDisplayText('education-level');
-            
+
             // Payment History & Reliability
             document.getElementById('review-loan-repayment').textContent = getSelectDisplayText('loan-repayment');
             document.getElementById('review-utility-bills').textContent = getSelectDisplayText('utility-bills');
             document.getElementById('review-rent-payment').textContent = getSelectDisplayText('rent-payment');
             document.getElementById('review-mobile-money').textContent = getSelectDisplayText('mobile-money');
-            
+
             // Current Financial Status
             document.getElementById('review-current-loans').textContent = getSelectDisplayText('current-loans');
             document.getElementById('review-savings-frequency').textContent = getSelectDisplayText('savings-frequency');
-            
+
             const bankingRelationship = document.getElementById('banking-relationship').value;
             document.getElementById('review-banking-relationship').textContent = bankingRelationship ? `${bankingRelationship} months` : 'Not specified';
-            
+
             // Location & Background
             document.getElementById('review-region').textContent = getSelectDisplayText('region');
             document.getElementById('review-urban-rural').textContent = getSelectDisplayText('urban-rural');
-            
+
             // Additional Information
             const additionalServices = [];
             if (document.getElementById('savings-account').checked) {
@@ -1909,11 +1908,11 @@
             if (document.getElementById('no-savings-business').checked) {
                 additionalServices.push('No savings or business');
             }
-            
+
             document.getElementById('review-additional-services').textContent = 
                 additionalServices.length > 0 ? additionalServices.join(', ') : 'None specified';
         }
-        
+
         function validateCurrentStep() {
             const currentStepElement = document.querySelector(`#step-${window.currentStep}`);
             if (!currentStepElement) return true;
@@ -1943,7 +1942,7 @@
             if (!allValid && firstInvalidElement) {
                 firstInvalidElement.focus();
                 firstInvalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                
+
                 const fieldName = firstInvalidElement.getAttribute('data-label') || 
                                 firstInvalidElement.previousElementSibling?.textContent || 
                                 'This field';
@@ -1955,15 +1954,15 @@
 
         function validateInput(input) {
             if (!input.required) return true;
-            
+
             if (input.type === 'select-one') {
                 return input.value !== '' && input.value !== null;
             }
-            
+
             if (input.type === 'number') {
                 return input.value !== '' && !isNaN(input.value) && parseFloat(input.value) > 0;
             }
-            
+
             return input.value.trim() !== '';
         }
 
@@ -1972,24 +1971,24 @@
             if (!validateCurrentStep()) {
                 return; // Don't advance if validation fails
             }
-            
+
             // If completing step 5, reveal step 6 and populate review data
             if (window.currentStep === 5) {
                 const step6Card = document.querySelector('.form-card-item[data-step="6"]');
                 const step6Dot = document.querySelector('.step-dot[data-step="6"]');
-                
+
                 if (step6Card && step6Dot) {
                     step6Card.classList.remove('hidden');
                     step6Dot.classList.remove('hidden');
                     populateReviewData();
                 }
             }
-            
+
             if (window.currentStep < window.totalSteps) {
                 showStep(window.currentStep + 1);
             }
         }
-        
+
         function resetForm() {
             const form = document.getElementById('assessment-form');
             if (form) {
@@ -1999,14 +1998,14 @@
                 updateHealthSnapshot();
             }
         }
-        
+
         function validateCurrentStep() {
             const currentCard = document.querySelector(`.form-card-item[data-step="${window.currentStep}"]`);
             if (!currentCard) return true;
-            
+
             const requiredInputs = currentCard.querySelectorAll('input[required], select[required]');
             const emptyFields = [];
-            
+
             requiredInputs.forEach(input => {
                 if (!input.value.trim()) {
                     emptyFields.push(getFieldLabel(input));
@@ -2017,15 +2016,15 @@
                     input.classList.add('border-gray-300');
                 }
             });
-            
+
             if (emptyFields.length > 0) {
                 showValidationError(`Please complete all required fields in Step ${window.currentStep}:`, emptyFields);
                 return false;
             }
-            
+
             return true;
         }
-        
+
         function getFieldLabel(input) {
             const label = input.previousElementSibling;
             if (label && label.tagName === 'LABEL') {
@@ -2033,7 +2032,7 @@
             }
             return input.name || input.id || 'Unknown field';
         }
-        
+
         function showValidationError(message, fields) {
             const errorHtml = `
                 <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
@@ -2046,21 +2045,21 @@
                     </ul>
                 </div>
             `;
-            
+
             showToast('Please complete all required fields before proceeding', 'error');
-            
+
             // Also show inline validation
             const currentCard = document.querySelector(`.form-card-item[data-step="${window.currentStep}"]`);
             let existingError = currentCard.querySelector('.validation-error');
             if (existingError) {
                 existingError.remove();
             }
-            
+
             const errorDiv = document.createElement('div');
             errorDiv.className = 'validation-error';
             errorDiv.innerHTML = errorHtml;
             currentCard.querySelector('.form-card-content').insertBefore(errorDiv, currentCard.querySelector('.form-card-content').firstChild);
-            
+
             // Remove error after 5 seconds
             setTimeout(() => {
                 if (errorDiv.parentNode) {
@@ -2068,16 +2067,16 @@
                 }
             }, 5000);
         }
-        
+
         function validateAllSteps() {
             // Only validate steps 1-5, as step 6 is the review step
             for (let step = 1; step <= 5; step++) {
                 const card = document.querySelector(`.form-card-item[data-step="${step}"]`);
                 if (!card) continue;
-                
+
                 const requiredInputs = card.querySelectorAll('input[required], select[required]');
                 const hasEmptyFields = Array.from(requiredInputs).some(input => !input.value.trim());
-                
+
                 if (hasEmptyFields) {
                     showStep(step); // Go to the incomplete step
                     showToast(`Please complete all required fields in Step ${step}`, 'error');
@@ -2086,28 +2085,28 @@
             }
             return true;
         }
-        
+
         function goToIncompleteStep() {
             for (let step = 1; step <= 5; step++) { // Only check steps 1-5
                 const card = document.querySelector(`.form-card-item[data-step="${step}"]`);
                 if (!card) continue;
-                
+
                 const requiredInputs = card.querySelectorAll('input[required], select[required]');
                 const hasEmptyFields = Array.from(requiredInputs).some(input => !input.value.trim());
-                
+
                 if (hasEmptyFields) {
                     showStep(step);
                     return;
                 }
             }
         }
-        
+
         function prevStep() {
             if (window.currentStep > 1) {
                 showStep(window.currentStep - 1);
             }
         }
-        
+
         function observeCardAnimations() {
             // Cards are now controlled by step navigation, no need for scroll observer
             const cards = document.querySelectorAll('.form-card-item');
@@ -2117,28 +2116,28 @@
         }
 
         let isSubmitting = false;
-        
+
         async function handleFormSubmit(e) {
             if (e) e.preventDefault();
-            
+
             // Prevent multiple submissions
             if (isSubmitting) {
                 console.log('Submission already in progress');
                 return;
             }
-            
+
             isSubmitting = true;
             console.log('Form submission started');
-            
+
             // Validate all steps before submission
             if (!validateAllSteps()) {
                 console.log('Validation failed');
                 isSubmitting = false;
                 return;
             }
-            
+
             console.log('Validation passed, collecting form data');
-            
+
             // Collect form data manually from all steps
             const data = {
                 monthly_income: parseFloat(document.getElementById('monthly-income').value) || 0,
@@ -2157,24 +2156,24 @@
                 savings_account: document.getElementById('savings-account').checked,
                 business_ownership: document.getElementById('business-ownership').checked
             };
-            
+
             console.log('Collected form data:', data);
-            
+
             // Final validation of required fields
             const requiredFields = ['monthly_income', 'age', 'loan_repayment_history', 'mobile_money_usage', 'utility_bill_consistency'];
             const missingFields = requiredFields.filter(field => !data[field] || data[field] === '');
-            
+
             if (missingFields.length > 0) {
                 console.log('Missing required fields:', missingFields);
                 showToast('Please complete all required fields before submitting', 'error');
                 goToIncompleteStep();
                 return;
             }
-            
+
             try {
                 showLoadingModal(true);
                 console.log('Checking payment eligibility...');
-                
+
                 // First check payment eligibility
                 const eligibilityResponse = await fetch('/api/check-score-eligibility', {
                     method: 'POST',
@@ -2184,11 +2183,11 @@
                     },
                     body: JSON.stringify({})
                 });
-                
+
                 if (eligibilityResponse.ok) {
                     const eligibilityResult = await eligibilityResponse.json();
                     console.log('Eligibility check result:', eligibilityResult);
-                    
+
                     if (eligibilityResult.payment_required) {
                         // Redirect to Flutterwave payment
                         showToast('Payment required for additional credit score. Redirecting to payment...', 'info');
@@ -2207,9 +2206,9 @@
                     showLoadingModal(false);
                     return;
                 }
-                
+
                 console.log('Sending request to calculate score...');
-                
+
                 const response = await fetch('/api/calculate-score', {
                     method: 'POST',
                     headers: {
@@ -2218,17 +2217,17 @@
                     },
                     body: JSON.stringify(data)
                 });
-                
+
                 console.log('Response status:', response.status);
-                
+
                 if (response.ok) {
                     const result = await response.json();
                     console.log('Score calculated successfully:', result);
                     showToast('Credit score calculated successfully!', 'success');
-                    
+
                     // Reset form for new assessment
                     resetForm();
-                    
+
                     setTimeout(() => {
                         window.location.href = '/dashboard';
                     }, 1500);
@@ -2259,24 +2258,24 @@
             if (form) {
                 form.reset();
             }
-            
+
             // Reset step navigation
             window.currentStep = 1;
             showStep(1);
-            
+
             // Reset progress
             const progressFill = document.getElementById('progress-fill');
             if (progressFill) {
                 progressFill.style.width = '0%';
             }
-            
+
             // Reset health snapshot
             updateHealthSnapshot();
-            
+
             // Hide step 6 again
             const step6Card = document.querySelector('.form-card-item[data-step="6"]');
             const step6Dot = document.querySelector('.step-dot[data-step="6"]');
-            
+
             if (step6Card) {
                 step6Card.style.display = 'none';
                 step6Card.classList.remove('active');
@@ -2285,7 +2284,7 @@
                 step6Dot.style.display = 'none';
                 step6Dot.classList.remove('active');
             }
-            
+
             // Reset milestone badges
             document.querySelectorAll('.milestone-badge').forEach(badge => {
                 if (badge.dataset.milestone !== 'start') {
@@ -2293,7 +2292,7 @@
                     badge.classList.add('locked');
                 }
             });
-            
+
             console.log('Form reset complete');
         }
 
@@ -2324,21 +2323,31 @@
             const toast = document.getElementById('toast');
             const toastContent = document.getElementById('toast-content');
             const toastMessage = document.getElementById('toast-message');
-            
+
             toastMessage.textContent = message;
-            
+
             toastContent.className = `px-6 py-3 rounded-lg shadow-lg text-white ${
                 type === 'success' ? 'bg-green-500' :
                 type === 'error' ? 'bg-red-500' :
                 type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
             }`;
-            
+
             toast.classList.remove('hidden');
-            
+
             setTimeout(() => {
                 toast.classList.add('hidden');
             }, 5000);
         }
+
+        function getAuthToken() {
+            return localStorage.getItem('access_token') || '';
+        }
+
+        // Handle unhandled promise rejections
+        window.addEventListener('unhandledrejection', function(event) {
+            console.error('Unhandled promise rejection:', event.reason);
+            event.preventDefault(); // Prevent the default console error
+        });
     </script>
 </body>
 </html>
