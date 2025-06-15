@@ -1,0 +1,255 @@
+/**
+ * Google Translate Integration Styles for CrediQ
+ * Mobile-first responsive design for language switcher
+ */
+
+/* Language Switcher Base Styles */
+#language-switcher {
+    z-index: 1000;
+    position: relative;
+}
+
+#language-dropdown-btn {
+    transition: all 0.2s ease-in-out;
+    min-width: 140px;
+    white-space: nowrap;
+}
+
+#language-dropdown-btn:hover {
+    background-color: #f9fafb;
+    border-color: #d1d5db;
+}
+
+#language-dropdown-btn:focus {
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+#language-dropdown-menu {
+    min-width: 160px;
+    animation: fadeIn 0.15s ease-out;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+#language-dropdown-menu button {
+    transition: all 0.15s ease-in-out;
+}
+
+#language-dropdown-menu button:hover {
+    background-color: #f3f4f6;
+    transform: translateX(2px);
+}
+
+.flag-icon {
+    font-size: 1.2em;
+    display: inline-block;
+    min-width: 24px;
+    text-align: center;
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+    #language-switcher {
+        position: relative;
+    }
+    
+    #language-dropdown-btn {
+        padding: 8px 12px;
+        font-size: 14px;
+        min-width: 120px;
+    }
+    
+    #language-dropdown-menu {
+        position: fixed;
+        top: 60px;
+        right: 10px;
+        left: auto;
+        width: calc(100% - 20px);
+        max-width: 200px;
+        z-index: 9999;
+    }
+    
+    .flag-icon {
+        font-size: 1.1em;
+    }
+}
+
+/* Extra small screens */
+@media (max-width: 480px) {
+    #language-dropdown-btn {
+        padding: 6px 10px;
+        font-size: 13px;
+        min-width: 100px;
+    }
+    
+    #language-dropdown-btn span:not(.flag-icon) {
+        display: none;
+    }
+    
+    #language-dropdown-btn::after {
+        content: 'Lang';
+        margin-left: 4px;
+        font-size: 12px;
+    }
+    
+    #language-dropdown-menu {
+        max-width: 150px;
+    }
+}
+
+/* Navbar Integration */
+.navbar #language-switcher,
+nav #language-switcher {
+    margin-left: auto;
+}
+
+.navbar-nav #language-switcher {
+    margin-left: 1rem;
+}
+
+/* Animation Keyframes */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hide Google Translate Elements */
+.goog-te-banner-frame.skiptranslate {
+    display: none !important;
+}
+
+.goog-te-gadget-icon {
+    display: none !important;
+}
+
+.goog-te-gadget-simple .goog-te-menu-value span:first-child {
+    display: none !important;
+}
+
+.goog-te-gadget-simple {
+    background: transparent !important;
+    border: none !important;
+    font-size: 0 !important;
+}
+
+body {
+    top: 0 !important;
+}
+
+.goog-tooltip {
+    display: none !important;
+}
+
+.goog-text-highlight {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Override Google Translate popup */
+.goog-te-balloon-frame {
+    display: none !important;
+}
+
+/* Custom notification styles for language changes */
+.language-change-toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #10b981;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 10000;
+    animation: slideIn 0.3s ease-out;
+    font-size: 14px;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Ensure language switcher works with existing navbar styles */
+.nav-item #language-switcher {
+    margin: 0;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    #language-dropdown-btn {
+        background-color: #374151;
+        border-color: #4b5563;
+        color: #f9fafb;
+    }
+    
+    #language-dropdown-btn:hover {
+        background-color: #4b5563;
+    }
+    
+    #language-dropdown-menu {
+        background-color: #374151;
+        border-color: #4b5563;
+    }
+    
+    #language-dropdown-menu button {
+        color: #f9fafb;
+    }
+    
+    #language-dropdown-menu button:hover {
+        background-color: #4b5563;
+    }
+}
+
+/* Financial terms preservation indicator */
+.crediq-term-preserved {
+    position: relative;
+}
+
+.crediq-term-preserved::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+    opacity: 0.3;
+}
+
+/* Loading state for language switching */
+.language-loading {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.language-loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 2px solid #3b82f6;
+    border-top: 2px solid transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
