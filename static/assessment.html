@@ -1421,27 +1421,11 @@
                 input.addEventListener('change', updateHealthSnapshot);
             });
             
-            // Handle form submission
-            form.addEventListener('submit', handleFormSubmit);
-            
-            // Handle submit button clicks with multiple selectors
-            document.addEventListener('click', function(e) {
-                if (e.target && (e.target.id === 'submit-assessment' || e.target.id === 'final-submit')) {
-                    e.preventDefault();
-                    console.log('Submit button clicked:', e.target.id);
-                    handleFormSubmit(e);
-                }
+            // Handle form submission - single event listener
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleFormSubmit(e);
             });
-            
-            // Direct event listener for the main submit button
-            const submitAssessmentBtn = document.getElementById('submit-assessment');
-            if (submitAssessmentBtn) {
-                submitAssessmentBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    console.log('Direct submit button click');
-                    handleFormSubmit(e);
-                });
-            }
             
             // Handle mobile menu with null safety
             const mobileMenuBtn = document.getElementById('mobile-menu-btn');
@@ -1465,7 +1449,10 @@
             if (submitBtn) {
                 submitBtn.addEventListener('click', function(e) {
                     e.preventDefault();
-                    handleFormSubmit(e);
+                    const form = document.getElementById('assessment-form');
+                    if (form) {
+                        form.dispatchEvent(new Event('submit'));
+                    }
                 });
             }
             
@@ -1723,12 +1710,6 @@
                 if (stepNumber === window.totalSteps) {
                     nextBtn.style.display = 'none';
                     finalSubmit.style.display = 'flex';
-                    // Make sure the final submit button triggers form submission
-                    finalSubmit.onclick = function(e) {
-                        e.preventDefault();
-                        console.log('Final submit button clicked');
-                        handleFormSubmit(e);
-                    };
                 } else {
                     nextBtn.style.display = 'flex';
                     finalSubmit.style.display = 'none';
@@ -1833,6 +1814,16 @@
             
             if (window.currentStep < window.totalSteps) {
                 showStep(window.currentStep + 1);
+            }
+        }
+        
+        function resetForm() {
+            const form = document.getElementById('assessment-form');
+            if (form) {
+                form.reset();
+                showStep(1);
+                updateProgress();
+                updateHealthSnapshot();
             }
         }
         
@@ -1952,14 +1943,24 @@
             });
         }
 
+        let isSubmitting = false;
+        
         async function handleFormSubmit(e) {
-            e.preventDefault();
+            if (e) e.preventDefault();
             
+            // Prevent multiple submissions
+            if (isSubmitting) {
+                console.log('Submission already in progress');
+                return;
+            }
+            
+            isSubmitting = true;
             console.log('Form submission started');
             
             // Validate all steps before submission
             if (!validateAllSteps()) {
                 console.log('Validation failed');
+                isSubmitting = false;
                 return;
             }
             
@@ -2016,6 +2017,10 @@
                     const result = await response.json();
                     console.log('Score calculated successfully:', result);
                     showToast('Credit score calculated successfully!', 'success');
+                    
+                    // Reset form for new assessment
+                    resetForm();
+                    
                     setTimeout(() => {
                         window.location.href = '/dashboard';
                     }, 1500);
@@ -2026,7 +2031,7 @@
                         window.location.href = '/signin';
                     }, 1000);
                 } else {
-                    const error = await response.json();
+                    const error = await response.json().catch(() => ({ detail: 'Unknown error occurred' }));
                     console.error('Server error:', error);
                     showToast(error.detail || 'Failed to calculate credit score', 'error');
                 }
@@ -2035,6 +2040,7 @@
                 showToast('An error occurred while calculating your credit score', 'error');
             } finally {
                 showLoadingModal(false);
+                isSubmitting = false;
             }
         }
 
