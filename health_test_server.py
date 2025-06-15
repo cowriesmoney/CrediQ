@@ -718,6 +718,14 @@ def dashboard():
 def admin():
     return send_from_directory('static', 'admin.html')
 
+@app.route('/payment-result.html')
+def payment_result():
+    return send_from_directory('static', 'payment-result.html')
+
+@app.route('/assessment.html')
+def assessment():
+    return send_from_directory('static', 'assessment.html')
+
 # Dedicated logo route for permanent fix
 @app.route('/logo.png')
 @app.route('/static/logo.png')
