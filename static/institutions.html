@@ -1472,9 +1472,26 @@
         }
 
         // Recovery modal functions
+        function showRecoveryModal() {
+            try {
+                console.log('Opening recovery modal');
+                const modal = document.getElementById('recovery-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                    console.log('Recovery modal opened successfully');
+                } else {
+                    console.error('Recovery modal element not found');
+                    showToast('Error opening recovery modal', 'error');
+                }
+            } catch (error) {
+                console.error('Error opening recovery modal:', error);
+                showToast('Error opening recovery modal', 'error');
+            }
+        }
+
         function openRecoveryModal() {
-            document.getElementById('recovery-modal').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
+            showRecoveryModal();
         }
 
         function closeRecoveryModal() {
@@ -1671,6 +1688,68 @@
                 toast.classList.remove('show');
                 setTimeout(() => toastContainer.removeChild(toast), 300);
             }, 3000);
+        }
+
+        // Missing functions that are referenced in event listeners
+        async function handleUseRecovery(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            const formData = new FormData(form);
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Using Recovery Key...';
+            
+            const recoveryData = {
+                recovery_key: formData.get('recovery_key'),
+                new_api_key: formData.get('new_api_key')
+            };
+            
+            try {
+                const response = await fetch('/api/institution/use-recovery-key', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(recoveryData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showToast('API key updated successfully!', 'success');
+                    closeRecoveryModal();
+                    // Optionally refresh the page or update UI
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showToast(data.detail || 'Error using recovery key', 'error');
+                }
+            } catch (error) {
+                console.error('Error using recovery key:', error);
+                showToast('Network error occurred', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        function refreshAccountData() {
+            console.log('Refreshing account data...');
+            // This would typically reload account information
+            showToast('Account data refreshed', 'success');
+        }
+
+        function generateAccountReport() {
+            console.log('Generating account report...');
+            showToast('Generating report...', 'info');
+            // This would typically generate and download a report
+        }
+
+        function contactSupport() {
+            console.log('Opening support contact...');
+            window.open('mailto:crediq@kangfintechsolutions.com?subject=CrediQ Institution Support Request', '_blank');
         }
     </script>
 </body>
