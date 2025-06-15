@@ -222,80 +222,174 @@
         </div>
 
         <!-- API Key Display (for approved applications) -->
-        <div id="api-key-section" class="bg-white rounded-xl shadow-lg p-8 hidden">
-            <h3 class="text-2xl font-bold text-gray-900 mb-6">
-                <i class="fas fa-key text-green-600 mr-3"></i>
-                API Key Generated
-            </h3>
-            
-            <div class="bg-green-50 border border-green-200 rounded-lg p-6 mb-6">
-                <h4 class="font-semibold text-green-900 mb-2">Congratulations!</h4>
-                <p class="text-green-800">Your institution has been approved for CrediQ API access.</p>
-            </div>
-
-            <div class="mb-6">
-                <label class="block text-sm font-medium text-gray-700 mb-2">Your API Key</label>
-                <div class="api-key-display mb-2">
-                    <span id="generated-api-key">CREDIQ_INST_20250614_ABC123DEF456...</span>
+        <div id="api-key-section" class="bg-gradient-to-br from-green-50 to-blue-50 rounded-xl shadow-2xl p-8 hidden border border-green-200">
+            <!-- Header with animated success -->
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-green-500 rounded-full mx-auto mb-4 flex items-center justify-center shadow-lg">
+                    <i class="fas fa-check text-white text-2xl"></i>
                 </div>
-                <button id="copy-key-btn" class="text-sm bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded border">
-                    <i class="fas fa-copy mr-1"></i>Copy to Clipboard
-                </button>
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">API Key Generated Successfully!</h2>
+                <p class="text-gray-600">Your institution is now ready to integrate with CrediQ's credit verification system</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div>
-                    <h4 class="font-semibold text-gray-900 mb-2">API Details</h4>
-                    <div class="space-y-2 text-sm">
-                        <div class="flex justify-between">
-                            <span class="text-gray-600">Endpoint:</span>
-                            <span class="font-mono">/api/v1/credit-check</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-600">Daily Limit:</span>
-                            <span id="assigned-limit">1,000 verifications</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-600">Rate Limit:</span>
-                            <span>10 requests/minute</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-600">Valid Until:</span>
-                            <span id="expiry-date">December 31, 2025</span>
-                        </div>
+            <!-- API Key Display Card -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8 border border-gray-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">
+                        <i class="fas fa-key text-blue-600 mr-2"></i>Your API Key
+                    </h3>
+                    <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">Active</span>
+                </div>
+                
+                <div class="bg-gray-50 rounded-lg p-4 mb-4 border-2 border-dashed border-gray-300">
+                    <div class="flex items-center justify-between">
+                        <code id="generated-api-key" class="text-sm font-mono text-gray-800 break-all">CREDIQ_INST_20250614_ABC123DEF456...</code>
+                        <button id="copy-key-btn" class="ml-3 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center">
+                            <i class="fas fa-copy mr-2"></i>Copy Key
+                        </button>
                     </div>
                 </div>
                 
-                <div>
-                    <h4 class="font-semibold text-gray-900 mb-2">Quick Start</h4>
-                    <div class="space-y-2">
-                        <a href="/api/docs" class="block text-blue-600 hover:underline text-sm">
-                            <i class="fas fa-book mr-1"></i>API Documentation
-                        </a>
-                        <a href="/api/examples" class="block text-blue-600 hover:underline text-sm">
-                            <i class="fas fa-code mr-1"></i>Code Examples
-                        </a>
-                        <a href="/api/testing" class="block text-blue-600 hover:underline text-sm">
-                            <i class="fas fa-flask mr-1"></i>Testing Environment
-                        </a>
-                        <a href="mailto:api-support@crediq.com" class="block text-blue-600 hover:underline text-sm">
-                            <i class="fas fa-envelope mr-1"></i>Technical Support
-                        </a>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-blue-600" id="assigned-limit">1,000</div>
+                        <div class="text-gray-600">Daily Limit</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600">10/min</div>
+                        <div class="text-gray-600">Rate Limit</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-purple-600">99.9%</div>
+                        <div class="text-gray-600">Uptime SLA</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-orange-600">24/7</div>
+                        <div class="text-gray-600">Support</div>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-                <h4 class="font-semibold text-red-900 mb-2">
-                    <i class="fas fa-shield-alt mr-2"></i>Security Notice
-                </h4>
-                <ul class="text-sm text-red-800 space-y-1">
-                    <li>• Store your API key securely - treat it like a password</li>
-                    <li>• Never expose your API key in client-side code or public repositories</li>
-                    <li>• Rotate your API key regularly (recommended: every 6 months)</li>
-                    <li>• Monitor usage for any suspicious activity</li>
-                    <li>• Report compromised keys immediately to api-security@crediq.com</li>
-                </ul>
+            <!-- Quick Start Links -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Quick Start -->
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 border border-gray-200">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-rocket text-blue-600 text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900">Quick Start</h4>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">Get up and running in minutes with our step-by-step integration guide</p>
+                    <a href="#" onclick="openQuickStart()" class="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium">
+                        Get Started <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+
+                <!-- API Documentation -->
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 border border-gray-200">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-book text-green-600 text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900">API Documentation</h4>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">Complete API reference with endpoints, parameters, and response formats</p>
+                    <a href="#" onclick="openApiDocs()" class="inline-flex items-center text-green-600 hover:text-green-700 font-medium">
+                        View Docs <i class="fas fa-external-link-alt ml-2"></i>
+                    </a>
+                </div>
+
+                <!-- Code Examples -->
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 border border-gray-200">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-code text-purple-600 text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900">Code Examples</h4>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">Ready-to-use code samples in multiple programming languages</p>
+                    <a href="#" onclick="openCodeExamples()" class="inline-flex items-center text-purple-600 hover:text-purple-700 font-medium">
+                        Browse Examples <i class="fas fa-code-branch ml-2"></i>
+                    </a>
+                </div>
+
+                <!-- Testing Environment -->
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 border border-gray-200">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-flask text-orange-600 text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900">Testing Environment</h4>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">Sandbox environment for testing your integration safely</p>
+                    <a href="#" onclick="openTesting()" class="inline-flex items-center text-orange-600 hover:text-orange-700 font-medium">
+                        Start Testing <i class="fas fa-play ml-2"></i>
+                    </a>
+                </div>
+
+                <!-- Technical Support -->
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 border border-gray-200">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-headset text-red-600 text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900">Technical Support</h4>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">Get help from our technical team via email or live chat</p>
+                    <a href="#" onclick="openSupport()" class="inline-flex items-center text-red-600 hover:text-red-700 font-medium">
+                        Get Support <i class="fas fa-envelope ml-2"></i>
+                    </a>
+                </div>
+
+                <!-- Integration Health -->
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 border border-gray-200">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-heartbeat text-teal-600 text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900">Integration Health</h4>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">Monitor your API usage, performance, and system status</p>
+                    <a href="#" onclick="openHealthDashboard()" class="inline-flex items-center text-teal-600 hover:text-teal-700 font-medium">
+                        View Dashboard <i class="fas fa-chart-line ml-2"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Security Notice -->
+            <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-red-500">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-shield-alt text-red-600 text-xl mr-3"></i>
+                    <h4 class="text-lg font-semibold text-red-900">Security Guidelines</h4>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <h5 class="font-semibold text-gray-900 mb-2">API Key Security</h5>
+                        <ul class="text-gray-700 space-y-1">
+                            <li>• Store securely in environment variables</li>
+                            <li>• Never commit to version control</li>
+                            <li>• Rotate every 6 months</li>
+                            <li>• Use HTTPS for all requests</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h5 class="font-semibold text-gray-900 mb-2">Best Practices</h5>
+                        <ul class="text-gray-700 space-y-1">
+                            <li>• Implement proper error handling</li>
+                            <li>• Log API calls for auditing</li>
+                            <li>• Monitor usage patterns</li>
+                            <li>• Report incidents immediately</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-4 p-3 bg-red-50 rounded-lg">
+                    <p class="text-sm text-red-800">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        <strong>Important:</strong> If you suspect your API key has been compromised, contact our security team immediately at 
+                        <a href="mailto:security@kangfintechsolutions.com" class="underline">security@kangfintechsolutions.com</a>
+                    </p>
+                </div>
             </div>
         </div>
     </div>
@@ -441,6 +535,368 @@
             setTimeout(() => {
                 toast.classList.add('hidden');
             }, 5000);
+        }
+
+        // API Key Enhancement Functions
+        function openQuickStart() {
+            const quickStartContent = `
+# CrediQ API Quick Start Guide
+
+## 1. Authentication
+Include your API key in the Authorization header:
+\`\`\`
+Authorization: Bearer ${document.getElementById('generated-api-key').textContent}
+\`\`\`
+
+## 2. Base URL
+\`\`\`
+https://crediq.kangfintechsolutions.com/api/v1
+\`\`\`
+
+## 3. First API Call
+\`\`\`bash
+curl -X POST https://crediq.kangfintechsolutions.com/api/v1/credit-check \\
+  -H "Authorization: Bearer YOUR_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "account_number": "CQ-20250615-1234",
+    "institution_id": "YOUR_INSTITUTION_ID",
+    "purpose": "loan_application",
+    "consent_method": "digital"
+  }'
+\`\`\`
+
+## 4. Response Format
+\`\`\`json
+{
+  "status": "success",
+  "data": {
+    "credit_score": 720,
+    "risk_tier": "B",
+    "recommendations": ["Suitable for medium-risk lending"]
+  }
+}
+\`\`\`
+            `;
+            openModal('Quick Start Guide', quickStartContent);
+        }
+
+        function openApiDocs() {
+            const apiDocsContent = `
+# CrediQ API Documentation
+
+## Endpoints
+
+### POST /api/v1/credit-check
+Verify credit information for a CrediQ account holder.
+
+**Headers:**
+- Authorization: Bearer {API_KEY}
+- Content-Type: application/json
+
+**Request Body:**
+\`\`\`json
+{
+  "account_number": "string", // Format: CQ-YYYYMMDD-XXXX
+  "institution_id": "string",
+  "purpose": "loan_application|mobile_credit|account_opening|credit_card|mortgage|business_loan",
+  "consent_method": "sms|ussd|paper|digital",
+  "officer_id": "string" // Optional
+}
+\`\`\`
+
+**Response:**
+\`\`\`json
+{
+  "status": "success|error",
+  "data": {
+    "credit_score": "number",
+    "risk_tier": "A|B|C|D",
+    "monthly_income": "number",
+    "loan_repayment_history": "string",
+    "recommendations": ["string"],
+    "beac_compliance": {
+      "verification_id": "string",
+      "timestamp": "datetime"
+    }
+  },
+  "error_code": "string", // If status is error
+  "message": "string"
+}
+\`\`\`
+
+## Rate Limits
+- Daily: 1,000 verifications
+- Per minute: 10 requests
+- Burst limit: 20 requests per 10 seconds
+
+## Error Codes
+- 401: Invalid API key
+- 403: Rate limit exceeded
+- 404: Account not found
+- 422: Invalid request format
+- 429: Too many requests
+            `;
+            openModal('API Documentation', apiDocsContent);
+        }
+
+        function openCodeExamples() {
+            const codeExamplesContent = `
+# Code Examples
+
+## Python
+\`\`\`python
+import requests
+import json
+
+def verify_credit(api_key, account_number):
+    url = "https://crediq.kangfintechsolutions.com/api/v1/credit-check"
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json"
+    }
+    data = {
+        "account_number": account_number,
+        "institution_id": "YOUR_INSTITUTION_ID",
+        "purpose": "loan_application",
+        "consent_method": "digital"
+    }
+    
+    response = requests.post(url, headers=headers, json=data)
+    return response.json()
+
+# Usage
+result = verify_credit("${document.getElementById('generated-api-key').textContent}", "CQ-20250615-1234")
+print(result)
+\`\`\`
+
+## JavaScript/Node.js
+\`\`\`javascript
+const axios = require('axios');
+
+async function verifyCredit(apiKey, accountNumber) {
+  try {
+    const response = await axios.post(
+      'https://crediq.kangfintechsolutions.com/api/v1/credit-check',
+      {
+        account_number: accountNumber,
+        institution_id: 'YOUR_INSTITUTION_ID',
+        purpose: 'loan_application',
+        consent_method: 'digital'
+      },
+      {
+        headers: {
+          'Authorization': \`Bearer \${apiKey}\`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error('API Error:', error.response.data);
+    throw error;
+  }
+}
+
+// Usage
+verifyCredit('${document.getElementById('generated-api-key').textContent}', 'CQ-20250615-1234')
+  .then(result => console.log(result));
+\`\`\`
+
+## PHP
+\`\`\`php
+<?php
+function verifyCredit($apiKey, $accountNumber) {
+    $url = 'https://crediq.kangfintechsolutions.com/api/v1/credit-check';
+    $data = [
+        'account_number' => $accountNumber,
+        'institution_id' => 'YOUR_INSTITUTION_ID',
+        'purpose' => 'loan_application',
+        'consent_method' => 'digital'
+    ];
+    
+    $options = [
+        'http' => [
+            'header' => [
+                "Authorization: Bearer " . $apiKey,
+                "Content-Type: application/json"
+            ],
+            'method' => 'POST',
+            'content' => json_encode($data)
+        ]
+    ];
+    
+    $context = stream_context_create($options);
+    $result = file_get_contents($url, false, $context);
+    return json_decode($result, true);
+}
+
+// Usage
+$result = verifyCredit('${document.getElementById('generated-api-key').textContent}', 'CQ-20250615-1234');
+print_r($result);
+?>
+\`\`\`
+            `;
+            openModal('Code Examples', codeExamplesContent);
+        }
+
+        function openTesting() {
+            const testingContent = `
+# Testing Environment
+
+## Sandbox Mode
+Use these test credentials to safely test your integration:
+
+**Test API Key:** \`test_${document.getElementById('generated-api-key').textContent.substring(0, 20)}...\`
+
+**Test Account Numbers:**
+- \`CQ-20250615-0001\` - Good credit (Score: 750)
+- \`CQ-20250615-0002\` - Fair credit (Score: 620)
+- \`CQ-20250615-0003\` - Poor credit (Score: 450)
+- \`CQ-20250615-0004\` - No credit history
+
+## Test Endpoints
+**Sandbox Base URL:** \`https://sandbox.crediq.kangfintechsolutions.com/api/v1\`
+
+## Test Scenarios
+
+### 1. Successful Verification
+\`\`\`bash
+curl -X POST https://sandbox.crediq.kangfintechsolutions.com/api/v1/credit-check \\
+  -H "Authorization: Bearer test_${document.getElementById('generated-api-key').textContent.substring(0, 20)}..." \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "account_number": "CQ-20250615-0001",
+    "institution_id": "TEST_BANK",
+    "purpose": "loan_application",
+    "consent_method": "digital"
+  }'
+\`\`\`
+
+### 2. Rate Limit Testing
+Send 15 requests within 1 minute to test rate limiting.
+
+### 3. Error Handling
+- Use account number \`CQ-20250615-9999\` to test 404 errors
+- Use invalid API key to test 401 errors
+- Send malformed JSON to test 422 errors
+
+## Monitoring
+- View real-time test results in the sandbox dashboard
+- Monitor API call logs and performance metrics
+- Test webhook deliveries and callbacks
+
+## Going Live
+Once testing is complete:
+1. Switch to production API key
+2. Update base URL to production endpoint
+3. Implement proper error handling
+4. Set up monitoring and logging
+            `;
+            openModal('Testing Environment', testingContent);
+        }
+
+        function openSupport() {
+            const supportContent = `
+# Technical Support
+
+## Contact Options
+
+### Email Support
+**Primary:** support@kangfintechsolutions.com
+**Technical:** api-support@kangfintechsolutions.com
+**Security:** security@kangfintechsolutions.com
+
+**Response Times:**
+- General inquiries: 4-8 hours
+- Technical issues: 2-4 hours
+- Security incidents: 1 hour
+
+### Live Chat
+Available 24/7 through our developer portal at:
+https://developers.crediq.kangfintechsolutions.com/support
+
+### Phone Support
+**Cameroon:** +237 6XX XXX XXX
+**Hours:** Monday-Friday, 8:00-18:00 WAT
+
+## Support Resources
+
+### Documentation
+- Complete API reference
+- Integration guides
+- Best practices
+- Troubleshooting guides
+
+### Developer Community
+- Stack Overflow: Tag with \`crediq-api\`
+- GitHub Discussions: CrediQ Community
+- Discord: CrediQ Developers
+
+### Status Page
+Monitor system status and planned maintenance:
+https://status.crediq.kangfintechsolutions.com
+
+## Common Issues
+
+### Authentication Errors
+1. Verify API key format and validity
+2. Check Authorization header format
+3. Ensure institution is approved
+
+### Rate Limiting
+1. Implement exponential backoff
+2. Cache responses when appropriate
+3. Contact support for limit increases
+
+### Integration Help
+1. Review code examples for your language
+2. Test in sandbox environment first
+3. Use proper error handling
+
+## SLA Commitments
+- 99.9% uptime guarantee
+- < 200ms average response time
+- 24/7 monitoring and alerting
+- Dedicated technical account manager
+
+## Escalation Process
+1. Email: support@kangfintechsolutions.com
+2. If urgent: Mark email with [URGENT]
+3. For critical issues: Call emergency line
+4. Major incidents: Automatic escalation to engineering team
+            `;
+            openModal('Technical Support', supportContent);
+        }
+
+        function openHealthDashboard() {
+            showToast('Integration Health Dashboard will be available in your institution portal after first API call', 'info');
+        }
+
+        function openModal(title, content) {
+            // Create modal HTML
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl shadow-2xl max-w-4xl max-h-[90vh] overflow-hidden">
+                    <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                        <h3 class="text-xl font-bold text-gray-900">${title}</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600 text-2xl">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="p-6 overflow-y-auto max-h-[70vh]">
+                        <pre class="whitespace-pre-wrap text-sm text-gray-700 font-mono bg-gray-50 p-4 rounded-lg">${content}</pre>
+                    </div>
+                    <div class="p-6 border-t border-gray-200 flex justify-end">
+                        <button onclick="this.closest('.fixed').remove()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
         }
     </script>
 </body>
