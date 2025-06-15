@@ -384,9 +384,9 @@ def verify_credit_account(account_number):
         # Log verification attempt
         cursor.execute("""
             INSERT INTO institution_verifications 
-            (account_number, institution_id, purpose, verified_at)
-            VALUES (%s, %s, %s, %s)
-        """, (account_number, 'API_TEST', 'health_check', datetime.now()))
+            (account_number, institution_id, purpose, consent_method, timestamp)
+            VALUES (%s, %s, %s, %s, %s)
+        """, (account_number, 'API_TEST', 'health_check', 'api_direct', datetime.now()))
         
         conn.commit()
         conn.close()
@@ -402,7 +402,6 @@ def verify_credit_account(account_number):
             "credit_info": {
                 "score": result['score'],
                 "category": result['category'],
-                "risk_tier": result['risk_tier'],
                 "last_updated": result['score_date'].isoformat() if result['score_date'] else None
             } if result['score'] else None,
             "verification_timestamp": datetime.now().isoformat()
