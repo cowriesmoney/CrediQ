@@ -104,6 +104,181 @@
             color: white;
         }
         
+        /* Mobile-Responsive Navigation System */
+        .step-navigation-bottom {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .step-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+            min-width: 48px;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .step-nav-btn.prev {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+            flex: 1;
+            max-width: 120px;
+            margin-right: 1rem;
+        }
+
+        .step-nav-btn.next,
+        .step-nav-btn.submit {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            flex: 1;
+            max-width: 120px;
+            margin-left: 1rem;
+        }
+
+        .step-nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #e5e7eb;
+            color: #9ca3af;
+        }
+
+        .step-nav-btn:not(:disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .step-nav-btn:not(:disabled):active {
+            transform: translateY(0);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            flex: 1;
+            max-width: 200px;
+        }
+
+        .step-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.875rem;
+            background: #e5e7eb;
+            color: #6b7280;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .step-dot.active {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .step-dot.completed {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        /* Mobile-specific responsive styles */
+        @media (max-width: 767px) {
+            .step-navigation-bottom {
+                padding: 0.75rem;
+                gap: 0.5rem;
+            }
+
+            .step-nav-btn {
+                min-height: 44px;
+                min-width: 44px;
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+                border-radius: 10px;
+            }
+
+            .step-nav-btn.prev {
+                max-width: 80px;
+                margin-right: 0.5rem;
+            }
+
+            .step-nav-btn.next,
+            .step-nav-btn.submit {
+                max-width: 80px;
+                margin-left: 0.5rem;
+            }
+
+            .step-dot {
+                width: 32px;
+                height: 32px;
+                font-size: 0.75rem;
+            }
+
+            .step-indicator {
+                gap: 0.25rem;
+                max-width: 160px;
+            }
+
+            /* Hide text on very small screens, show only icons */
+            .step-nav-btn .fas {
+                margin: 0;
+            }
+
+            .step-nav-btn span:not(.fas) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .step-navigation-bottom {
+                padding: 0.5rem;
+            }
+
+            .step-nav-btn {
+                padding: 0.5rem;
+                min-width: 40px;
+                max-width: 60px;
+            }
+
+            .step-dot {
+                width: 28px;
+                height: 28px;
+                font-size: 0.7rem;
+            }
+
+            .step-indicator {
+                max-width: 140px;
+            }
+        }
+
         /* Responsive Authentication Buttons */
         .nav-btn-text { 
             display: inline-block; 
@@ -197,6 +372,28 @@
             transition: width 0.3s ease;
         }
         
+        /* Mobile-First Form Responsiveness */
+        .form-card-stack {
+            padding-bottom: 120px; /* Space for fixed navigation */
+        }
+
+        .form-card-item {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .form-card-item.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
         .mobile-nav {
             display: none;
         }
@@ -210,13 +407,66 @@
                 display: none;
             }
             
-            .form-card {
-                margin: 1rem;
+            .form-card-stack {
+                padding: 1rem;
+                padding-bottom: 100px; /* Adjusted for mobile nav */
+            }
+            
+            .form-card-item {
+                margin: 0.5rem 0;
+                padding: 1.5rem;
                 border-radius: 16px;
             }
             
             .input-group {
                 margin-bottom: 1rem;
+            }
+
+            .input-group input,
+            .input-group select {
+                padding: 0.875rem;
+                font-size: 1.1rem; /* Larger for mobile */
+                border-radius: 10px;
+                min-height: 48px; /* Touch-friendly */
+            }
+
+            .form-card-header h2 {
+                font-size: 1.25rem;
+            }
+
+            .form-card-header p {
+                font-size: 0.875rem;
+            }
+
+            /* Grid adjustments for mobile */
+            .grid.grid-cols-1.md\\:grid-cols-2 {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-card-stack {
+                padding: 0.5rem;
+                padding-bottom: 90px;
+            }
+
+            .form-card-item {
+                padding: 1rem;
+                border-radius: 12px;
+            }
+
+            .input-group input,
+            .input-group select {
+                padding: 1rem;
+                font-size: 1.1rem;
+                min-height: 50px;
+            }
+
+            .input-group label {
+                font-size: 0.9rem;
+                font-weight: 600;
+                margin-bottom: 0.5rem;
             }
         }
         
@@ -1316,10 +1566,11 @@
         </div>
     </div>
 
-    <!-- Step Navigation - Fixed at Bottom -->
+    <!-- Mobile-Responsive Step Navigation - Fixed at Bottom -->
     <div class="step-navigation-bottom">
         <button type="button" id="prev-step" class="step-nav-btn prev" disabled>
-            <i class="fas fa-chevron-left mr-2"></i>Previous
+            <i class="fas fa-chevron-left"></i>
+            <span class="nav-btn-text">Previous</span>
         </button>
         
         <div class="step-indicator">
@@ -1332,11 +1583,13 @@
         </div>
         
         <button type="button" id="next-step" class="step-nav-btn next">
-            Next<i class="fas fa-chevron-right ml-2"></i>
+            <span class="nav-btn-text">Next</span>
+            <i class="fas fa-chevron-right"></i>
         </button>
         
         <button type="submit" id="final-submit" class="step-nav-btn submit" style="display: none;">
-            <i class="fas fa-calculator mr-2"></i>Calculate Score
+            <i class="fas fa-calculator"></i>
+            <span class="nav-btn-text">Calculate</span>
         </button>
     </div>
 
@@ -1801,7 +2054,7 @@
             }, 500);
         }
 
-        // Step Navigation Functions
+        // Enhanced Mobile-Responsive Step Navigation Functions
         function showStep(stepNumber) {
             console.log('Showing step:', stepNumber);
             const cards = document.querySelectorAll('.form-card-item');
@@ -1811,40 +2064,74 @@
             
             console.log('Found elements:', { cards: cards.length, stepDots: stepDots.length, prevBtn, nextBtn });
             
-            // Hide all cards
+            // Enhanced card transitions with mobile optimization
             cards.forEach(card => {
                 card.classList.remove('active', 'prev');
+                card.style.display = 'none';
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
                 if (parseInt(card.dataset.step) === stepNumber) {
-                    card.classList.add('active');
+                    card.style.display = 'block';
+                    // Smooth transition for mobile
+                    setTimeout(() => {
+                        card.classList.add('active');
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 10);
                 } else if (parseInt(card.dataset.step) < stepNumber) {
                     card.classList.add('prev');
                 }
             });
             
-            // Update step indicators
+            // Enhanced step indicators with touch feedback
             stepDots.forEach(dot => {
                 const dotStep = parseInt(dot.dataset.step);
                 dot.classList.remove('active', 'completed');
+                
+                // Add touch-friendly click handlers
+                dot.style.cursor = 'pointer';
+                dot.setAttribute('aria-label', `Step ${dotStep}`);
+                
                 if (dotStep === stepNumber) {
                     dot.classList.add('active');
                 } else if (dotStep < stepNumber) {
                     dot.classList.add('completed');
                 }
+                
+                // Enhanced touch event handling
+                dot.onclick = (e) => {
+                    e.preventDefault();
+                    if (dotStep <= stepNumber + 1 || dotStep < stepNumber) {
+                        showStep(dotStep);
+                        // Haptic feedback for mobile
+                        if (navigator.vibrate) navigator.vibrate(30);
+                    }
+                };
             });
             
-            // Update navigation buttons
+            // Enhanced navigation buttons with accessibility
             const finalSubmit = document.getElementById('final-submit');
             
             if (prevBtn) {
                 prevBtn.disabled = stepNumber === 1;
                 prevBtn.style.display = 'flex';
+                prevBtn.setAttribute('aria-label', stepNumber === 1 ? 'Previous (disabled)' : `Previous to step ${stepNumber - 1}`);
+                
+                // Add touch feedback
+                if (!prevBtn.disabled) {
+                    prevBtn.style.cursor = 'pointer';
+                }
             }
+            
             if (nextBtn && finalSubmit) {
-                if (stepNumber === window.totalSteps) {
+                if (stepNumber >= 6) {
                     nextBtn.style.display = 'none';
                     finalSubmit.style.display = 'flex';
+                    finalSubmit.setAttribute('aria-label', 'Calculate credit score');
                 } else {
                     nextBtn.style.display = 'flex';
+                    nextBtn.setAttribute('aria-label', `Next to step ${stepNumber + 1}`);
                     finalSubmit.style.display = 'none';
                 }
             }
