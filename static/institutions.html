@@ -398,22 +398,37 @@
             button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Verifying...';
 
             try {
-                const response = await fetch(`/api/verify-credit/${cqNumber}`, {
-                    method: 'GET',
+                // Use the enhanced institutional API endpoint
+                const requestData = {
+                    account_number: cqNumber,
+                    institution_id: 'BICEC-CM',
+                    purpose: purpose,
+                    consent_method: consentMethod,
+                    officer_id: 'PORTAL_USER'
+                };
+
+                const response = await fetch('/api/v1/credit-check', {
+                    method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json'
-                    }
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer CREDIQ_BICEC_2025'
+                    },
+                    body: JSON.stringify(requestData)
                 });
 
-                if (response.ok) {
-                    const data = await response.json();
-                    displayCreditResults(data);
+                const data = await response.json();
+
+                if (response.ok && data.status === 'success') {
+                    displayInstitutionalCreditResults(data.data);
                     showToast('Credit verification completed successfully', 'success');
-                } else if (response.status === 404) {
+                } else if (response.status === 404 || data.error_code === 'invalid_cq_number') {
                     showToast('CrediQ account number not found', 'error');
+                } else if (response.status === 429) {
+                    showToast('Daily verification limit exceeded', 'error');
+                } else if (response.status === 401) {
+                    showToast('Authentication failed - please contact administrator', 'error');
                 } else {
-                    const error = await response.json();
-                    showToast(error.detail || 'Verification failed', 'error');
+                    showToast(data.message || 'Verification failed', 'error');
                 }
             } catch (error) {
                 console.error('Verification error:', error);
@@ -424,45 +439,44 @@
             }
         }
 
-        function displayCreditResults(data) {
+        function displayInstitutionalCreditResults(data) {
             // Show results section
             document.getElementById('credit-results').classList.remove('hidden');
 
             // Customer information
             document.getElementById('result-account-number').textContent = data.account_number;
-            document.getElementById('result-full-name').textContent = data.user_info.full_name || 'Not provided';
-            document.getElementById('result-email').textContent = data.user_info.email;
-            document.getElementById('result-status').textContent = data.user_info.is_active ? 'Active' : 'Inactive';
-            document.getElementById('result-member-since').textContent = new Date(data.user_info.account_created).toLocaleDateString();
+            document.getElementById('result-full-name').textContent = data.customer_info.full_name || 'Not provided';
+            document.getElementById('result-email').textContent = data.customer_info.email;
+            document.getElementById('result-status').textContent = data.customer_info.is_active ? 'Active' : 'Inactive';
+            document.getElementById('result-member-since').textContent = data.customer_info.member_since;
 
-            if (data.credit_info.status) {
-                // No credit assessment available
+            // Handle case where customer has no assessment
+            if (data.credit_status === 'no_assessment') {
                 document.getElementById('credit-score').textContent = 'N/A';
-                document.getElementById('score-category').textContent = data.credit_info.message;
+                document.getElementById('score-category').textContent = data.message;
                 document.getElementById('risk-tier').textContent = 'No Assessment';
                 document.getElementById('risk-tier').className = 'risk-badge risk-c';
+                document.getElementById('result-last-assessment').textContent = 'Never';
+                document.getElementById('result-total-assessments').textContent = '0';
                 return;
             }
 
             // Credit score information
-            document.getElementById('credit-score').textContent = data.credit_info.score;
-            document.getElementById('score-category').textContent = data.credit_info.category;
-            document.getElementById('result-last-assessment').textContent = new Date(data.credit_info.assessment_date).toLocaleDateString();
+            document.getElementById('credit-score').textContent = data.score;
+            document.getElementById('score-category').textContent = data.category;
+            document.getElementById('result-last-assessment').textContent = new Date(data.last_updated).toLocaleDateString();
+            document.getElementById('result-total-assessments').textContent = '1+';
 
-            // Risk tier calculation
-            const score = data.credit_info.score;
-            let riskTier, riskClass;
-            if (score >= 740) {
-                riskTier = 'A - Very Low Risk';
+            // Risk tier display
+            const riskTier = `${data.risk_tier} - ${data.risk_description}`;
+            let riskClass;
+            if (data.risk_tier === 'A') {
                 riskClass = 'risk-a';
-            } else if (score >= 670) {
-                riskTier = 'B - Low Risk';
+            } else if (data.risk_tier === 'B') {
                 riskClass = 'risk-a';
-            } else if (score >= 580) {
-                riskTier = 'C - Medium Risk';
+            } else if (data.risk_tier === 'C') {
                 riskClass = 'risk-b';
             } else {
-                riskTier = 'D - High Risk';
                 riskClass = 'risk-c';
             }
             
@@ -470,7 +484,7 @@
             document.getElementById('risk-tier').className = `risk-badge ${riskClass}`;
 
             // Breakdown scores
-            const breakdown = data.credit_info.breakdown;
+            const breakdown = data.score_breakdown;
             if (breakdown) {
                 document.getElementById('payment-score').textContent = Math.round(breakdown.payment_history || 0);
                 document.getElementById('financial-activity').textContent = Math.round(breakdown.mobile_money || 0);
@@ -478,21 +492,26 @@
             }
 
             // Financial profile
-            document.getElementById('monthly-income').textContent = formatCurrency(data.credit_info.monthly_income);
-            document.getElementById('employment-years').textContent = (data.credit_info.employment_years || 0) + ' years';
-            document.getElementById('region').textContent = capitalizeFirst(data.credit_info.region || 'Not specified');
-            document.getElementById('banking-months').textContent = (data.credit_info.banking_relationship_months || 0) + ' months';
-            
-            // Additional info from breakdown
-            document.getElementById('mobile-money').textContent = getUsageText(breakdown?.mobile_money);
-            document.getElementById('loan-history').textContent = 'Available in assessment';
+            const profile = data.financial_profile;
+            document.getElementById('monthly-income').textContent = formatCurrency(profile.monthly_income);
+            document.getElementById('employment-years').textContent = (profile.employment_years || 0) + ' years';
+            document.getElementById('region').textContent = capitalizeFirst(profile.region || 'Not specified');
+            document.getElementById('banking-months').textContent = (profile.banking_relationship_months || 0) + ' months';
+            document.getElementById('mobile-money').textContent = capitalizeFirst(profile.mobile_money_usage || 'Not specified');
+            document.getElementById('loan-history').textContent = capitalizeFirst(profile.loan_repayment_history?.replace('_', ' ') || 'Not specified');
+
+            // Display flags if any
+            if (data.flags && data.flags.length > 0) {
+                const flagsText = data.flags.map(flag => flag.replace('_', ' ')).join(', ');
+                console.log('Credit flags:', flagsText);
+            }
 
             // Recommendations
             const recommendationsList = document.getElementById('recommendations-list');
             recommendationsList.innerHTML = '';
             
-            if (data.credit_info.recommendations && data.credit_info.recommendations.length > 0) {
-                data.credit_info.recommendations.forEach(rec => {
+            if (data.recommendations && data.recommendations.length > 0) {
+                data.recommendations.forEach(rec => {
                     const div = document.createElement('div');
                     div.className = 'flex items-start p-3 bg-yellow-50 rounded-lg border border-yellow-200';
                     div.innerHTML = `
@@ -542,6 +561,234 @@
         function hideBatchModal() {
             document.getElementById('batch-modal').classList.add('hidden');
             document.getElementById('batch-modal').classList.remove('flex');
+            // Reset file input
+            document.getElementById('csv-file').value = '';
+        }
+
+        async function processBatchUpload() {
+            const fileInput = document.getElementById('csv-file');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showToast('Please select a CSV file', 'error');
+                return;
+            }
+
+            if (!file.name.toLowerCase().endsWith('.csv')) {
+                showToast('Please select a valid CSV file', 'error');
+                return;
+            }
+
+            const uploadBtn = document.getElementById('upload-csv-btn');
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+
+            try {
+                const text = await file.text();
+                const lines = text.split('\n').filter(line => line.trim());
+                
+                if (lines.length < 2) {
+                    showToast('CSV file must contain at least a header and one data row', 'error');
+                    return;
+                }
+
+                // Parse CSV header and validate format
+                const header = lines[0].toLowerCase().split(',').map(h => h.trim());
+                const expectedColumns = ['account_number', 'purpose', 'consent_method'];
+                
+                const hasValidColumns = expectedColumns.every(col => header.includes(col));
+                if (!hasValidColumns) {
+                    showToast('CSV must contain columns: account_number, purpose, consent_method', 'error');
+                    return;
+                }
+
+                // Get column indices
+                const accountIndex = header.indexOf('account_number');
+                const purposeIndex = header.indexOf('purpose');
+                const consentIndex = header.indexOf('consent_method');
+
+                // Process each row
+                const results = [];
+                const batchSize = 10; // Process in batches to avoid overwhelming the API
+                
+                for (let i = 1; i < lines.length; i += batchSize) {
+                    const batch = lines.slice(i, i + batchSize);
+                    const batchPromises = batch.map(async (line, index) => {
+                        const columns = line.split(',').map(col => col.trim().replace(/"/g, ''));
+                        
+                        if (columns.length < 3) {
+                            return {
+                                row: i + index + 1,
+                                account_number: columns[0] || 'N/A',
+                                status: 'error',
+                                message: 'Insufficient columns in row'
+                            };
+                        }
+
+                        const accountNumber = columns[accountIndex];
+                        const purpose = columns[purposeIndex];
+                        const consentMethod = columns[consentIndex];
+
+                        // Validate account number format
+                        if (!validateCQNumber(accountNumber)) {
+                            return {
+                                row: i + index + 1,
+                                account_number: accountNumber,
+                                status: 'error',
+                                message: 'Invalid CrediQ account number format'
+                            };
+                        }
+
+                        try {
+                            const requestData = {
+                                account_number: accountNumber,
+                                institution_id: 'BICEC-CM',
+                                purpose: purpose,
+                                consent_method: consentMethod,
+                                officer_id: 'BATCH_PROCESS'
+                            };
+
+                            const response = await fetch('/api/v1/credit-check', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': 'Bearer CREDIQ_BICEC_2025'
+                                },
+                                body: JSON.stringify(requestData)
+                            });
+
+                            const data = await response.json();
+
+                            if (response.ok && data.status === 'success') {
+                                return {
+                                    row: i + index + 1,
+                                    account_number: accountNumber,
+                                    status: 'success',
+                                    score: data.data.score || 'N/A',
+                                    risk_tier: data.data.risk_tier || 'N/A',
+                                    message: 'Verification successful'
+                                };
+                            } else {
+                                return {
+                                    row: i + index + 1,
+                                    account_number: accountNumber,
+                                    status: 'error',
+                                    message: data.message || 'Verification failed'
+                                };
+                            }
+                        } catch (error) {
+                            return {
+                                row: i + index + 1,
+                                account_number: accountNumber,
+                                status: 'error',
+                                message: 'Network error'
+                            };
+                        }
+                    });
+
+                    const batchResults = await Promise.all(batchPromises);
+                    results.push(...batchResults);
+
+                    // Update progress
+                    const progress = Math.min(100, Math.round((i + batchSize) / (lines.length - 1) * 100));
+                    uploadBtn.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i>Processing... ${progress}%`;
+                }
+
+                // Display results
+                displayBatchResults(results);
+                hideBatchModal();
+                showToast(`Batch processing completed: ${results.length} records processed`, 'success');
+
+            } catch (error) {
+                console.error('Batch upload error:', error);
+                showToast('Error processing CSV file', 'error');
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = 'Upload & Process';
+            }
+        }
+
+        function displayBatchResults(results) {
+            // Create a results modal or section
+            const resultsHtml = `
+                <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                        <i class="fas fa-table mr-3 text-blue-600"></i>
+                        Batch Verification Results
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Row</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Account Number</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Score</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Risk Tier</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Message</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                ${results.map(result => `
+                                    <tr class="${result.status === 'success' ? 'bg-green-50' : 'bg-red-50'}">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${result.row}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900">${result.account_number}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                                result.status === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                                            }">
+                                                ${result.status}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${result.score || 'N/A'}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${result.risk_tier || 'N/A'}</td>
+                                        <td class="px-6 py-4 text-sm text-gray-900">${result.message}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-4 flex space-x-4">
+                        <button onclick="downloadBatchResults()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold">
+                            <i class="fas fa-download mr-2"></i>Download Results
+                        </button>
+                        <button onclick="this.parentElement.parentElement.remove()" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-semibold">
+                            <i class="fas fa-times mr-2"></i>Close
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Insert results before the credit results section
+            const creditResults = document.getElementById('credit-results');
+            creditResults.insertAdjacentHTML('beforebegin', resultsHtml);
+
+            // Store results for download
+            window.batchResults = results;
+        }
+
+        function downloadBatchResults() {
+            if (!window.batchResults) {
+                showToast('No batch results available for download', 'error');
+                return;
+            }
+
+            const csvHeader = 'Row,Account Number,Status,Score,Risk Tier,Message\n';
+            const csvData = window.batchResults.map(result => 
+                `${result.row},"${result.account_number}",${result.status},"${result.score || 'N/A'}","${result.risk_tier || 'N/A'}","${result.message}"`
+            ).join('\n');
+
+            const csvContent = csvHeader + csvData;
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `batch_verification_results_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            
+            window.URL.revokeObjectURL(url);
+            showToast('Results downloaded successfully', 'success');
         }
 
         function logout() {
@@ -591,6 +838,9 @@
                 showToast('Audit trail recorded for BEAC compliance', 'info');
                 // In a real implementation, this would show audit details
             });
+
+            // Add batch upload event listener
+            document.getElementById('upload-csv-btn').addEventListener('click', processBatchUpload);
         });
     </script>
 </body>
