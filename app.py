@@ -393,55 +393,88 @@ def generate_tx_ref() -> str:
 
 def create_flutterwave_payment_url(amount: float, user_email: str, user_phone: str, tx_ref: str) -> str:
     """Create Flutterwave payment URL for Mobile Money"""
-    flutterwave_public_key = os.getenv("FLUTTERWAVE_PUBLIC_KEY", "FLWPUBK_TEST-demo-key")
+    flutterwave_public_key = os.getenv("FLUTTERWAVE_PUBLIC_KEY")
     
-    # For demo purposes, return a demo URL structure
-    # In production, this would integrate with Flutterwave's API
-    base_url = "https://checkout.flutterwave.com/v3/hosted/pay"
+    if not flutterwave_public_key:
+        raise ValueError("FLUTTERWAVE_PUBLIC_KEY not configured")
     
-    payment_data = {
+    # Get the current domain for redirect
+    redirect_url = f"{os.getenv('REPLIT_DEV_DOMAIN', 'https://crediq.kangfintechsolutions.com')}/payment-callback"
+    
+    # Create Flutterwave Standard payment
+    try:
+        headers = {
+            "Authorization": f"Bearer {os.getenv('FLUTTERWAVE_SECRET_KEY')}",
+            "Content-Type": "application/json"
+        }
+        
+        payload = {
+            "tx_ref": tx_ref,
+            "amount": amount,
+            "currency": "XAF",
+            "redirect_url": redirect_url,
+            "payment_options": "mobilemoneyfrancophone,card",
+            "customer": {
+                "email": user_email,
+                "phone_number": user_phone,
+                "name": user_email.split("@")[0] if "@" in user_email else "CrediQ User"
+            },
+            "customizations": {
+                "title": "CrediQ Credit Score Assessment",
+                "description": f"Payment for credit score - {tx_ref}",
+                "logo": "https://crediq.kangfintechsolutions.com/static/logo.png"
+            },
+            "meta": {
+                "source": "crediq_platform",
+                "purpose": "credit_score_payment"
+            }
+        }
+        
+        response = requests.post(
+            "https://api.flutterwave.com/v3/payments",
+            headers=headers,
+            json=payload
+        )
+        
+        if response.status_code == 200:
+            result = response.json()
+            if result.get("status") == "success":
+                return result["data"]["link"]
+        
+        # Fallback to hosted checkout if API fails
+        logger.warning(f"Flutterwave API payment creation failed: {response.text}")
+        
+    except Exception as e:
+        logger.error(f"Error creating Flutterwave payment: {e}")
+    
+    # Fallback to hosted checkout
+    import urllib.parse
+    params = {
         "public_key": flutterwave_public_key,
         "tx_ref": tx_ref,
         "amount": amount,
         "currency": "XAF",
+        "customer_email": user_email,
+        "customer_phone": user_phone,
+        "customer_name": user_email.split("@")[0] if "@" in user_email else "CrediQ User",
         "payment_options": "mobilemoneyfrancophone,card",
-        "customer": {
-            "email": user_email,
-            "phone_number": user_phone,
-            "name": user_email.split("@")[0]
-        },
-        "customizations": {
-            "title": "CrediQ Credit Score",
-            "description": "Payment for credit score assessment",
-            "logo": "https://crediq.kangfintechsolutions.com/logo.png"
-        },
-        "redirect_url": f"{os.getenv('REPLIT_DEV_DOMAIN', 'http://localhost:5000')}/payment-callback"
+        "redirect_url": redirect_url,
+        "title": "CrediQ Credit Score",
+        "description": "Payment for credit score assessment"
     }
     
-    # Create demo checkout URL
-    return f"{base_url}?{tx_ref}"
+    query_string = urllib.parse.urlencode(params)
+    return f"https://checkout.flutterwave.com/v3/hosted/pay?{query_string}"
 
 def verify_flutterwave_payment(tx_ref: str) -> dict:
     """Verify payment with Flutterwave API"""
-    flutterwave_secret_key = os.getenv("FLUTTERWAVE_SECRET_KEY", "FLWSECK_TEST-demo-key")
+    flutterwave_secret_key = os.getenv("FLUTTERWAVE_SECRET_KEY")
+    
+    if not flutterwave_secret_key:
+        return {"status": "error", "message": "FLUTTERWAVE_SECRET_KEY not configured"}
     
     try:
-        # For demo purposes, simulate successful payment verification
-        # In production, this would call Flutterwave's verification API
-        if flutterwave_secret_key.startswith("FLWSECK_TEST"):
-            # Demo mode - simulate successful payment
-            return {
-                "status": "success",
-                "data": {
-                    "status": "successful",
-                    "flw_ref": f"FLW_{tx_ref}",
-                    "payment_type": "mobilemoney",
-                    "amount": 500,
-                    "currency": "XAF"
-                }
-            }
-        
-        # Production API call would go here
+        # Verify payment with Flutterwave API
         url = f"https://api.flutterwave.com/v3/transactions/{tx_ref}/verify"
         headers = {
             "Authorization": f"Bearer {flutterwave_secret_key}",
@@ -449,7 +482,34 @@ def verify_flutterwave_payment(tx_ref: str) -> dict:
         }
         
         response = requests.get(url, headers=headers)
-        return response.json()
+        
+        if response.status_code == 200:
+            result = response.json()
+            
+            if result.get("status") == "success":
+                data = result.get("data", {})
+                return {
+                    "status": "success",
+                    "data": {
+                        "status": data.get("status"),
+                        "flw_ref": data.get("flw_ref"),
+                        "tx_ref": data.get("tx_ref"),
+                        "payment_type": data.get("payment_type"),
+                        "amount": data.get("amount"),
+                        "currency": data.get("currency"),
+                        "charged_amount": data.get("charged_amount"),
+                        "app_fee": data.get("app_fee"),
+                        "merchant_fee": data.get("merchant_fee"),
+                        "processor_response": data.get("processor_response"),
+                        "customer": data.get("customer", {}),
+                        "created_at": data.get("created_at")
+                    }
+                }
+            else:
+                return {"status": "error", "message": result.get("message", "Verification failed")}
+        else:
+            logger.error(f"Flutterwave verification failed: {response.status_code} - {response.text}")
+            return {"status": "error", "message": f"API returned {response.status_code}"}
         
     except Exception as e:
         logger.error(f"Flutterwave verification error: {e}")
