@@ -507,6 +507,18 @@
                 });
             }
             
+            const learnMoreBtn = document.getElementById('learn-more-btn');
+            if (learnMoreBtn) {
+                learnMoreBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    // Scroll to the "Why Choose CrediQ?" section
+                    document.querySelector('section.py-16.bg-white').scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                });
+            }
+            
             const creditForm = document.getElementById('credit-form');
             if (creditForm) {
                 creditForm.addEventListener('submit', handleFormSubmit);

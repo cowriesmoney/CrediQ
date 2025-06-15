@@ -340,19 +340,19 @@ def authenticate_institution(api_key: str, db: Session) -> Optional[InstitutionA
                 'institution_name': 'BICEC Cameroun',
                 'daily_limit': 1000
             },
-        'CREDIQ_SCB_2025': {
-            'institution_id': 'SCB-CM', 
-            'institution_name': 'Standard Chartered Bank Cameroun',
-            'daily_limit': 500
+            'CREDIQ_SCB_2025': {
+                'institution_id': 'SCB-CM', 
+                'institution_name': 'Standard Chartered Bank Cameroun',
+                'daily_limit': 500
+            }
         }
-    }
-    
-    if api_key in demo_institutions:
-        info = demo_institutions[api_key]
-        # Check if institution exists in database
-        institution = db.query(InstitutionAccess).filter(
-            InstitutionAccess.institution_id == info['institution_id']
-        ).first()
+        
+        if api_key in demo_institutions:
+            info = demo_institutions[api_key]
+            # Check if institution exists in database
+            institution = db.query(InstitutionAccess).filter(
+                InstitutionAccess.institution_id == info['institution_id']
+            ).first()
         
         if not institution:
             # Create new institution record
