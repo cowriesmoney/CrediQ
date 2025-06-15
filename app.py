@@ -1112,18 +1112,51 @@ def get_db():
     finally:
         db.close()
 
-async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security), db: Session = Depends(get_db)):
+async def get_current_user(request: Request, db: Session = Depends(get_db)):
+    """Enhanced authentication handler with multiple token sources"""
+    token = None
+    
+    # Try to get token from Authorization header
+    authorization = request.headers.get("Authorization")
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.replace("Bearer ", "").strip()
+    
+    # Try to get token from form data (for form submissions)
+    if not token:
+        try:
+            form_data = await request.form()
+            token_field = form_data.get("token")
+            if token_field and isinstance(token_field, str):
+                token = token_field
+        except:
+            pass
+    
+    # Try to get token from query parameters
+    if not token:
+        token = request.query_params.get("token")
+    
+    if not token:
+        raise HTTPException(status_code=401, detail="No authentication token provided")
+    
+    # Ensure token is a string
+    if not isinstance(token, str):
+        raise HTTPException(status_code=401, detail="Invalid token format")
+    
     try:
-        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         username = payload.get("sub")
         if username is None:
-            raise HTTPException(status_code=401, detail="Invalid authentication credentials")
-    except JWTError:
-        raise HTTPException(status_code=401, detail="Invalid authentication credentials")
+            raise HTTPException(status_code=401, detail="Invalid token payload")
+    except JWTError as e:
+        raise HTTPException(status_code=401, detail=f"Token validation failed: {str(e)}")
     
     user = db.query(User).filter(User.username == username).first()
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
+    
+    if not user.is_active:
+        raise HTTPException(status_code=401, detail="User account is inactive")
+    
     return user
 
 def calculate_credit_score(data: CreditScoreRequest) -> Dict[str, Any]:
@@ -1385,45 +1418,75 @@ async def get_current_user_alt(current_user: User = Depends(get_current_user)):
 @app.post("/api/credit-assessment")
 async def submit_credit_assessment(
     request: Request,
-    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """Submit credit assessment with comprehensive form data"""
     try:
+        # Get current user with enhanced authentication
+        current_user = await get_current_user(request, db)
+        
         # Parse form data
         form_data = await request.form()
         
-        # Extract assessment data from form
+        # Helper function to safely extract form values
+        def safe_extract(key, default=None, value_type=str):
+            value = form_data.get(key, default)
+            if value is None or value == '':
+                return None
+            
+            # Handle UploadFile objects by getting their value
+            if hasattr(value, 'file'):
+                return None
+                
+            # Convert to string first, then to target type
+            str_value = str(value).strip()
+            if not str_value or str_value.lower() == 'none':
+                return None
+                
+            if value_type == float:
+                try:
+                    return float(str_value)
+                except (ValueError, TypeError):
+                    return None
+            elif value_type == int:
+                try:
+                    return int(float(str_value))
+                except (ValueError, TypeError):
+                    return None
+            else:
+                return str_value
+
+        # Extract assessment data from form with safe conversion
         assessment_data = {
             # Step 1: Basic Information
-            "monthly_income": float(form_data.get("monthly_income", 0)) if form_data.get("monthly_income") else None,
-            "age": int(form_data.get("age", 0)) if form_data.get("age") else None,
-            "employment_years": float(form_data.get("employment_years", 0)) if form_data.get("employment_years") else None,
-            "education_level": form_data.get("education_level"),
+            "monthly_income": safe_extract("monthly_income", value_type=float),
+            "age": safe_extract("age", value_type=int),
+            "employment_years": safe_extract("employment_years", value_type=float),
+            "education_level": safe_extract("education_level"),
             
             # Step 2: Employment & Location
-            "job_type": form_data.get("job_type"),
-            "region": form_data.get("region"),
-            "dependents": int(form_data.get("dependents", 0)) if form_data.get("dependents") else None,
-            "marital_status": form_data.get("marital_status"),
+            "job_type": safe_extract("job_type"),
+            "region": safe_extract("region"),
+            "dependents": safe_extract("dependents", value_type=int),
+            "marital_status": safe_extract("marital_status"),
             
             # Step 3: Banking & Mobile Money
-            "bank_account": form_data.get("bank_account"),
-            "mobile_money": form_data.get("mobile_money"),
-            "savings_account": form_data.get("savings_account"),
-            "banking_years": float(form_data.get("banking_years", 0)) if form_data.get("banking_years") else None,
+            "bank_account": safe_extract("bank_account"),
+            "mobile_money": safe_extract("mobile_money"),
+            "savings_account": safe_extract("savings_account"),
+            "banking_years": safe_extract("banking_years", value_type=float),
             
             # Step 4: Credit History
-            "previous_loans": form_data.get("previous_loans"),
-            "loan_defaults": form_data.get("loan_defaults"),
-            "credit_cards": form_data.get("credit_cards"),
-            "loan_amount": float(form_data.get("loan_amount", 0)) if form_data.get("loan_amount") else None,
+            "previous_loans": safe_extract("previous_loans"),
+            "loan_defaults": safe_extract("loan_defaults"),
+            "credit_cards": safe_extract("credit_cards"),
+            "loan_amount": safe_extract("loan_amount", value_type=float),
             
             # Step 5: Financial Behavior
-            "utility_payments": form_data.get("utility_payments"),
-            "monthly_expenses": float(form_data.get("monthly_expenses", 0)) if form_data.get("monthly_expenses") else None,
-            "emergency_fund": form_data.get("emergency_fund"),
-            "financial_planning": form_data.get("financial_planning")
+            "utility_payments": safe_extract("utility_payments"),
+            "monthly_expenses": safe_extract("monthly_expenses", value_type=float),
+            "emergency_fund": safe_extract("emergency_fund"),
+            "financial_planning": safe_extract("financial_planning")
         }
         
         # Calculate comprehensive credit score

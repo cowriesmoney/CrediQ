@@ -1012,31 +1012,119 @@
             }, 3000);
         }
 
-        function changeLanguage(lang) {
-            // Store language preference
-            localStorage.setItem('preferred-language', lang);
+        function submitAssessment() {
+            const submitBtn = document.querySelector('button[onclick="submitAssessment()"]');
+            if (!submitBtn) return;
             
-            // Initialize Google Translate if available
-            if (typeof googleTranslateElementInit === 'function') {
-                googleTranslateElementInit();
-            }
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            submitBtn.disabled = true;
+
+            // Collect comprehensive form data with proper field mapping
+            const formData = new FormData();
             
-            // Set the Google Translate language
-            const translateElement = document.querySelector('.goog-te-combo');
-            if (translateElement) {
-                translateElement.value = lang;
-                translateElement.dispatchEvent(new Event('change'));
+            // Step 1: Basic Information
+            const monthlyIncome = document.querySelector('input[name="monthly_income"]')?.value;
+            const age = document.querySelector('input[name="age"]')?.value;
+            const employmentYears = document.querySelector('input[name="employment_years"]')?.value;
+            const educationLevel = document.querySelector('select[name="education_level"]')?.value;
+            
+            // Step 2: Employment & Location
+            const jobType = document.querySelector('select[name="job_type"]')?.value;
+            const region = document.querySelector('select[name="region"]')?.value;
+            const dependents = document.querySelector('input[name="dependents"]')?.value;
+            const maritalStatus = document.querySelector('select[name="marital_status"]')?.value;
+            
+            // Step 3: Banking & Mobile Money
+            const bankAccount = document.querySelector('select[name="bank_account"]')?.value;
+            const mobileMoney = document.querySelector('select[name="mobile_money"]')?.value;
+            const savingsAccount = document.querySelector('select[name="savings_account"]')?.value;
+            const bankingYears = document.querySelector('input[name="banking_years"]')?.value;
+            
+            // Step 4: Credit History
+            const previousLoans = document.querySelector('select[name="previous_loans"]')?.value;
+            const loanDefaults = document.querySelector('select[name="loan_defaults"]')?.value;
+            const creditCards = document.querySelector('select[name="credit_cards"]')?.value;
+            const loanAmount = document.querySelector('input[name="loan_amount"]')?.value;
+            
+            // Step 5: Financial Behavior
+            const utilityPayments = document.querySelector('select[name="utility_payments"]')?.value;
+            const monthlyExpenses = document.querySelector('input[name="monthly_expenses"]')?.value;
+            const emergencyFund = document.querySelector('select[name="emergency_fund"]')?.value;
+            const financialPlanning = document.querySelector('select[name="financial_planning"]')?.value;
+            
+            // Append data to FormData
+            if (monthlyIncome) formData.append('monthly_income', monthlyIncome);
+            if (age) formData.append('age', age);
+            if (employmentYears) formData.append('employment_years', employmentYears);
+            if (educationLevel) formData.append('education_level', educationLevel);
+            if (jobType) formData.append('job_type', jobType);
+            if (region) formData.append('region', region);
+            if (dependents) formData.append('dependents', dependents);
+            if (maritalStatus) formData.append('marital_status', maritalStatus);
+            if (bankAccount) formData.append('bank_account', bankAccount);
+            if (mobileMoney) formData.append('mobile_money', mobileMoney);
+            if (savingsAccount) formData.append('savings_account', savingsAccount);
+            if (bankingYears) formData.append('banking_years', bankingYears);
+            if (previousLoans) formData.append('previous_loans', previousLoans);
+            if (loanDefaults) formData.append('loan_defaults', loanDefaults);
+            if (creditCards) formData.append('credit_cards', creditCards);
+            if (loanAmount) formData.append('loan_amount', loanAmount);
+            if (utilityPayments) formData.append('utility_payments', utilityPayments);
+            if (monthlyExpenses) formData.append('monthly_expenses', monthlyExpenses);
+            if (emergencyFund) formData.append('emergency_fund', emergencyFund);
+            if (financialPlanning) formData.append('financial_planning', financialPlanning);
+
+            // Get authentication token
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showToast('Please log in to continue', 'error');
+                setTimeout(() => {
+                    window.location.href = '/signin';
+                }, 1500);
+                return;
             }
+
+            // Submit to backend API
+            fetch('/api/credit-assessment', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        throw new Error('Authentication failed. Please log in again.');
+                    }
+                    throw new Error(`HTTP ${response.status}: Assessment failed`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    showToast('Assessment completed successfully!', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 2000);
+                } else {
+                    throw new Error(data.message || 'Assessment processing failed');
+                }
+            })
+            .catch(error => {
+                console.error('Assessment error:', error);
+                showToast(`Error: ${error.message}`, 'error');
+            })
+            .finally(() => {
+                submitBtn.innerHTML = 'Get My CrediQ Score';
+                submitBtn.disabled = false;
+            });
         }
 
         // Initialize
         document.addEventListener('DOMContentLoaded', function() {
             updateProgress();
             showCard(1);
-            
-            // Set saved language preference
-            const savedLang = localStorage.getItem('preferred-language') || 'en';
-            document.getElementById('language-select').value = savedLang;
         });
     </script>
 </body>
