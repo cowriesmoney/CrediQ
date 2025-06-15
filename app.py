@@ -353,21 +353,21 @@ def authenticate_institution(api_key: str, db: Session) -> Optional[InstitutionA
             institution = db.query(InstitutionAccess).filter(
                 InstitutionAccess.institution_id == info['institution_id']
             ).first()
-        
-        if not institution:
-            # Create new institution record
-            api_key_hash = get_password_hash(api_key)
-            institution = InstitutionAccess(
-                institution_id=info['institution_id'],
-                institution_name=info['institution_name'],
-                api_key_hash=api_key_hash,
-                daily_limit=info['daily_limit']
-            )
-            db.add(institution)
-            db.commit()
-            db.refresh(institution)
-        
-        return institution
+            
+            if not institution:
+                # Create new institution record
+                api_key_hash = get_password_hash(api_key)
+                institution = InstitutionAccess(
+                    institution_id=info['institution_id'],
+                    institution_name=info['institution_name'],
+                    api_key_hash=api_key_hash,
+                    daily_limit=info['daily_limit']
+                )
+                db.add(institution)
+                db.commit()
+                db.refresh(institution)
+            
+            return institution
     
     return None
 
