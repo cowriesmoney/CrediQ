@@ -1467,7 +1467,13 @@ async def institutional_credit_check(
 @app.head("/health")
 async def health_check():
     """Health check endpoint that responds immediately"""
-    return {"status": "ok", "service": "CrediQ"}
+    return {"status": "ok", "service": "CrediQ", "timestamp": datetime.utcnow().isoformat(), "version": "3.0.0"}
+
+@app.get("/ping")
+@app.head("/ping") 
+async def ping():
+    """Simple ping endpoint for connectivity testing"""
+    return {"ping": "pong", "timestamp": datetime.utcnow().isoformat()}
 
 # HTML Routes
 @app.get("/", response_class=HTMLResponse)
