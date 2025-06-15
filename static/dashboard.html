@@ -1017,6 +1017,12 @@
 
         function integrateBreakdownWithSnapshot(breakdown, fullScoreData) {
             try {
+                // Check if breakdown data exists
+                if (!breakdown || typeof breakdown !== 'object') {
+                    console.log('No breakdown data available for integration');
+                    return;
+                }
+
                 // Use breakdown data to enhance Financial Health Snapshot cards
                 
                 // Payment Reliability Enhancement
@@ -1031,8 +1037,9 @@
                         const scoreIndicator = paymentCard.querySelector('.score-indicator') || createScoreIndicator();
                         scoreIndicator.textContent = `${score}/100`;
                         scoreIndicator.className = `score-indicator text-xs font-bold ${getScoreTextColor(score)}`;
-                        if (!paymentCard.querySelector('.score-indicator')) {
-                            paymentCard.querySelector('.space-y-2').appendChild(scoreIndicator);
+                        const spaceContainer = paymentCard.querySelector('.space-y-2');
+                        if (!paymentCard.querySelector('.score-indicator') && spaceContainer) {
+                            spaceContainer.appendChild(scoreIndicator);
                         }
                     }
                 }
@@ -1048,8 +1055,9 @@
                         const scoreIndicator = activityCard.querySelector('.score-indicator') || createScoreIndicator();
                         scoreIndicator.textContent = `${score}/100`;
                         scoreIndicator.className = `score-indicator text-xs font-bold ${getScoreTextColor(score)}`;
-                        if (!activityCard.querySelector('.score-indicator')) {
-                            activityCard.querySelector('.space-y-2').appendChild(scoreIndicator);
+                        const spaceContainer = activityCard.querySelector('.space-y-2');
+                        if (!activityCard.querySelector('.score-indicator') && spaceContainer) {
+                            spaceContainer.appendChild(scoreIndicator);
                         }
                     }
                 }
@@ -1065,8 +1073,9 @@
                         const scoreIndicator = incomeCard.querySelector('.score-indicator') || createScoreIndicator();
                         scoreIndicator.textContent = `${score}/100`;
                         scoreIndicator.className = `score-indicator text-xs font-bold ${getScoreTextColor(score)}`;
-                        if (!incomeCard.querySelector('.score-indicator')) {
-                            incomeCard.querySelector('.space-y-2').appendChild(scoreIndicator);
+                        const spaceContainer = incomeCard.querySelector('.space-y-2');
+                        if (!incomeCard.querySelector('.score-indicator') && spaceContainer) {
+                            spaceContainer.appendChild(scoreIndicator);
                         }
                     }
                 }
@@ -1081,14 +1090,17 @@
                         const adjustmentEl = profileCard.querySelector('.regional-adjustment') || createRegionalAdjustment();
                         adjustmentEl.textContent = adjustmentPercent >= 0 ? `+${adjustmentPercent}%` : `${adjustmentPercent}%`;
                         adjustmentEl.className = `regional-adjustment text-xs font-bold ${adjustmentPercent >= 0 ? 'text-green-600' : 'text-red-600'}`;
-                        if (!profileCard.querySelector('.regional-adjustment')) {
-                            profileCard.querySelector('.space-y-2').appendChild(adjustmentEl);
+                        const spaceContainer = profileCard.querySelector('.space-y-2');
+                        if (!profileCard.querySelector('.regional-adjustment') && spaceContainer) {
+                            spaceContainer.appendChild(adjustmentEl);
                         }
                     }
                 }
 
-                // Update trend indicators based on breakdown data
-                updateTrendIndicators(breakdown, fullScoreData);
+                // Update trend indicators based on breakdown data if function exists
+                if (typeof updateTrendIndicators === 'function') {
+                    updateTrendIndicators(breakdown, fullScoreData);
+                }
 
             } catch (error) {
                 console.error('Error integrating breakdown with snapshot:', error);
@@ -1120,11 +1132,18 @@
         }
 
         function updateProgressBar(container, score, color) {
+            if (!container) return;
             const progressBar = container.querySelector('div');
             if (progressBar) {
                 progressBar.style.width = `${Math.min(score, 100)}%`;
                 progressBar.style.backgroundColor = color;
             }
+        }
+
+        function getScoreTextColor(score) {
+            if (score >= 80) return 'text-green-700';
+            if (score >= 60) return 'text-yellow-700';
+            return 'text-red-700';
         }
 
         function getScoreColor(score) {
