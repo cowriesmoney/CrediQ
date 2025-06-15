@@ -311,9 +311,9 @@ class CreditScoreResponse(BaseModel):
 
 class InstitutionCreditRequest(BaseModel):
     account_number: str = Field(..., pattern="^CQ-\d{8}-\d{4}$")
-    institution_id: str = Field(..., min_length=3, max_length=50)
-    purpose: str = Field(..., pattern="^(loan_application|mobile_credit|account_opening|credit_card|mortgage|business_loan)$")
-    consent_method: str = Field(..., pattern="^(sms|ussd|paper|digital)$")
+    institution_id: Optional[str] = Field(None, min_length=3, max_length=50)  # Made optional for API key-based auth
+    purpose: str = Field(..., pattern="^(loan_application|credit_review|account_opening|employment_verification|mobile_credit|credit_card|mortgage|business_loan)$")
+    consent_method: str = Field(..., pattern="^(digital|whatsapp_sms|physical|verbal|sms|ussd|paper)$")
     officer_id: Optional[str] = None
 
 class InstitutionCreditResponse(BaseModel):

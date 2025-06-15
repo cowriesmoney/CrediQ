@@ -1060,6 +1060,14 @@
                 return;
             }
             
+            // Get the current API key from the input field or stored variable
+            const apiKey = currentApiKey || document.getElementById('api-key').value.trim();
+            
+            if (!apiKey) {
+                showToast('Please authenticate first with your API key', 'error');
+                return;
+            }
+            
             const verifyBtn = document.getElementById('verify-btn');
             const originalText = verifyBtn.innerHTML;
             
@@ -1067,30 +1075,41 @@
             verifyBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Verifying...';
             
             try {
+                console.log('Sending verification request with:', {
+                    account_number: cqNumber,
+                    purpose: purpose,
+                    consent_method: consentMethod
+                });
+                
                 const response = await fetch('/api/v1/credit-check', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${currentApiKey}`
+                        'Authorization': `Bearer ${apiKey}`
                     },
                     body: JSON.stringify({
                         account_number: cqNumber,
+                        institution_id: institutionData ? institutionData.institution_id : "INST_DEFAULT",
                         purpose: purpose,
                         consent_method: consentMethod
                     })
                 });
                 
+                console.log('Response status:', response.status);
                 const data = await response.json();
+                console.log('Response data:', data);
                 
                 if (response.ok && data.status === 'success') {
                     displayCreditResults(data.data);
-                    showToast('Credit verification completed', 'success');
+                    showToast('Credit verification completed successfully', 'success');
+                } else if (response.status === 401) {
+                    showToast('Invalid API key or authentication failed', 'error');
                 } else if (response.status === 404) {
                     showToast('CrediQ account number not found', 'error');
                 } else if (response.status === 429) {
                     showToast('Daily verification limit exceeded', 'error');
                 } else {
-                    showToast(data.message || 'Verification failed', 'error');
+                    showToast(data.detail || data.message || 'Verification failed', 'error');
                 }
             } catch (error) {
                 console.error('Verification error:', error);
