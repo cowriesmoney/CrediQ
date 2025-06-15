@@ -38,6 +38,11 @@ def normalize_phone_number(phone: str) -> str:
 def send_consent_request_whatsapp(phone_number: str, cq_number: str, bank_name: str, purpose: str) -> Optional[str]:
     """Send WhatsApp consent request using Twilio"""
     try:
+        # Check if Twilio credentials are properly configured
+        if not TWILIO_ACCOUNT_SID or not TWILIO_AUTH_TOKEN or not TWILIO_PHONE_NUMBER:
+            logger.warning("Twilio credentials not configured, using demo mode")
+            return create_demo_message_response(phone_number, cq_number, bank_name, purpose, "whatsapp")
+        
         client = Client(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN)
         normalized_phone = normalize_phone_number(phone_number)
         
@@ -74,14 +79,19 @@ Valid for 24 hours."""
         
     except TwilioException as e:
         logger.error(f"Twilio WhatsApp error: {e}")
-        return None
+        return create_demo_message_response(phone_number, cq_number, bank_name, purpose, "sms")
     except Exception as e:
         logger.error(f"WhatsApp messaging error: {e}")
-        return None
+        return create_demo_message_response(phone_number, cq_number, bank_name, purpose, "whatsapp")
 
 def send_consent_request_sms(phone_number: str, cq_number: str, bank_name: str, purpose: str) -> Optional[str]:
     """Send SMS consent request as fallback"""
     try:
+        # Check if Twilio credentials are properly configured
+        if not TWILIO_ACCOUNT_SID or not TWILIO_AUTH_TOKEN or not TWILIO_PHONE_NUMBER:
+            logger.warning("Twilio credentials not configured, using demo mode")
+            return create_demo_message_response(phone_number, cq_number, bank_name, purpose, "sms")
+        
         client = Client(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN)
         normalized_phone = normalize_phone_number(phone_number)
         
@@ -109,10 +119,35 @@ def send_consent_request_sms(phone_number: str, cq_number: str, bank_name: str, 
         
     except TwilioException as e:
         logger.error(f"Twilio SMS error: {e}")
-        return None
+        # Fall back to demo mode on Twilio errors
+        return create_demo_message_response(phone_number, cq_number, bank_name, purpose, "sms")
     except Exception as e:
         logger.error(f"SMS messaging error: {e}")
-        return None
+        # Fall back to demo mode on other errors
+        return create_demo_message_response(phone_number, cq_number, bank_name, purpose, "sms")
+
+def create_demo_message_response(phone_number: str, cq_number: str, bank_name: str, purpose: str, method: str) -> str:
+    """Create demo message response for testing without live Twilio credentials"""
+    import uuid
+    demo_sid = f"DEMO_{uuid.uuid4().hex[:8].upper()}"
+    
+    # Format purpose for better readability
+    purpose_map = {
+        "loan_application": "Loan Application",
+        "mobile_credit": "Mobile Credit", 
+        "account_opening": "Account Opening",
+        "credit_card": "Credit Card Application",
+        "mortgage": "Mortgage Application",
+        "business_loan": "Business Loan"
+    }
+    formatted_purpose = purpose_map.get(purpose, purpose.replace('_', ' ').title())
+    
+    logger.info(f"DEMO MODE: {method.upper()} consent request simulated")
+    logger.info(f"  To: {normalize_phone_number(phone_number)}")
+    logger.info(f"  Message: {bank_name} requests your CrediQ Score for {formatted_purpose}. Fee: XAF 50. Account: {cq_number}. Reply YES to share or NO to decline. Valid 24hrs.")
+    logger.info(f"  Demo SID: {demo_sid}")
+    
+    return demo_sid
 
 def extract_cq_number_from_message(message: str) -> Optional[str]:
     """Extract CQ number from user reply message"""

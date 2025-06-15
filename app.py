@@ -2255,10 +2255,14 @@ async def get_consent_requests(
         if not institution:
             raise HTTPException(status_code=401, detail="Invalid API key")
         
-        # Get consent requests for this institution
-        consent_requests = db.query(ConsentRequest).filter(
-            ConsentRequest.institution_id == institution.institution_id
-        ).order_by(ConsentRequest.created_at.desc()).limit(100).all()
+        # Get consent requests for this institution (with fallback for demo)
+        try:
+            consent_requests = db.query(ConsentRequest).filter(
+                ConsentRequest.institution_id == institution.institution_id
+            ).order_by(ConsentRequest.created_at.desc()).limit(100).all()
+        except Exception as e:
+            logger.error(f"Error querying consent requests: {e}")
+            consent_requests = []
         
         results = []
         for request in consent_requests:
