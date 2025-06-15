@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CrediQ Institutional Portal - Cameroon Credit Verification</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -40,7 +40,7 @@
         }
 
         body {
-            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             position: relative;
@@ -55,9 +55,9 @@
             right: 0;
             bottom: 0;
             background: 
-                radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 80% 20%, rgba(118, 75, 162, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 40% 80%, rgba(79, 70, 229, 0.1) 0%, transparent 50%);
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
             pointer-events: none;
             z-index: -1;
         }
@@ -589,23 +589,23 @@
     <div id="portal-section" class="portal-section min-h-screen">
         <div class="max-w-7xl mx-auto px-4 py-8">
         <!-- Navigation -->
-        <nav class="bg-white shadow-lg">
+        <nav class="bg-white/90 backdrop-blur-lg shadow-xl border-b border-white/20 rounded-lg mb-6">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-16">
                     <div class="flex items-center">
-                        <div class="h-8 w-8 bg-indigo-600 rounded flex items-center justify-center mr-3">
+                        <div class="h-10 w-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
                             <i class="fas fa-university text-white text-sm"></i>
                         </div>
                         <div>
-                            <h1 class="text-lg font-bold text-gray-900">CrediQ Portal</h1>
-                            <p class="text-xs text-gray-500" id="institution-name">Institution Name</p>
+                            <h1 class="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">CrediQ Portal</h1>
+                            <p class="text-sm text-gray-600" id="institution-name">Institution Name</p>
                         </div>
                     </div>
                     <div class="flex items-center space-x-4">
-                        <span class="text-sm text-gray-600" id="officer-name">Credit Officer</span>
+                        <span class="text-sm text-gray-700 font-medium" id="officer-name">Credit Officer</span>
                         <button
                             id="logout-btn"
-                            class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors text-sm"
+                            class="bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white px-4 py-2 rounded-lg font-semibold transition-all duration-200 shadow-lg hover:shadow-xl"
                         >
                             <i class="fas fa-sign-out-alt mr-1"></i>
                             Logout
@@ -657,7 +657,7 @@
                 </div>
                 <button
                     id="verify-btn"
-                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg transition-colors"
+                    class="btn-primary"
                 >
                     <i class="fas fa-search mr-2"></i>
                     Verify Credit Score
@@ -798,7 +798,7 @@
                 <div class="flex justify-between items-center mt-8 pt-6 border-t border-gray-200">
                     <button
                         id="refresh-account-btn"
-                        class="bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200"
+                        class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
                     >
                         <i class="fas fa-sync-alt mr-2"></i>
                         Refresh Data
@@ -807,7 +807,7 @@
                     <div class="space-x-3">
                         <button
                             id="generate-report-btn"
-                            class="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200"
+                            class="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
                         >
                             <i class="fas fa-download mr-2"></i>
                             Export Report
@@ -815,7 +815,7 @@
                         
                         <button
                             id="contact-support-btn"
-                            class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200"
+                            class="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
                         >
                             <i class="fas fa-headset mr-2"></i>
                             Contact Support
