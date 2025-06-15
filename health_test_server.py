@@ -65,6 +65,7 @@ def verify_jwt_token(token):
 
 # Health check endpoint
 @app.route('/health')
+@app.route('/api/health')
 def health_check():
     """Comprehensive health check with database connectivity"""
     conn = get_db_connection()
@@ -730,6 +731,11 @@ def assessment():
 @app.route('/signin')
 @app.route('/signin.html')
 def signin():
+    return send_from_directory('static', 'index.html')
+
+@app.route('/signup')
+@app.route('/signup.html')
+def signup():
     return send_from_directory('static', 'index.html')
 
 # Dedicated logo route for permanent fix
