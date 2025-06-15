@@ -487,6 +487,7 @@ class Payment(Base):
     status = Column(String(20), default="pending", nullable=False, index=True)  # pending, success, failed, cancelled
     payment_method = Column(String(50), nullable=True)  # mobile_money, card, bank_transfer
     payment_metadata = Column(Text, nullable=True)  # JSON string with additional data
+    used_for_assessment = Column(Boolean, default=False, nullable=False)  # Track if payment was used for assessment
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
     completed_at = Column(DateTime, nullable=True)
     
@@ -1424,6 +1425,63 @@ async def submit_credit_assessment(
     try:
         # Get current user with enhanced authentication
         current_user = await get_current_user(request, db)
+        
+        # Check if user has already had a free assessment
+        existing_assessments = db.query(CreditScore).filter(CreditScore.user_id == current_user.id).count()
+        
+        # If user has previous assessments, require payment
+        if existing_assessments > 0:
+            # Check for pending successful payment
+            pending_payment = db.query(Payment).filter(
+                Payment.user_id == current_user.id,
+                Payment.status == "completed",
+                Payment.used_for_assessment == False
+            ).first()
+            
+            if not pending_payment:
+                # Generate unique transaction reference
+                tx_ref = generate_tx_ref()
+                
+                # Create payment record
+                payment = Payment(
+                    user_id=current_user.id,
+                    tx_ref=tx_ref,
+                    amount=500.0,
+                    currency="XAF",
+                    purpose="credit_score_assessment",
+                    payment_metadata=json.dumps({
+                        "user_email": current_user.email,
+                        "user_phone": current_user.phone_number or "+237000000000",
+                        "initiated_at": datetime.utcnow().isoformat()
+                    })
+                )
+                
+                db.add(payment)
+                db.commit()
+                
+                # Create Flutterwave payment link
+                payment_result = create_flutterwave_payment(
+                    amount=500.0,
+                    user_email=current_user.email,
+                    user_phone=current_user.phone_number or "+237000000000",
+                    tx_ref=tx_ref
+                )
+                
+                if payment_result["status"] == "success":
+                    return {
+                        "payment_required": True,
+                        "amount": 500.0,
+                        "currency": "XAF",
+                        "payment_link": payment_result["payment_link"],
+                        "tx_ref": tx_ref,
+                        "message": "Payment required for additional credit assessment"
+                    }
+                else:
+                    raise HTTPException(status_code=400, detail="Failed to create payment link")
+            else:
+                # Mark payment as used
+                pending_payment.used_for_assessment = True
+                db.commit()
         
         # Parse form data
         form_data = await request.form()
@@ -3652,7 +3710,7 @@ async def payment_callback(
             verification_result.get("data", {}).get("status") == "successful"):
             
             # Update payment status
-            payment.status = "success"
+            payment.status = "completed"
             payment.flw_ref = verification_result.get("data", {}).get("flw_ref")
             payment.payment_method = verification_result.get("data", {}).get("payment_type", "unknown")
             payment.completed_at = datetime.utcnow()

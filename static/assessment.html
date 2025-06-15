@@ -1164,7 +1164,34 @@
             .then(data => {
                 console.log("Response data:", data);
                 
-                if (data.success) {
+                if (data.payment_required) {
+                    // Payment is required for this assessment
+                    console.log("Payment required:", data);
+                    showToast(`Payment required: ${data.amount} ${data.currency}`, 'info');
+                    
+                    if (data.payment_link) {
+                        // Open Flutterwave payment in new tab
+                        const paymentWindow = window.open(data.payment_link, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
+                        
+                        if (paymentWindow) {
+                            // Monitor payment window
+                            const checkClosed = setInterval(() => {
+                                if (paymentWindow.closed) {
+                                    clearInterval(checkClosed);
+                                    showToast('Payment window closed. Please try assessment again if payment was successful.', 'info');
+                                    setTimeout(() => {
+                                        location.reload(); // Reload to try assessment again
+                                    }, 2000);
+                                }
+                            }, 1000);
+                        } else {
+                            // Fallback if popup was blocked
+                            window.location.href = data.payment_link;
+                        }
+                    } else {
+                        throw new Error('Payment link not available');
+                    }
+                } else if (data.success) {
                     console.log("Assessment successful:", data.data);
                     showToast('Assessment completed successfully!', 'success');
                     setTimeout(() => {
