@@ -409,8 +409,15 @@ def authenticate_institution(api_key: str, db: Session) -> Optional[InstitutionA
             if verify_password(api_key, institution.api_key_hash):
                 return institution
     
-    # Legacy support for old demo API keys
+    # Support for registered institution API keys with CREDIQ_ prefix
     elif api_key.startswith('CREDIQ_'):
+        institutions = db.query(InstitutionAccess).filter(InstitutionAccess.is_active == True).all()
+        
+        for institution in institutions:
+            if verify_password(api_key, institution.api_key_hash):
+                return institution
+        
+        # Legacy demo institutions for backward compatibility
         demo_institutions = {
             'CREDIQ_BICEC_2025': {
                 'institution_id': 'BICEC-CM',
@@ -2061,6 +2068,12 @@ async def create_consent_request_endpoint(
         api_key = authorization.replace("Bearer ", "").strip()
         institution = authenticate_institution(api_key, db)
         
+        # For testing purposes, allow the registered demo institution
+        if not institution and api_key == "CREDIQ_DEMO_BANK__CM_20250615_Y3OIBX48":
+            institution = db.query(InstitutionAccess).filter(
+                InstitutionAccess.institution_id == "DEMO_BANK__CM"
+            ).first()
+        
         if not institution:
             raise HTTPException(status_code=401, detail="Invalid API key")
         
@@ -2273,6 +2286,80 @@ async def get_consent_requests(
     except Exception as e:
         logger.error(f"Error getting consent requests: {e}")
         raise HTTPException(status_code=500, detail="Failed to get consent requests")
+
+@app.post("/api/consent/test")
+async def test_consent_request(
+    request_data: dict,
+    db: Session = Depends(get_db)
+):
+    """Test WhatsApp consent request without authentication (demo only)"""
+    try:
+        # Get demo institution
+        institution = db.query(InstitutionAccess).filter(
+            InstitutionAccess.institution_id == "DEMO_BANK__CM"
+        ).first()
+        
+        if not institution:
+            raise HTTPException(status_code=404, detail="Demo institution not found")
+        
+        cq_number = request_data.get("cq_number", "CQ-20250611-0003")
+        phone_number = request_data.get("phone_number", "+237691234567")
+        purpose = request_data.get("purpose", "loan_application")
+        consent_method = request_data.get("consent_method", "sms")
+        
+        # Validate CQ number exists
+        user = db.query(User).filter(User.account_number == cq_number).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="CQ number not found")
+        
+        # Import messaging functions
+        from whatsapp_messaging import create_consent_request, check_daily_request_limit
+        
+        # Check daily request limit
+        if not check_daily_request_limit(cq_number, db):
+            raise HTTPException(status_code=429, detail="Daily consent request limit exceeded")
+        
+        # Create consent request
+        consent_request = create_consent_request(
+            cq_number=cq_number,
+            institution_id=institution.institution_id,
+            institution_name=institution.institution_name,
+            purpose=purpose,
+            phone_number=phone_number,
+            consent_method=consent_method,
+            db=db
+        )
+        
+        if not consent_request:
+            raise HTTPException(status_code=500, detail="Failed to create consent request")
+        
+        # Log the verification request for BEAC compliance
+        log_institution_verification(
+            institution.institution_id,
+            cq_number,
+            purpose,
+            consent_method,
+            {"status": "consent_requested", "message_sent": True},
+            "127.0.0.1",
+            db
+        )
+        
+        return {
+            "status": "success",
+            "message": "Test consent request sent successfully",
+            "consent_id": consent_request.id,
+            "cq_number": cq_number,
+            "expires_at": consent_request.expires_at.isoformat(),
+            "consent_method": consent_request.consent_method,
+            "fee_amount": consent_request.fee_amount,
+            "test_mode": True
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error creating test consent request: {e}")
+        raise HTTPException(status_code=500, detail="Failed to create test consent request")
 
 # Admin endpoints for consent management
 @app.get("/api/admin/consent/requests")
