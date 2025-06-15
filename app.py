@@ -594,79 +594,135 @@ def generate_tx_ref() -> str:
     random_suffix = str(uuid.uuid4())[:8]
     return f"CQ-{timestamp}-{random_suffix}"
 
-def create_flutterwave_payment_url(amount: float, user_email: str, user_phone: str, tx_ref: str) -> str:
-    """Create Flutterwave hosted payment URL for Mobile Money and Cards using production keys"""
-    # Use the correct environment variable for Flutterwave public key
-    flw_public_key = os.getenv("FLUTTERWAVE_PUBLIC_KEY")
-    
-    if not flw_public_key:
-        raise ValueError("FLUTTERWAVE_PUBLIC_KEY not configured in environment variables")
-    
-    # Get base URL for redirect callback
-    base_domain = os.getenv('REPLIT_DEV_DOMAIN')
-    if base_domain and not base_domain.startswith('http'):
-        callback_url = f"https://{base_domain}/payment-callback"
-    else:
-        callback_url = "https://crediq.kangfintechsolutions.com/payment-callback"
-    
-    base_url = "https://checkout.flutterwave.com/v3/hosted/pay"
-    
-    params = {
-        "public_key": flw_public_key,
-        "tx_ref": tx_ref,
-        "amount": amount,
-        "currency": "XAF",
-        "payment_options": "mobilemoneyfrancophone,card",
-        "redirect_url": callback_url,
-        "customer_email": user_email,
-        "customer_phone_number": user_phone,
-        "customer_name": "CrediQ User",
-        "payment_plan": "",
-        "customizations[title]": "CrediQ Credit Score",
-        "customizations[description]": "Pay 500 XAF for your personalized credit score assessment",
-        "customizations[logo]": ""
-    }
-    
-    from urllib.parse import urlencode
-    return f"{base_url}?{urlencode(params)}"
-
-def verify_flutterwave_payment(tx_ref: str) -> dict:
-    """Verify payment with Flutterwave API using production keys"""
+def create_flutterwave_payment(amount: float, user_email: str, user_phone: str, tx_ref: str) -> dict:
+    """Create Flutterwave payment using Standard API for Mobile Money and Cards"""
     flw_secret_key = os.getenv("FLUTTERWAVE_SECRET_KEY")
     
     if not flw_secret_key:
-        raise ValueError("FLUTTERWAVE_SECRET_KEY not configured in environment variables")
+        raise ValueError("FLUTTERWAVE_SECRET_KEY not configured")
     
-    # In demo mode, simulate successful payment
-    if flw_secret_key == "FLWSECK_TEST-demo-secret":
-        return {
-            "status": "success",
-            "data": {
-                "status": "successful",
-                "amount": 500,
-                "currency": "XAF",
-                "tx_ref": tx_ref,
-                "flw_ref": f"FLW-MOCK-{tx_ref}",
-                "payment_type": "mobilemoney",
-                "customer": {
-                    "email": "demo@crediq.cm"
-                }
-            }
+    # Get redirect URL
+    base_domain = os.getenv('REPLIT_DEV_DOMAIN')
+    if base_domain and not base_domain.startswith('http'):
+        redirect_url = f"https://{base_domain}/payment-callback"
+    else:
+        redirect_url = "https://crediq.kangfintechsolutions.com/payment-callback"
+    
+    # Prepare payment payload using Flutterwave Standard API
+    payload = {
+        "tx_ref": tx_ref,
+        "amount": str(amount),
+        "currency": "XAF",
+        "redirect_url": redirect_url,
+        "payment_options": "mobilemoneyfrancophone,card",
+        "customer": {
+            "email": user_email,
+            "phone_number": user_phone,
+            "name": user_email.split("@")[0] if "@" in user_email else "CrediQ User"
+        },
+        "customizations": {
+            "title": "CrediQ Credit Score Assessment",
+            "description": f"Payment for personalized credit score - {tx_ref}",
+            "logo": ""
+        },
+        "meta": {
+            "consumer_id": tx_ref,
+            "consumer_mac": "92a3-912ba-1192a"
         }
+    }
+    
+    headers = {
+        "Authorization": f"Bearer {flw_secret_key}",
+        "Content-Type": "application/json"
+    }
     
     try:
-        verify_url = f"https://api.flutterwave.com/v3/transactions/verify_by_reference"
-        headers = {
-            "Authorization": f"Bearer {flw_secret_key}",
-            "Content-Type": "application/json"
-        }
+        # Use Flutterwave Standard Payments API
+        response = requests.post(
+            "https://api.flutterwave.com/v3/payments",
+            headers=headers,
+            json=payload,
+            timeout=30
+        )
         
-        response = requests.get(f"{verify_url}?tx_ref={tx_ref}", headers=headers, timeout=10)
-        return response.json()
+        logger.info(f"Flutterwave API Response Status: {response.status_code}")
+        logger.info(f"Flutterwave API Response: {response.text}")
         
-    except requests.RequestException as e:
-        logger.error(f"Flutterwave verification error: {e}")
-        return {"status": "error", "message": "Payment verification failed"}
+        if response.status_code == 200:
+            result = response.json()
+            if result.get("status") == "success":
+                return {
+                    "status": "success",
+                    "payment_link": result["data"]["link"],
+                    "tx_ref": tx_ref,
+                    "message": "Payment link generated successfully"
+                }
+        
+        # Log error for debugging
+        logger.error(f"Flutterwave payment creation failed: {response.text}")
+        
+    except Exception as e:
+        logger.error(f"Error creating Flutterwave payment: {e}")
+    
+    # Return error response
+    return {
+        "status": "error",
+        "payment_link": None,
+        "tx_ref": tx_ref,
+        "message": "Failed to create payment link"
+    }
+
+def verify_flutterwave_payment(tx_ref: str) -> dict:
+    """Verify payment with Flutterwave Standard API"""
+    flw_secret_key = os.getenv("FLUTTERWAVE_SECRET_KEY")
+    
+    if not flw_secret_key:
+        raise ValueError("FLUTTERWAVE_SECRET_KEY not configured")
+    
+    headers = {
+        "Authorization": f"Bearer {flw_secret_key}",
+        "Content-Type": "application/json"
+    }
+    
+    try:
+        # Use Flutterwave verification endpoint
+        response = requests.get(
+            f"https://api.flutterwave.com/v3/transactions/verify_by_reference?tx_ref={tx_ref}",
+            headers=headers,
+            timeout=30
+        )
+        
+        logger.info(f"Payment verification status: {response.status_code}")
+        logger.info(f"Payment verification response: {response.text}")
+        
+        if response.status_code == 200:
+            result = response.json()
+            if result.get("status") == "success":
+                transaction_data = result.get("data", {})
+                
+                # Return detailed verification result
+                return {
+                    "status": "success",
+                    "data": {
+                        "status": transaction_data.get("status"),
+                        "amount": float(transaction_data.get("amount", 0)),
+                        "currency": transaction_data.get("currency", "XAF"),
+                        "tx_ref": transaction_data.get("tx_ref"),
+                        "flw_ref": transaction_data.get("flw_ref"),
+                        "transaction_id": transaction_data.get("id"),
+                        "charged_amount": float(transaction_data.get("charged_amount", 0)),
+                        "payment_type": transaction_data.get("payment_type"),
+                        "customer": transaction_data.get("customer", {})
+                    }
+                }
+        
+        # Log verification failure
+        logger.warning(f"Payment verification failed: {response.text}")
+        return {"status": "error", "message": "Payment verification failed", "response": response.text}
+        
+    except Exception as e:
+        logger.error(f"Payment verification error: {e}")
+        return {"status": "error", "message": f"Payment verification failed: {str(e)}"}
 
 def generate_api_key() -> str:
     """Generate a secure API key for institutional access"""
@@ -3068,21 +3124,24 @@ async def initiate_payment(
         db.add(payment)
         db.commit()
         
-        # Create Flutterwave payment URL
-        checkout_url = create_flutterwave_payment_url(
+        # Create Flutterwave payment using Standard API
+        payment_result = create_flutterwave_payment(
             amount=payment_request.amount,
             user_email=current_user.email,
             user_phone=current_user.phone_number or "+237000000000",
             tx_ref=tx_ref
         )
         
+        if payment_result["status"] != "success":
+            raise HTTPException(status_code=400, detail=payment_result["message"])
+        
         return PaymentResponse(
             payment_required=True,
             amount=payment_request.amount,
             currency=payment_request.currency,
-            checkout_url=checkout_url,
+            checkout_url=payment_result["payment_link"],
             tx_ref=tx_ref,
-            message="Payment initiated successfully. Complete payment via Mobile Money or card."
+            message=payment_result["message"]
         )
         
     except Exception as e:
