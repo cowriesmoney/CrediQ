@@ -23,6 +23,8 @@ from sqlalchemy.orm import sessionmaker, Session, relationship
 from passlib.context import CryptContext
 from jose import JWTError, jwt
 import secrets
+import uuid
+import hashlib
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -239,6 +241,31 @@ class InstitutionCreditResponse(BaseModel):
     message: Optional[str] = None
     report_url: Optional[str] = None
 
+class InstitutionRegistration(BaseModel):
+    institution_name: str = Field(..., min_length=3, max_length=255)
+    institution_id: str = Field(..., min_length=2, max_length=50, pattern="^[A-Z0-9_]+$")
+    contact_email: EmailStr
+    daily_limit: int = Field(default=1000, ge=100, le=50000)
+
+class InstitutionResponse(BaseModel):
+    institution_id: str
+    institution_name: str
+    api_key_preview: str
+    is_active: bool
+    daily_limit: int
+    verification_count: int
+    last_access: Optional[datetime]
+    created_at: datetime
+    
+    class Config:
+        from_attributes = True
+
+class AdminStats(BaseModel):
+    total_institutions: int
+    active_apis: int
+    pending_approvals: int
+    api_calls_today: int
+
 # Utility Functions
 def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
@@ -271,6 +298,26 @@ def generate_account_number(db: Session) -> str:
         existing = db.query(User).filter(User.account_number == account_number).first()
         if not existing:
             return account_number
+
+def generate_api_key() -> str:
+    """Generate a secure API key for institutional access"""
+    # Generate a cryptographically secure random string
+    random_bytes = secrets.token_bytes(32)
+    # Create a hash-based key with institutional prefix
+    key_hash = hashlib.sha256(random_bytes).hexdigest()
+    return f"crediq_api_{key_hash[:32]}"
+
+def hash_api_key(api_key: str) -> str:
+    """Hash API key for secure storage"""
+    return get_password_hash(api_key)
+
+def verify_admin_token(token: str) -> bool:
+    """Verify admin authentication token"""
+    return token == "admin_authenticated"
+
+def get_api_key_preview(api_key: str) -> str:
+    """Get preview of API key for display purposes"""
+    return api_key[:16] if len(api_key) > 16 else api_key
 
 def authenticate_institution(api_key: str, db: Session) -> Optional[InstitutionAccess]:
     """Authenticate institution using API key"""
@@ -1148,6 +1195,185 @@ async def register_institution(
             "Test integration in sandbox environment",
             "Go live with production verification"
         ]
+    }
+
+# Admin Portal Endpoints
+@app.get("/admin")
+async def admin_page():
+    """Serve admin portal for institution management"""
+    with open("static/admin.html", "r") as f:
+        content = f.read()
+    return HTMLResponse(content=content)
+
+async def verify_admin_access(credentials: HTTPAuthorizationCredentials = Depends(security)) -> bool:
+    """Verify admin access for institution management"""
+    if not credentials or not verify_admin_token(credentials.credentials):
+        raise HTTPException(status_code=401, detail="Admin access required")
+    return True
+
+@app.get("/api/admin/institutions", response_model=List[InstitutionResponse])
+async def get_institutions(
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Get all registered institutions"""
+    institutions = db.query(InstitutionAccess).all()
+    
+    result = []
+    for institution in institutions:
+        result.append(InstitutionResponse(
+            institution_id=institution.institution_id,
+            institution_name=institution.institution_name,
+            api_key_preview=get_api_key_preview(institution.institution_id),
+            is_active=institution.is_active,
+            daily_limit=institution.daily_limit,
+            verification_count=institution.verification_count,
+            last_access=institution.last_access,
+            created_at=institution.created_at
+        ))
+    
+    return result
+
+@app.post("/api/admin/institutions")
+async def admin_register_institution(
+    institution_data: InstitutionRegistration,
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Register a new financial institution"""
+    # Check if institution ID already exists
+    existing = db.query(InstitutionAccess).filter(
+        InstitutionAccess.institution_id == institution_data.institution_id
+    ).first()
+    
+    if existing:
+        raise HTTPException(status_code=400, detail="Institution ID already exists")
+    
+    # Generate secure API key
+    api_key = generate_api_key()
+    api_key_hash = hash_api_key(api_key)
+    
+    # Create new institution record
+    new_institution = InstitutionAccess(
+        institution_id=institution_data.institution_id,
+        institution_name=institution_data.institution_name,
+        api_key_hash=api_key_hash,
+        daily_limit=institution_data.daily_limit,
+        verification_count=0,
+        is_active=True,
+        created_at=datetime.utcnow()
+    )
+    
+    db.add(new_institution)
+    db.commit()
+    
+    return {"message": "Institution registered successfully", "api_key": api_key}
+
+@app.get("/api/admin/stats", response_model=AdminStats)
+async def get_admin_stats(
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Get administrative statistics"""
+    total_institutions = db.query(InstitutionAccess).count()
+    active_apis = db.query(InstitutionAccess).filter(InstitutionAccess.is_active == True).count()
+    
+    # Calculate today's API calls
+    today = datetime.utcnow().date()
+    api_calls_today = db.query(InstitutionVerification).filter(
+        InstitutionVerification.timestamp >= today
+    ).count()
+    
+    return AdminStats(
+        total_institutions=total_institutions,
+        active_apis=active_apis,
+        pending_approvals=0,  # No approval workflow currently
+        api_calls_today=api_calls_today
+    )
+
+@app.post("/api/admin/institutions/{institution_id}/toggle")
+async def toggle_institution_status(
+    institution_id: str,
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Toggle institution active status"""
+    institution = db.query(InstitutionAccess).filter(
+        InstitutionAccess.institution_id == institution_id
+    ).first()
+    
+    if not institution:
+        raise HTTPException(status_code=404, detail="Institution not found")
+    
+    institution.is_active = not institution.is_active
+    db.commit()
+    
+    return {"message": f"Institution {'activated' if institution.is_active else 'deactivated'}"}
+
+@app.post("/api/admin/institutions/{institution_id}/regenerate")
+async def regenerate_api_key(
+    institution_id: str,
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Regenerate API key for an institution"""
+    institution = db.query(InstitutionAccess).filter(
+        InstitutionAccess.institution_id == institution_id
+    ).first()
+    
+    if not institution:
+        raise HTTPException(status_code=404, detail="Institution not found")
+    
+    # Generate new API key
+    new_api_key = generate_api_key()
+    new_api_key_hash = hash_api_key(new_api_key)
+    
+    institution.api_key_hash = new_api_key_hash
+    db.commit()
+    
+    return {"message": "API key regenerated successfully", "api_key": new_api_key}
+
+@app.delete("/api/admin/institutions/{institution_id}")
+async def delete_institution(
+    institution_id: str,
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Delete an institution"""
+    institution = db.query(InstitutionAccess).filter(
+        InstitutionAccess.institution_id == institution_id
+    ).first()
+    
+    if not institution:
+        raise HTTPException(status_code=404, detail="Institution not found")
+    
+    db.delete(institution)
+    db.commit()
+    
+    return {"message": "Institution deleted successfully"}
+
+@app.get("/api/admin/institutions/{institution_id}")
+async def get_institution_details(
+    institution_id: str,
+    admin_verified: bool = Depends(verify_admin_access),
+    db: Session = Depends(get_db)
+):
+    """Get detailed information about a specific institution"""
+    institution = db.query(InstitutionAccess).filter(
+        InstitutionAccess.institution_id == institution_id
+    ).first()
+    
+    if not institution:
+        raise HTTPException(status_code=404, detail="Institution not found")
+    
+    return {
+        "institution_id": institution.institution_id,
+        "institution_name": institution.institution_name,
+        "is_active": institution.is_active,
+        "daily_limit": institution.daily_limit,
+        "verification_count": institution.verification_count,
+        "last_access": institution.last_access,
+        "created_at": institution.created_at
     }
 
 if __name__ == "__main__":
