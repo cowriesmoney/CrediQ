@@ -134,6 +134,8 @@ The deployment supports both development and production environments with proper
 - **API Key Recovery System**: Added `/api/institution/recover-key` endpoint for secure API key regeneration with proper validation and recovery workflow
 - **Complete Institution Portal Functionality**: Fixed both main authentication dropdown and recovery modal dropdown to properly load registered institutions for seamless user experience
 - **Database Connection Stability**: Ensured PostgreSQL connection pooling and error handling for reliable database operations
+- **Comprehensive API Health Test**: Completed full end-to-end testing of all API endpoints with PostgreSQL database persistence verification - confirmed 10 users, 31 credit scores, 2 institutions, 12 verifications with complete data flow from frontend to backend (June 15, 2025)
+- **Permanent Logo Fix**: Resolved broken speedometer logo with comprehensive static file routing supporting `/static/logo.png` and `/logo.png` paths, proper MIME types, and CORS headers for reliable display across all application pages
 - **Static File Serving**: Verified all HTML, CSS, and JavaScript files serve correctly from /static directory
 - **API Endpoint Functionality**: Confirmed all endpoints including authentication, user management, and credit scoring work properly
 - **Server Response Verification**: Tested server responds correctly to both GET and HEAD requests with proper HTTP status codes

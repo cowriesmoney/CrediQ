@@ -15,7 +15,7 @@ from psycopg2.extras import RealDictCursor
 import bcrypt
 import jwt
 
-app = Flask(__name__, static_folder='static', static_url_path='')
+app = Flask(__name__, static_folder='static', static_url_path='/static')
 CORS(app)
 
 # Database connection
@@ -518,6 +518,17 @@ def dashboard():
 @app.route('/admin')
 def admin():
     return send_from_directory('static', 'admin.html')
+
+# Dedicated logo route for permanent fix
+@app.route('/logo.png')
+@app.route('/static/logo.png')
+def serve_logo():
+    return send_from_directory('static', 'logo.png', mimetype='image/png')
+
+# Generic static file handler
+@app.route('/static/<path:filename>')
+def serve_static(filename):
+    return send_from_directory('static', filename)
 
 if __name__ == '__main__':
     print("Starting CrediQ Health Test Server with PostgreSQL connectivity")
