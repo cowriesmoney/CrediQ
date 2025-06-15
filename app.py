@@ -70,6 +70,7 @@ class User(Base):
     hashed_password = Column(String(255), nullable=False)
     full_name = Column(String(255), nullable=True)
     phone_number = Column(String(20), nullable=True)
+    account_number = Column(String(20), unique=True, index=True, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
     is_admin = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
@@ -164,6 +165,7 @@ class UserResponse(BaseModel):
     email: str
     full_name: Optional[str]
     phone_number: Optional[str]
+    account_number: str
     is_active: bool
     created_at: datetime
     
@@ -214,6 +216,22 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
+
+def generate_account_number(db: Session) -> str:
+    """Generate a unique CrediQ account number for financial institution verification"""
+    import random
+    import string
+    
+    while True:
+        # Format: CQ-YYYYMMDD-XXXX (CQ prefix, date, 4-digit random)
+        date_part = datetime.utcnow().strftime("%Y%m%d")
+        random_part = ''.join(random.choices(string.digits, k=4))
+        account_number = f"CQ-{date_part}-{random_part}"
+        
+        # Check if account number already exists
+        existing = db.query(User).filter(User.account_number == account_number).first()
+        if not existing:
+            return account_number
 
 def get_db():
     db = SessionLocal()
@@ -366,20 +384,32 @@ async def ensure_database_initialized():
         # Create all tables
         Base.metadata.create_all(bind=engine)
         
-        # Create demo user if not exists
+        # Handle database migration and demo user creation
         db = SessionLocal()
         try:
+            # Check if demo user exists
             demo_user = db.query(User).filter(User.username == "demo_user").first()
             if not demo_user:
+                demo_account = generate_account_number(db)
                 demo_user = User(
                     username="demo_user",
                     email="demo@crediq.com",
                     hashed_password=get_password_hash("demo123"),
                     full_name="Demo User",
+                    account_number=demo_account,
                     is_active=True
                 )
                 db.add(demo_user)
                 db.commit()
+            
+            # Update existing users without account numbers
+            users_without_accounts = db.query(User).filter(User.account_number == None).all()
+            for user in users_without_accounts:
+                user.account_number = generate_account_number(db)
+                db.add(user)
+            if users_without_accounts:
+                db.commit()
+                
         finally:
             db.close()
         
@@ -429,14 +459,17 @@ async def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
     if existing_user:
         raise HTTPException(status_code=400, detail="Username or email already registered")
     
-    # Create user
+    # Create user with unique account number
     hashed_password = get_password_hash(user_data.password)
+    account_number = generate_account_number(db)
+    
     user = User(
         username=user_data.username,
         email=user_data.email,
         hashed_password=hashed_password,
         full_name=user_data.full_name,
-        phone_number=user_data.phone_number
+        phone_number=user_data.phone_number,
+        account_number=account_number
     )
     
     db.add(user)
@@ -554,6 +587,67 @@ async def get_credit_history(
         }
         for score in scores
     ]
+
+@app.get("/api/verify-credit/{account_number}")
+async def verify_credit_by_account(account_number: str, db: Session = Depends(get_db)):
+    """Financial institution endpoint to verify credit information by account number"""
+    # Find user by account number
+    user = db.query(User).filter(User.account_number == account_number).first()
+    
+    if not user:
+        raise HTTPException(status_code=404, detail="Account number not found")
+    
+    if not user.is_active:
+        raise HTTPException(status_code=400, detail="Account is inactive")
+    
+    # Get latest credit score
+    latest_score = db.query(CreditScore).filter(
+        CreditScore.user_id == user.id
+    ).order_by(CreditScore.created_at.desc()).first()
+    
+    if not latest_score:
+        return {
+            "account_number": account_number,
+            "user_info": {
+                "full_name": user.full_name,
+                "email": user.email,
+                "account_created": user.created_at.isoformat(),
+                "is_active": user.is_active
+            },
+            "credit_info": {
+                "status": "No credit assessment available",
+                "message": "User has not completed a credit assessment"
+            }
+        }
+    
+    # Parse breakdown and recommendations
+    try:
+        breakdown = json.loads(latest_score.breakdown) if latest_score.breakdown else {}
+        recommendations = json.loads(latest_score.recommendations) if latest_score.recommendations else []
+    except:
+        breakdown = {}
+        recommendations = []
+    
+    return {
+        "account_number": account_number,
+        "user_info": {
+            "full_name": user.full_name,
+            "email": user.email,
+            "account_created": user.created_at.isoformat(),
+            "is_active": user.is_active
+        },
+        "credit_info": {
+            "score": latest_score.score,
+            "category": latest_score.category,
+            "assessment_date": latest_score.created_at.isoformat(),
+            "breakdown": breakdown,
+            "recommendations": recommendations,
+            "monthly_income": latest_score.monthly_income,
+            "employment_years": latest_score.employment_years,
+            "region": latest_score.region,
+            "banking_relationship_months": latest_score.banking_relationship_months
+        }
+    }
 
 # Health check endpoint for fast startup
 @app.get("/health")
