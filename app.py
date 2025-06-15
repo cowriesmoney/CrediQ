@@ -242,6 +242,20 @@ class ConsentResponse(Base):
     # Relationships
     consent_request = relationship("ConsentRequest", backref="responses")
 
+class RecoveryKey(Base):
+    __tablename__ = "recovery_keys"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    institution_id = Column(String(50), nullable=False, index=True)
+    recovery_key = Column(String(255), unique=True, nullable=False)
+    recovery_key_hash = Column(String(255), nullable=False)
+    is_used = Column(Boolean, default=False, nullable=False)
+    expires_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    used_at = Column(DateTime, nullable=True)
+    created_by = Column(String(100), nullable=True)
+    purpose = Column(String(255), default="api_key_recovery", nullable=True)
+
 # Pydantic Models
 class UserCreate(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
@@ -646,6 +660,16 @@ def generate_api_key() -> str:
 def hash_api_key(api_key: str) -> str:
     """Hash API key for secure storage"""
     return get_password_hash(api_key)
+
+def generate_recovery_key() -> str:
+    """Generate a secure recovery key for institutional account recovery"""
+    import secrets
+    import string
+    
+    # Generate a secure 16-character recovery key with mixed case and numbers
+    alphabet = string.ascii_letters + string.digits
+    recovery_key = ''.join(secrets.choice(alphabet) for _ in range(16))
+    return f"RCVR-{recovery_key[:4]}-{recovery_key[4:8]}-{recovery_key[8:12]}-{recovery_key[12:16]}"
 
 def verify_admin_token(token: str) -> bool:
     """Verify admin authentication token"""
