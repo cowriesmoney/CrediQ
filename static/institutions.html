@@ -1420,11 +1420,35 @@
         }
 
         function showAccountModal() {
-            document.getElementById('account-modal').classList.remove('hidden');
+            try {
+                console.log('Opening account modal');
+                const modal = document.getElementById('account-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    console.log('Account modal opened successfully');
+                } else {
+                    console.error('Account modal element not found');
+                    showToast('Error opening account details', 'error');
+                }
+            } catch (error) {
+                console.error('Error opening account modal:', error);
+                showToast('Error opening account details', 'error');
+            }
         }
 
         function closeAccountModal() {
-            document.getElementById('account-modal').classList.add('hidden');
+            try {
+                console.log('Closing account modal');
+                const modal = document.getElementById('account-modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    console.log('Account modal closed successfully');
+                } else {
+                    console.error('Account modal element not found');
+                }
+            } catch (error) {
+                console.error('Error closing account modal:', error);
+            }
         }
 
         function showRecoveryModal() {
