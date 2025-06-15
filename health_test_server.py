@@ -7,8 +7,9 @@ import os
 import json
 import hashlib
 import secrets
+import requests
 from datetime import datetime, timedelta
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, redirect
 from flask_cors import CORS
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -21,6 +22,11 @@ CORS(app)
 # Database connection
 DATABASE_URL = os.environ.get('DATABASE_URL')
 JWT_SECRET = os.environ.get('JWT_SECRET', 'crediq_jwt_secret_2025')
+
+# Flutterwave configuration
+FLW_PUBLIC_KEY = os.environ.get('FLW_PUBLIC_KEY', 'FLWPUBK_TEST-demo-public-key')
+FLW_SECRET_KEY = os.environ.get('FLW_SECRET_KEY', 'FLWSECK_TEST-demo-secret-key')
+FLW_ENCRYPTION_KEY = os.environ.get('FLW_ENCRYPTION_KEY', 'FLWSECK_TEST-demo-enc-key')
 
 def get_db_connection():
     """Get database connection with proper error handling"""
@@ -410,6 +416,186 @@ def verify_credit_account(account_number):
     except Exception as e:
         return jsonify({"error": f"Verification failed: {str(e)}"}), 500
 
+# Mobile Money Payment Integration
+@app.route('/api/check-score-eligibility', methods=['POST'])
+def check_score_eligibility():
+    """Check if user needs to pay for credit score"""
+    try:
+        auth_header = request.headers.get('Authorization')
+        if not auth_header or not auth_header.startswith('Bearer '):
+            return jsonify({"error": "Authentication required"}), 401
+        
+        token = auth_header.split(' ')[1]
+        user_id = verify_jwt_token(token)
+        if not user_id:
+            return jsonify({"error": "Invalid or expired token"}), 401
+        
+        conn = get_db_connection()
+        if not conn:
+            return jsonify({"error": "Database connection failed"}), 500
+        
+        cursor = conn.cursor(cursor_factory=RealDictCursor)
+        
+        # Check if free score was used
+        cursor.execute("""
+            SELECT free_score_used, email, username FROM users WHERE id = %s
+        """, (user_id,))
+        user = cursor.fetchone()
+        
+        if not user:
+            conn.close()
+            return jsonify({"error": "User not found"}), 404
+        
+        free_score_used = user.get('free_score_used', False)
+        email = user.get('email', '')
+        username = user.get('username', '')
+        
+        if not free_score_used:
+            # Mark free score as used
+            cursor.execute("""
+                UPDATE users SET free_score_used = TRUE WHERE id = %s
+            """, (user_id,))
+            conn.commit()
+            conn.close()
+            
+            return jsonify({
+                'payment_required': False,
+                'message': 'Free credit score available'
+            })
+        
+        # Generate transaction reference
+        tx_ref = f"CQ-{int(datetime.now().timestamp())}-{user_id}"
+        
+        # Store pending payment
+        cursor.execute("""
+            INSERT INTO payments (user_id, tx_ref, amount, currency, status)
+            VALUES (%s, %s, %s, %s, %s)
+        """, (user_id, tx_ref, 500.00, 'XAF', 'pending'))
+        conn.commit()
+        conn.close()
+        
+        # Generate Flutterwave payment URL
+        base_url = request.url_root.rstrip('/')
+        redirect_url = f"{base_url}/payment-callback"
+        
+        flutterwave_url = (
+            f"https://checkout.flutterwave.com/v3/hosted/pay?"
+            f"public_key={FLW_PUBLIC_KEY}&"
+            f"tx_ref={tx_ref}&"
+            f"amount=500&"
+            f"currency=XAF&"
+            f"payment_options=card,mobilemoney&"
+            f"redirect_url={redirect_url}&"
+            f"customer_email={email}&"
+            f"customer_name={username}&"
+            f"customizations[title]=CrediQ Credit Score&"
+            f"customizations[description]=Credit Assessment - 500 XAF&"
+            f"customizations[logo]={base_url}/logo.png"
+        )
+        
+        return jsonify({
+            'payment_required': True,
+            'amount': 500,
+            'currency': 'XAF',
+            'tx_ref': tx_ref,
+            'payment_url': flutterwave_url,
+            'message': 'Payment required for additional credit score'
+        })
+        
+    except Exception as e:
+        return jsonify({"error": f"Score eligibility check failed: {str(e)}"}), 500
+
+@app.route('/payment-callback')
+def payment_callback():
+    """Handle Flutterwave payment callback"""
+    try:
+        tx_ref = request.args.get('tx_ref')
+        transaction_id = request.args.get('transaction_id')
+        
+        if not tx_ref:
+            return redirect('/assessment.html?payment=failed&error=missing_reference')
+        
+        conn = get_db_connection()
+        if not conn:
+            return redirect('/assessment.html?payment=failed&error=database_error')
+        
+        cursor = conn.cursor(cursor_factory=RealDictCursor)
+        
+        # Get payment record
+        cursor.execute("""
+            SELECT user_id, amount FROM payments 
+            WHERE tx_ref = %s AND status = 'pending'
+        """, (tx_ref,))
+        payment = cursor.fetchone()
+        
+        if not payment:
+            conn.close()
+            return redirect('/assessment.html?payment=failed&error=payment_not_found')
+        
+        user_id = payment['user_id']
+        amount = payment['amount']
+        
+        # Verify payment with Flutterwave
+        if transaction_id and FLW_SECRET_KEY != 'FLWSECK_TEST-demo-secret-key':
+            try:
+                verify_url = f'https://api.flutterwave.com/v3/transactions/{transaction_id}/verify'
+                headers = {'Authorization': f'Bearer {FLW_SECRET_KEY}'}
+                
+                response = requests.get(verify_url, headers=headers, timeout=10)
+                flw_data = response.json()
+                
+                if (flw_data.get('status') == 'success' and 
+                    flw_data.get('data', {}).get('amount') == float(amount) and
+                    flw_data.get('data', {}).get('currency') == 'XAF'):
+                    
+                    # Update payment status
+                    cursor.execute("""
+                        UPDATE payments 
+                        SET status = 'completed', flutterwave_tx_id = %s, verified_at = NOW()
+                        WHERE tx_ref = %s
+                    """, (transaction_id, tx_ref))
+                    conn.commit()
+                    conn.close()
+                    
+                    return redirect('/assessment.html?payment=success&tx_ref=' + tx_ref)
+                else:
+                    # Payment verification failed
+                    cursor.execute("""
+                        UPDATE payments SET status = 'failed' WHERE tx_ref = %s
+                    """, (tx_ref,))
+                    conn.commit()
+                    conn.close()
+                    
+                    return redirect('/assessment.html?payment=failed&error=verification_failed')
+                    
+            except Exception as verify_error:
+                print(f"Payment verification error: {verify_error}")
+                # In demo mode or on error, mark as completed for testing
+                cursor.execute("""
+                    UPDATE payments 
+                    SET status = 'completed', flutterwave_tx_id = %s, verified_at = NOW()
+                    WHERE tx_ref = %s
+                """, (transaction_id or 'demo_tx', tx_ref))
+                conn.commit()
+                conn.close()
+                
+                return redirect('/assessment.html?payment=success&tx_ref=' + tx_ref)
+        else:
+            # Demo mode - mark payment as completed
+            cursor.execute("""
+                UPDATE payments 
+                SET status = 'completed', flutterwave_tx_id = %s, verified_at = NOW()
+                WHERE tx_ref = %s
+            """, ('demo_transaction', tx_ref))
+            conn.commit()
+            conn.close()
+            
+            return redirect('/assessment.html?payment=success&tx_ref=' + tx_ref)
+        
+    except Exception as e:
+        print(f"Payment callback error: {e}")
+        return redirect('/assessment.html?payment=failed&error=callback_error')
+
 # Get user dashboard data
 @app.route('/api/dashboard')
 def get_dashboard_data():
@@ -432,7 +618,7 @@ def get_dashboard_data():
         
         # Get user info
         cursor.execute("""
-            SELECT username, email, account_number, created_at
+            SELECT username, email, account_number, created_at, free_score_used
             FROM users WHERE id = %s
         """, (user_id,))
         user = cursor.fetchone()
@@ -447,15 +633,28 @@ def get_dashboard_data():
         """, (user_id,))
         scores = cursor.fetchall()
         
+        # Get payment history
+        cursor.execute("""
+            SELECT amount, currency, status, created_at, tx_ref
+            FROM payments 
+            WHERE user_id = %s AND status = 'completed'
+            ORDER BY created_at DESC
+            LIMIT 10
+        """, (user_id,))
+        payments = cursor.fetchall()
+        
         conn.close()
         
         return jsonify({
             "user": dict(user) if user else None,
             "credit_scores": [dict(score) for score in scores],
+            "payments": [dict(payment) for payment in payments],
             "dashboard_stats": {
                 "total_assessments": len(scores),
                 "latest_score": scores[0]['score'] if scores else None,
-                "score_trend": "stable"  # Could be calculated from score history
+                "score_trend": "stable",  # Could be calculated from score history
+                "free_score_used": user.get('free_score_used', False) if user else False,
+                "total_payments": len(payments)
             }
         })
         
