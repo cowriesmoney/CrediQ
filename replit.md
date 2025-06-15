@@ -120,6 +120,10 @@ The deployment supports both development and production environments with proper
 - **Visual Institution Display**: Created dynamic institution detection UI with green success card showing detected institution name and ID automatically
 - **Enhanced Security**: Fixed bcrypt compatibility issues and implemented proper API key verification using direct bcrypt methods for reliable authentication
 - **Modern Authentication Flow**: Removed manual institution selection requirement - users only need to enter API key for automatic institution detection and authentication
+- **Comprehensive Recovery Key System**: Implemented permanent database storage for institutional API key recovery with secure key generation and expiration tracking (June 15, 2025)
+- **Recovery Key Database Architecture**: Added RecoveryKey table with persistent storage, secure hashing, usage tracking, and 7-day expiration for institutional account recovery
+- **Dual Recovery API Endpoints**: Created `/api/institution/recover-key` for generating recovery keys and `/api/institution/use-recovery-key` for consuming them with complete audit trails
+- **Secure Recovery Key Format**: Generated recovery keys use format RCVR-XXXX-XXXX-XXXX-XXXX with cryptographic security and database persistence for BEAC compliance
 - **Mobile Money Payment Integration**: Implemented comprehensive Flutterwave payment system with MTN and Orange Money support for credit score assessments (June 15, 2025)
 - **Free Score Model**: Established "first score free, subsequent scores 500 XAF" payment structure with user eligibility tracking and automated payment flow
 - **Payment Database Architecture**: Added Payment table with transaction tracking, Flutterwave integration, and payment status management for BEAC compliance
