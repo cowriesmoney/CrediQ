@@ -1,1657 +1,1677 @@
-")
-print("<!DOCTYPE html>")
-print("<html lang=\"en\">")
-print("<head>")
-print("    <meta charset=\"UTF-8\">")
-print("    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">")
-print("    <title>CrediQ Institutional Portal - Cameroon Credit Verification</title>")
-print("    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/static/favicon.svg\">")
-print("    <script src=\"https://cdn.tailwindcss.com\"></script>")
-print("    <link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css\">")
-print("    <style>")
-print("        :root {")
-print("            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);")
-print("            --secondary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);")
-print("            --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);")
-print("            --warning-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);")
-print("            --danger-gradient: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);")
-print("            --glass-bg: rgba(255, 255, 255, 0.1);")
-print("            --glass-border: rgba(255, 255, 255, 0.2);")
-print("            --shadow-soft: 0 10px 40px rgba(0, 0, 0, 0.1);")
-print("            --shadow-hover: 0 20px 60px rgba(0, 0, 0, 0.15);")
-print("        }")
-print("")
-print("        * {")
-print("            scrollbar-width: thin;")
-print("            scrollbar-color: #667eea #f1f5f9;")
-print("        }")
-print("")
-print("        *::-webkit-scrollbar {")
-print("            width: 6px;")
-print("        }")
-print("")
-print("        *::-webkit-scrollbar-track {")
-print("            background: #f1f5f9;")
-print("            border-radius: 10px;")
-print("        }")
-print("")
-print("        *::-webkit-scrollbar-thumb {")
-print("            background: var(--primary-gradient);")
-print("            border-radius: 10px;")
-print("        }")
-print("")
-print("        body {")
-print("            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);")
-print("            min-height: 100vh;")
-print("            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;")
-print("            position: relative;")
-print("            overflow-x: hidden;")
-print("        }")
-print("")
-print("        body::before {")
-print("            content: '';")
-print("            position: fixed;")
-print("            top: 0;")
-print("            left: 0;")
-print("            right: 0;")
-print("            bottom: 0;")
-print("            background: ")
-print("                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),")
-print("                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 50%),")
-print("                radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);")
-print("            pointer-events: none;")
-print("            z-index: -1;")
-print("        }")
-print("")
-print("        .gradient-bg {")
-print("            background: var(--primary-gradient);")
-print("        }")
-print("")
-print("        .modern-container {")
-print("            background: rgba(255, 255, 255, 0.95);")
-print("            backdrop-filter: blur(20px);")
-print("            border-radius: 24px;")
-print("            padding: 3rem;")
-print("            box-shadow: var(--shadow-soft);")
-print("            border: 1px solid rgba(255, 255, 255, 0.3);")
-print("            position: relative;")
-print("            overflow: hidden;")
-print("            margin: auto;")
-print("            max-width: 500px;")
-print("        }")
-print("")
-print("        .modern-container::before {")
-print("            content: '';")
-print("            position: absolute;")
-print("            top: 0;")
-print("            left: 0;")
-print("            right: 0;")
-print("            height: 4px;")
-print("            background: var(--primary-gradient);")
-print("            border-radius: 24px 24px 0 0;")
-print("        }")
-print("")
-print("        .auth-header {")
-print("            text-align: center;")
-print("            margin-bottom: 2rem;")
-print("        }")
-print("")
-print("        .auth-icon {")
-print("            width: 80px;")
-print("            height: 80px;")
-print("            background: var(--primary-gradient);")
-print("            border-radius: 20px;")
-print("            display: flex;")
-print("            align-items: center;")
-print("            justify-content: center;")
-print("            margin: 0 auto 1.5rem;")
-print("            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);")
-print("            position: relative;")
-print("        }")
-print("")
-print("        .auth-icon::before {")
-print("            content: '';")
-print("            position: absolute;")
-print("            inset: -2px;")
-print("            background: var(--primary-gradient);")
-print("            border-radius: 22px;")
-print("            z-index: -1;")
-print("            opacity: 0.3;")
-print("            filter: blur(10px);")
-print("        }")
-print("")
-print("        .auth-title {")
-print("            font-size: 2.5rem;")
-print("            font-weight: 800;")
-print("            background: var(--primary-gradient);")
-print("            -webkit-background-clip: text;")
-print("            -webkit-text-fill-color: transparent;")
-print("            background-clip: text;")
-print("            margin-bottom: 0.5rem;")
-print("        }")
-print("")
-print("        .auth-subtitle {")
-print("            color: #64748b;")
-print("            font-size: 1.1rem;")
-print("            font-weight: 500;")
-print("        }")
-print("")
-print("        .form-field {")
-print("            position: relative;")
-print("            margin-bottom: 1.5rem;")
-print("        }")
-print("")
-print("        .form-input {")
-print("            width: 100%;")
-print("            padding: 1rem 1.25rem;")
-print("            border: 2px solid #e2e8f0;")
-print("            border-radius: 16px;")
-print("            font-size: 1rem;")
-print("            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);")
-print("            background: rgba(255, 255, 255, 0.9);")
-print("            backdrop-filter: blur(10px);")
-print("            position: relative;")
-print("        }")
-print("")
-print("        .form-input:focus {")
-print("            outline: none;")
-print("            border-color: #667eea;")
-print("            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);")
-print("            transform: translateY(-2px);")
-print("        }")
-print("")
-print("        .form-input::placeholder {")
-print("            color: #94a3b8;")
-print("            transition: all 0.3s ease;")
-print("        }")
-print("")
-print("        .form-input:focus::placeholder {")
-print("            transform: translateY(-2px);")
-print("            opacity: 0.7;")
-print("        }")
-print("")
-print("        .btn-primary {")
-print("            background: var(--primary-gradient);")
-print("            color: white;")
-print("            border: none;")
-print("            padding: 1rem 2rem;")
-print("            border-radius: 16px;")
-print("            font-weight: 600;")
-print("            font-size: 1rem;")
-print("            cursor: pointer;")
-print("            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);")
-print("            position: relative;")
-print("            overflow: hidden;")
-print("            width: 100%;")
-print("        }")
-print("")
-print("        .btn-primary::before {")
-print("            content: '';")
-print("            position: absolute;")
-print("            top: 0;")
-print("            left: -100%;")
-print("            width: 100%;")
-print("            height: 100%;")
-print("            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);")
-print("            transition: left 0.5s;")
-print("        }")
-print("")
-print("        .btn-primary:hover::before {")
-print("            left: 100%;")
-print("        }")
-print("")
-print("        .btn-primary:hover {")
-print("            transform: translateY(-3px);")
-print("            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);")
-print("        }")
-print("")
-print("        .btn-secondary {")
-print("            background: rgba(255, 255, 255, 0.2);")
-print("            color: #667eea;")
-print("            border: 2px solid rgba(102, 126, 234, 0.2);")
-print("            padding: 0.75rem 1.5rem;")
-print("            border-radius: 12px;")
-print("            font-weight: 600;")
-print("            cursor: pointer;")
-print("            transition: all 0.3s ease;")
-print("            backdrop-filter: blur(10px);")
-print("        }")
-print("")
-print("        .btn-secondary:hover {")
-print("            background: rgba(102, 126, 234, 0.1);")
-print("            border-color: #667eea;")
-print("            transform: translateY(-2px);")
-print("            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);")
-print("        }")
-print("")
-print("        .institution-card {")
-print("            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);")
-print("            border: 2px solid #0ea5e9;")
-print("            border-radius: 16px;")
-print("            padding: 1.5rem;")
-print("            animation: fadeInUp 0.6s ease-out;")
-print("            position: relative;")
-print("            overflow: hidden;")
-print("            margin-bottom: 1.5rem;")
-print("        }")
-print("")
-print("        .institution-card::before {")
-print("            content: '';")
-print("            position: absolute;")
-print("            top: 0;")
-print("            left: -100%;")
-print("            width: 100%;")
-print("            height: 100%;")
-print("            background: linear-gradient(90deg, transparent, rgba(14, 165, 233, 0.1), transparent);")
-print("            transition: left 0.5s;")
-print("        }")
-print("")
-print("        .institution-card:hover::before {")
-print("            left: 100%;")
-print("        }")
-print("")
-print("        .score-display {")
-print("            font-size: 4rem;")
-print("            font-weight: 700;")
-print("            text-align: center;")
-print("            margin: 1rem 0;")
-print("            background: var(--success-gradient);")
-print("            background-clip: text;")
-print("            -webkit-background-clip: text;")
-print("            -webkit-text-fill-color: transparent;")
-print("            text-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);")
-print("        }")
-print("")
-print("        .risk-badge {")
-print("            display: inline-block;")
-print("            padding: 0.75rem 1.5rem;")
-print("            border-radius: 12px;")
-print("            font-weight: 600;")
-print("            text-transform: uppercase;")
-print("            letter-spacing: 0.05em;")
-print("            position: relative;")
-print("            overflow: hidden;")
-print("        }")
-print("")
-print("        .risk-a { ")
-print("            background: linear-gradient(135deg, #dcfce7, #bbf7d0); ")
-print("            color: #166534;")
-print("            box-shadow: 0 4px 15px rgba(22, 101, 52, 0.2);")
-print("        }")
-print("        .risk-b { ")
-print("            background: linear-gradient(135deg, #fef3c7, #fde68a); ")
-print("            color: #92400e;")
-print("            box-shadow: 0 4px 15px rgba(146, 64, 14, 0.2);")
-print("        }")
-print("        .risk-c { ")
-print("            background: linear-gradient(135deg, #fee2e2, #fecaca); ")
-print("            color: #991b1b;")
-print("            box-shadow: 0 4px 15px rgba(153, 27, 27, 0.2);")
-print("        }")
-print("        .risk-d { ")
-print("            background: linear-gradient(135deg, #fecaca, #fca5a5); ")
-print("            color: #7f1d1d;")
-print("            box-shadow: 0 4px 15px rgba(127, 29, 29, 0.2);")
-print("        }")
-print("")
-print("        .toast {")
-print("            position: fixed;")
-print("            top: 20px;")
-print("            right: 20px;")
-print("            padding: 16px 24px;")
-print("            border-radius: 12px;")
-print("            color: white;")
-print("            font-weight: 500;")
-print("            z-index: 1000;")
-print("            transform: translateX(120%);")
-print("            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);")
-print("            backdrop-filter: blur(10px);")
-print("            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);")
-print("        }")
-print("")
-print("        .toast.show {")
-print("            transform: translateX(0);")
-print("        }")
-print("")
-print("        .toast.success {")
-print("            background: var(--success-gradient);")
-print("        }")
-print("")
-print("        .toast.error {")
-print("            background: var(--danger-gradient);")
-print("        }")
-print("")
-print("        .modal-backdrop {")
-print("            backdrop-filter: blur(12px);")
-print("            background-color: rgba(0, 0, 0, 0.6);")
-print("            transition: all 0.3s ease;")
-print("        }")
-print("")
-print("        .modal-content {")
-print("            animation: modalSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);")
-print("            background: rgba(255, 255, 255, 0.98);")
-print("            backdrop-filter: blur(20px);")
-print("            border: 1px solid rgba(255, 255, 255, 0.3);")
-print("            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);")
-print("            border-radius: 20px;")
-print("        }")
-print("")
-print("        @keyframes modalSlideIn {")
-print("            from {")
-print("                opacity: 0;")
-print("                transform: translateY(-30px) scale(0.95);")
-print("            }")
-print("            to {")
-print("                opacity: 1;")
-print("                transform: translateY(0) scale(1);")
-print("            }")
-print("        }")
-print("")
-print("        .card-hover {")
-print("            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);")
-print("        }")
-print("")
-print("        .card-hover:hover {")
-print("            transform: translateY(-8px) scale(1.02);")
-print("            box-shadow: var(--shadow-hover);")
-print("        }")
-print("")
-print("        .gradient-text {")
-print("            background: var(--primary-gradient);")
-print("            -webkit-background-clip: text;")
-print("            -webkit-text-fill-color: transparent;")
-print("            background-clip: text;")
-print("        }")
-print("")
-print("        .loading-spinner {")
-print("            display: inline-block;")
-print("            width: 20px;")
-print("            height: 20px;")
-print("            border: 2px solid rgba(255, 255, 255, 0.3);")
-print("            border-radius: 50%;")
-print("            border-top-color: #fff;")
-print("            animation: spin 0.8s ease-in-out infinite;")
-print("        }")
-print("")
-print("        @keyframes spin {")
-print("            to { transform: rotate(360deg); }")
-print("        }")
-print("")
-print("        @keyframes fadeInUp {")
-print("            from {")
-print("                opacity: 0;")
-print("                transform: translateY(30px);")
-print("            }")
-print("            to {")
-print("                opacity: 1;")
-print("                transform: translateY(0);")
-print("            }")
-print("        }")
-print("")
-print("        .floating-elements {")
-print("            position: fixed;")
-print("            top: 0;")
-print("            left: 0;")
-print("            width: 100%;")
-print("            height: 100%;")
-print("            pointer-events: none;")
-print("            z-index: -1;")
-print("        }")
-print("")
-print("        .floating-circle {")
-print("            position: absolute;")
-print("            background: rgba(102, 126, 234, 0.1);")
-print("            border-radius: 50%;")
-print("            animation: float 6s ease-in-out infinite;")
-print("        }")
-print("")
-print("        .floating-circle:nth-child(1) {")
-print("            width: 60px;")
-print("            height: 60px;")
-print("            top: 10%;")
-print("            left: 10%;")
-print("            animation-delay: 0s;")
-print("        }")
-print("")
-print("        .floating-circle:nth-child(2) {")
-print("            width: 80px;")
-print("            height: 80px;")
-print("            top: 60%;")
-print("            right: 10%;")
-print("            animation-delay: 2s;")
-print("        }")
-print("")
-print("        .floating-circle:nth-child(3) {")
-print("            width: 40px;")
-print("            height: 40px;")
-print("            bottom: 20%;")
-print("            left: 60%;")
-print("            animation-delay: 4s;")
-print("        }")
-print("")
-print("        @keyframes float {")
-print("            0%, 100% {")
-print("                transform: translateY(0px);")
-print("            }")
-print("            50% {")
-print("                transform: translateY(-20px);")
-print("            }")
-print("        }")
-print("")
-print("        .hidden {")
-print("            display: none !important;")
-print("        }")
-print("")
-print("        .auth-section {")
-print("            display: block;")
-print("        }")
-print("")
-print("        .portal-section {")
-print("            display: none;")
-print("        }")
-print("")
-print("        .portal-section.authenticated {")
-print("            display: block;")
-print("        }")
-print("")
-print("        .auth-section.authenticated {")
-print("            display: none;")
-print("        }")
-print("")
-print("        @media (max-width: 768px) {")
-print("            .modern-container {")
-print("                padding: 2rem;")
-print("                margin: 1rem;")
-print("                border-radius: 16px;")
-print("            }")
-print("")
-print("            .auth-title {")
-print("                font-size: 2rem;")
-print("            }")
-print("")
-print("            .auth-icon {")
-print("                width: 60px;")
-print("                height: 60px;")
-print("            }")
-print("        }")
-print("    </style>")
-print("</head>")
-print("<body class=\"bg-gray-50\">")
-print("    <!-- Toast Container -->")
-print("    <div id=\"toast-container\"></div>")
-print("")
-print("    <!-- Floating Elements -->")
-print("    <div class=\"floating-elements\">")
-print("        <div class=\"floating-circle\"></div>")
-print("        <div class=\"floating-circle\"></div>")
-print("        <div class=\"floating-circle\"></div>")
-print("    </div>")
-print("")
-print("    <!-- Authentication Section -->")
-print("    <div id=\"auth-section\" class=\"auth-section min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8\">")
-print("        <div class=\"max-w-lg w-full flex items-center justify-center\">")
-print("            <div class=\"modern-container w-full\">")
-print("                <div class=\"auth-header\">")
-print("                    <div class=\"auth-icon\">")
-print("                        <i class=\"fas fa-university text-white text-2xl\"></i>")
-print("                    </div>")
-print("                    <h2 class=\"auth-title\">")
-print("                        Institution Portal")
-print("                    </h2>")
-print("                    <p class=\"auth-subtitle\">")
-print("                        Access credit verification services with your API key")
-print("                    </p>")
-print("                </div>")
-print("")
-print("                <!-- Institution Detection Display -->")
-print("                <div id=\"institution-detection\" class=\"hidden\">")
-print("                    <div class=\"institution-card\">")
-print("                        <div class=\"flex items-center\">")
-print("                            <i class=\"fas fa-check-circle text-cyan-500 mr-3 text-xl\"></i>")
-print("                            <div>")
-print("                                <p class=\"text-sm font-medium text-cyan-800\">Institution Detected</p>")
-print("                                <p class=\"text-lg font-semibold text-cyan-900\" id=\"detected-institution-name\"></p>")
-print("                                <p class=\"text-sm text-cyan-700\">ID: <span id=\"detected-institution-id\"></span></p>")
-print("                            </div>")
-print("                        </div>")
-print("                    </div>")
-print("                </div>")
-print("")
-print("                <form id=\"auth-form\" class=\"space-y-6\">")
-print("                    <div class=\"form-field\">")
-print("                        <label for=\"api-key\" class=\"sr-only\">API Key</label>")
-print("                        <div class=\"relative\">")
-print("                            <input")
-print("                                id=\"api-key\"")
-print("                                name=\"api-key\"")
-print("                                type=\"password\"")
-print("                                required")
-print("                                class=\"form-input\"")
-print("                                placeholder=\"Enter your API key (e.g., CREDIQ_DEMO_2025)\"")
-print("                            >")
-print("                            <button")
-print("                                type=\"button\"")
-print("                                id=\"toggle-password\"")
-print("                                class=\"absolute inset-y-0 right-0 pr-4 flex items-center\"")
-print("                            >")
-print("                                <i class=\"fas fa-eye text-gray-400 hover:text-indigo-600 transition-colors\"></i>")
-print("                            </button>")
-print("                        </div>")
-print("                    </div>")
-print("")
-print("                    <div>")
-print("                        <button")
-print("                            type=\"submit\"")
-print("                            id=\"auth-button\"")
-print("                            class=\"btn-primary\"")
-print("                        >")
-print("                            <i class=\"fas fa-sign-in-alt mr-2\"></i>")
-print("                            Authenticate")
-print("                        </button>")
-print("                    </div>")
-print("")
-print("                <div class=\"text-center\">")
-print("                    <button")
-print("                        type=\"button\"")
-print("                        id=\"view-account-btn\"")
-print("                        class=\"btn-secondary\"")
-print("                    >")
-print("                        <i class=\"fas fa-user-circle mr-2\"></i>")
-print("                        View Account Details")
-print("                    </button>")
-print("                </div>")
-print("                </form>")
-print("")
-print("                <div class=\"mt-6 space-y-4\">")
-print("                    <div class=\"text-center\">")
-print("                        <p class=\"text-sm text-gray-600 mb-3\">Need an API key?</p>")
-print("                        <a href=\"/institution-registration\" class=\"btn-secondary inline-flex items-center\">")
-print("                            <i class=\"fas fa-plus-circle mr-2\"></i>")
-print("                            Register Institution")
-print("                        </a>")
-print("                    </div>")
-print("")
-print("                    <div class=\"text-center\">")
-print("                        <button")
-print("                            type=\"button\"")
-print("                            id=\"recover-key-btn\"")
-print("                            class=\"btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50 hover:border-amber-300\"")
-print("                        >")
-print("                            <i class=\"fas fa-key mr-2\"></i>")
-print("                            Recover Lost API Key")
-print("                        </button>")
-print("                    </div>")
-print("                </div>")
-print("            </div>")
-print("        </div>")
-print("    </div>")
-print("")
-print("    <!-- Portal Section -->")
-print("    <div id=\"portal-section\" class=\"portal-section min-h-screen\">")
-print("        <div class=\"max-w-7xl mx-auto px-4 py-8\">")
-print("        <!-- Navigation -->")
-print("        <nav class=\"bg-white/90 backdrop-blur-lg shadow-xl border-b border-white/20 rounded-lg mb-6\">")
-print("            <div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8\">")
-print("                <div class=\"flex justify-between h-16\">")
-print("                    <div class=\"flex items-center\">")
-print("                        <div class=\"h-10 w-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center mr-4 shadow-lg\">")
-print("                            <i class=\"fas fa-university text-white text-sm\"></i>")
-print("                        </div>")
-print("                        <div>")
-print("                            <h1 class=\"text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent\">CrediQ Portal</h1>")
-print("                            <p class=\"text-sm text-gray-600\" id=\"institution-name\">Institution Name</p>")
-print("                        </div>")
-print("                    </div>")
-print("                    <div class=\"flex items-center space-x-4\">")
-print("                        <span class=\"text-sm text-gray-700 font-medium\" id=\"officer-name\">Credit Officer</span>")
-print("                        <button")
-print("                            id=\"logout-btn\"")
-print("                            class=\"bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white px-4 py-2 rounded-lg font-semibold transition-all duration-200 shadow-lg hover:shadow-xl\"")
-print("                        >")
-print("                            <i class=\"fas fa-sign-out-alt mr-1\"></i>")
-print("                            Logout")
-print("                        </button>")
-print("                    </div>")
-print("                </div>")
-print("            </div>")
-print("        </nav>")
-print("")
-print("        <!-- Main Content -->")
-print("        <div class=\"max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8\">")
-print("            <!-- Credit Verification Form -->")
-print("            <div class=\"bg-white/90 backdrop-blur-lg shadow-xl rounded-2xl p-8 mb-8 border border-white/20\">")
-print("                <div class=\"flex items-center mb-6\">")
-print("                    <div class=\"h-12 w-12 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl flex items-center justify-center mr-4 shadow-lg\">")
-print("                        <i class=\"fas fa-shield-alt text-white text-lg\"></i>")
-print("                    </div>")
-print("                    <div>")
-print("                        <h3 class=\"text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent\">Credit Score Verification</h3>")
-print("                        <p class=\"text-gray-600\">Verify customer creditworthiness with BEAC compliance</p>")
-print("                    </div>")
-print("                </div>")
-print("                <div class=\"grid grid-cols-1 md:grid-cols-3 gap-6 mb-8\">")
-print("                    <div>")
-print("                        <label for=\"cq-number\" class=\"block text-sm font-semibold text-gray-700 mb-2\">CrediQ Account Number</label>")
-print("                        <input")
-print("                            type=\"text\"")
-print("                            id=\"cq-number\"")
-print("                            class=\"form-input\"")
-print("                            placeholder=\"CQ-YYYYMMDD-XXXX\"")
-print("                        >")
-print("                    </div>")
-print("                    <div>")
-print("                        <label for=\"purpose\" class=\"block text-sm font-semibold text-gray-700 mb-2\">Verification Purpose</label>")
-print("                        <select")
-print("                            id=\"purpose\"")
-print("                            class=\"form-input\"")
-print("                        >")
-print("                            <option value=\"loan_application\">Loan Application</option>")
-print("                            <option value=\"credit_review\">Credit Review</option>")
-print("                            <option value=\"account_opening\">Account Opening</option>")
-print("                            <option value=\"employment_verification\">Employment Verification</option>")
-print("                        ```tool_code
-print("                        </select>")
-print("                    </div>")
-print("                    <div>")
-print("                        <label for=\"consent-method\" class=\"block text-sm font-semibold text-gray-700 mb-2\">Consent Method</label>")
-print("                        <select")
-print("                            id=\"consent-method\"")
-print("                            class=\"form-input\"")
-print("                        >")
-print("                            <option value=\"digital\">Digital Consent</option>")
-print("                            <option value=\"whatsapp_sms\">WhatsApp SMS Consent</option>")
-print("                            <option value=\"physical\">Physical Form</option>")
-print("                            <option value=\"verbal\">Verbal Consent</option>")
-print("                        </select>")
-print("                    </div>")
-print("                </div>")
-print("                <button")
-print("                    id=\"verify-btn\"")
-print("                    class=\"btn-primary\"")
-print("                >")
-print("                    <i class=\"fas fa-search mr-2\"></i>")
-print("                    Verify Credit Score")
-print("                </button>")
-print("            </div>")
-print("")
-print("            <!-- Results Section -->")
-print("            <div id=\"results-section\" class=\"hidden\">")
-print("                <div class=\"bg-white/90 backdrop-blur-lg shadow-xl rounded-2xl p-8 border border-white/20\">")
-print("                    <div class=\"flex items-center mb-6\">")
-print("                        <div class=\"h-12 w-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center mr-4 shadow-lg\">")
-print("                            <i class=\"fas fa-chart-line text-white text-lg\"></i>")
-print("                        </div>")
-print("                        <div>")
-print("                            <h3 class=\"text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent\">Verification Results</h3>")
-print("                            <p class=\"text-gray-600\">Complete credit assessment with BEAC compliance</p>")
-print("                        </div>")
-print("                    </div>")
-print("                    <div id=\"credit-results\"></div>")
-print("                </div>")
-print("            </div>")
-print("        </div>")
-print("    </div>")
-print("")
-print("    <!-- Key Recovery Modal -->")
-print("    <div id=\"recovery-modal\" class=\"hidden fixed inset-0 bg-gray-900 bg-opacity-50 overflow-y-auto h-full w-full z-50 backdrop-blur-sm\">")
-print("        <div class=\"relative top-20 mx-auto p-6 border-0 w-11/12 md:w-1/2 lg:w-1/3 shadow-2xl rounded-2xl bg-white\">")
-print("            <div class=\"relative\">")
-print("                <!-- Header -->")
-print("                <div class=\"flex justify-between items-center mb-6\">")
-print("                    <div class=\"flex items-center\">")
-print("                        <div class=\"h-10 w-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-lg flex items-center justify-center mr-3\">")
-print("                            <i class=\"fas fa-key text-white\"></i>")
-print("                        </div>")
-print("                        <div>")
-print("                            <h3 class=\"text-xl font-bold text-gray-900\">API Key Recovery</h3>")
-print("                            <p class=\"text-sm text-gray-500\">Recover your institutional access</p>")
-print("                        </div>")
-print("                    </div>")
-print("                    <button id=\"close-recovery-modal\" class=\"text-gray-400 hover:text-gray-600 transition-colors\">")
-print("                        <i class=\"fas fa-times text-lg\"></i>")
-print("                    </button>")
-print("                </div>")
-print("")
-print("                <!-- Recovery Form -->")
-print("                <form id=\"recovery-form\" class=\"space-y-4\">")
-print("                    <div>")
-print("                        <label for=\"recovery-institution-id\" class=\"block text-sm font-semibold text-gray-700 mb-2\">Institution ID</label>")
-print("                        <input")
-print("                            type=\"text\"")
-print("                            id=\"recovery-institution-id\"")
-print("                            required")
-print("                            class=\"w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all\"")
-print("                            placeholder=\"Enter your institution ID\"")
-print("                        >")
-print("                    </div>")
-print("")
-print("                    <div>")
-print("                        <label for=\"recovery-contact-email\" class=\"block text-sm font-semibold text-gray-700 mb-2\">Contact Email</label>")
-print("                        <input")
-print("                            type=\"email\"")
-print("                            id=\"recovery-contact-email\"")
-print("                            name=\"contact_email\"")
-print("                            required")
-print("                            class=\"w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all\"")
-print("                            placeholder=\"your.email@institution.com\"")
-print("                        >")
-print("                    </div>")
-print("")
-print("                    <div>")
-print("                        <label for=\"recovery-reason\" class=\"block text-sm font-semibold text-gray-700 mb-2\">Reason for Recovery</label>")
-print("                        <select")
-print("                            id=\"recovery-reason\"")
-print("                            name=\"reason\"")
-print("                            required")
-print("                            class=\"w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all\"")
-print("                        >")
-print("                            <option value=\"\">Select reason...</option>")
-print("                            <option value=\"forgotten\">Forgotten API key</option>")
-print("                            <option value=\"lost\">Lost API key</option>")
-print("                            <option value=\"security\">Security concerns</option>")
-print("                            <option value=\"employee_change\">Employee change</option>")
-print("                            <option value=\"other\">Other</option>")
-print("                        </select>")
-print("                    </div>")
-print("")
-print("                    <div class=\"bg-amber-50 border border-amber-200 rounded-lg p-4\">")
-print("                        <div class=\"flex items-start\">")
-print("                            <i class=\"fas fa-info-circle text-amber-500 mt-0.5 mr-3\"></i>")
-print("                            <div class=\"text-sm text-amber-800\">")
-print("                                <p class=\"font-medium mb-1\">Recovery Process:</p>")
-print("                                <ul class=\"list-disc list-inside space-y-1 text-xs\">")
-print("                                    <li>A recovery key will be generated and sent to your email</li>")
-print("                                    <li>Recovery keys are valid for 7 days</li>")
-print("                                    <li>Use the recovery key to generate a new API key</li>")
-print("                                </ul>")
-print("                            </div>")
-print("                        </div>")
-print("                    </div>")
-print("")
-print("                    <button")
-print("                        type=\"submit\"")
-print("                        id=\"recovery-submit-btn\"")
-print("                        class=\"w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200\"")
-print("                    >")
-print("                        <i class=\"fas fa-paper-plane mr-2\"></i>")
-print("                        Send Recovery Key")
-print("                    </button>")
-print("                </form>")
-print("")
-print("                <!-- Recovery Key Input Section -->")
-print("                <div id=\"recovery-key-section\" class=\"hidden mt-6 pt-6 border-t border-gray-200\">")
-print("                    <h4 class=\"text-lg font-semibold text-gray-900 mb-4\">Enter Recovery Key</h4>")
-print("                    <form id=\"use-recovery-form\" class=\"space-y-4\">")
-print("                        <div>")
-print("                            <label for=\"recovery-key-input\" class=\"block text-sm font-semibold text-gray-700 mb-2\">Recovery Key</label>")
-print("                            <input")
-print("                                type=\"text\"")
-print("                                id=\"recovery-key-input\"")
-print("                                required")
-print("                                class=\"w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all font-mono\"")
-print("                                placeholder=\"RCVR-XXXX-XXXX-XXXX-XXXX\"")
-print("                            >")
-print("                        </div>")
-print("")
-print("                        <button")
-print("                            type=\"submit\"")
-print("                            id=\"use-recovery-btn\"")
-print("                            class=\"w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200\"")
-print("                        >")
-print("                            <i class=\"fas fa-unlock mr-2\"></i>")
-print("                            Generate New API Key")
-print("                        </button>")
-print("                    </form>")
-print("                </div>")
-print("            </div>")
-print("        </div>")
-print("    </div>")
-print("")
-print("    <!-- Account Modal -->")
-print("    <div id=\"account-modal\" class=\"hidden fixed inset-0 bg-gray-900 bg-opacity-50 overflow-y-auto h-full w-full z-50 backdrop-blur-sm\">")
-print("        <div class=\"relative top-10 mx-auto p-6 border-0 w-11/12 md:w-4/5 lg:w-3/4 xl:w-2/3 shadow-2xl rounded-2xl bg-white max-h-screen overflow-y-auto\">")
-print("            <div class=\"relative\">")
-print("                <!-- Header -->")
-print("                <div class=\"flex justify-between items-center mb-6\">")
-print("                    <div class=\"flex items-center\">")
-print("                        <div class=\"h-12 w-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mr-4\">")
-print("                            <i class=\"fas fa-building text-white text-lg\"></i>")
-print("                        </div>")
-print("                        <div>")
-print("                            <h3 class=\"text-2xl font-bold text-gray-900\">Institution Account</h3>")
-print("                            <p class=\"text-sm text-gray-500\">Comprehensive account overview and statistics</p>")
-print("                        </div>")
-print("                    </div>")
-print("                    <button id=\"close-account-modal\" class=\"text-gray-400 hover:text-gray-600 transition-colors\">")
-print("                        <i class=\"fas fa-times text-xl\"></i>")
-print("                    </button>")
-print("                </div>")
-print("")
-print("                <!-- Account Details Content -->")
-print("                <div id=\"account-details\"></div>")
-print("")
-print("                <!-- Action Buttons -->")
-print("                <div class=\"flex justify-between items-center mt-8 pt-6 border-t border-gray-200\">")
-print("                    <button")
-print("                        id=\"refresh-account-btn\"")
-print("                        class=\"bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl\"")
-print("                    >")
-print("                        <i class=\"fas fa-sync-alt mr-2\"></i>")
-print("                        Refresh Data")
-print("                    </button>")
-print("")
-print("                    <div class=\"space-x-3\">")
-print("                        <button")
-print("                            id=\"generate-report-btn\"")
-print("                            class=\"bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl\"")
-print("                        >")
-print("                            <i class=\"fas fa-download mr-2\"></i>")
-print("                            Export Report")
-print("                        </button>")
-print("")
-print("                        <button")
-print("                            id=\"contact-support-btn\"")
-print("                            class=\"bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl\"")
-print("                        >")
-print("                            <i class=\"fas fa-headset mr-2\"></i>")
-print("                            Contact Support")
-print("                        </button>")
-print("                    </div>")
-print("                </div>")
-print("            </div>")
-print("        </div>")
-print("    </div>")
-print("")
-print("    <script>")
-print("        let currentApiKey = null;")
-print("        let institutionData = null;")
-print("")
-print("        // Initialize page")
-print("        document.addEventListener('DOMContentLoaded', function() {")
-print("            setupEventListeners();")
-print("            setupPasswordToggle();")
-print("            setupApiKeyDetection();")
-print("        });")
-print("")
-print("        function setupEventListeners() {")
-print("            try {")
-print("                // Authentication form")
-print("                const authForm = document.getElementById('auth-form');")
-print("                if (authForm) {")
-print("                    authForm.addEventListener('submit', handleAuthentication);")
-print("                }")
-print("")
-print("                // View account button")
-print("                const viewAccountBtn = document.getElementById('view-account-btn');")
-print("                if (viewAccountBtn) {")
-print("                    viewAccountBtn.addEventListener('click', function(e) {")
-print("                        console.log('View Account button clicked');")
-print("                        handleViewAccount(e);")
-print("                    });")
-print("                }")
-print("")
-print("                // Recovery button")
-print("                const recoverKeyBtn = document.getElementById('recover-key-btn');")
-print("                if (recoverKeyBtn) {")
-print("                    recoverKeyBtn.addEventListener('click', (e) => {")
-print("                        e.preventDefault();")
-print("                        console.log('Recover Key button clicked');")
-print("                        openRecoveryModal();")
-print("                    });")
-print("                }")
-print("")
-print("                // Portal buttons (may not exist on initial load)")
-print("                const verifyBtn = document.getElementById('verify-btn');")
-print("                if (verifyBtn) {")
-print("                    verifyBtn.addEventListener('click', handleVerification);")
-print("                }")
-print("")
-print("                const logoutBtn = document.getElementById('logout-btn');")
-print("                if (logoutBtn) {")
-print("                    logoutBtn.addEventListener('click', handleLogout);")
-print("                }")
-print("")
-print("                // Modal close buttons")
-print("                const closeAccountModalBtn = document.getElementById('close-account-modal');")
-print("                if (closeAccountModalBtn) {")
-print("                    closeAccountModalBtn.addEventListener('click', closeAccountModal);")
-print("                }")
-print("")
-print("                const closeRecoveryModalBtn = document.getElementById('close-recovery-modal');")
-print("                if (closeRecoveryModalBtn) {")
-print("                    closeRecoveryModalBtn.addEventListener('click', closeRecoveryModal);")
-print("                }")
-print("")
-print("                // Recovery forms")
-print("                const recoveryForm = document.getElementById('recovery-form');")
-print("                if (recoveryForm) {")
-print("                    recoveryForm.addEventListener('submit', handleRecoveryRequest);")
-print("                }")
-print("")
-print("                const useRecoveryForm = document.getElementById('use-recovery-form');")
-print("                if (useRecoveryForm) {")
-print("                    useRecoveryForm.addEventListener('submit', handleUseRecovery);")
-print("                }")
-print("")
-print("                // Account action buttons")
-print("                const refreshAccountBtn = document.getElementById('refresh-account-btn');")
-print("                if (refreshAccountBtn) {")
-print("                    refreshAccountBtn.addEventListener('click', refreshAccountData);")
-print("                }")
-print("")
-print("                const generateReportBtn = document.getElementById('generate-report-btn');")
-print("                if (generateReportBtn) {")
-print("                    generateReportBtn.addEventListener('click', generateAccountReport);")
-print("                }")
-print("")
-print("                const contactSupportBtn = document.getElementById('contact-support-btn');")
-print("                if (contactSupportBtn) {")
-print("                    contactSupportBtn.addEventListener('click', contactSupport);")
-print("                }")
-print("")
-print("                console.log('Event listeners setup completed');")
-print("            } catch (error) {")
-print("                console.error('Error setting up event listeners:', error);")
-print("                showToast('Error initializing page functionality', 'error');")
-print("            }")
-print("        }")
-print("")
-print("        function setupPasswordToggle() {")
-print("            const toggleBtn = document.getElementById('toggle-password');")
-print("            const apiKeyInput = document.getElementById('api-key');")
-print("")
-print("            toggleBtn.addEventListener('click', function() {")
-print("                const icon = toggleBtn.querySelector('i');")
-print("                if (apiKeyInput.type === 'password') {")
-print("                    apiKeyInput.type = 'text';")
-print("                    icon.className = 'fas fa-eye-slash text-gray-400 hover:text-gray-600';")
-print("                } else {")
-print("                    apiKeyInput.type = 'password';")
-print("                    icon.className = 'fas fa-eye text-gray-400 hover:text-gray-600';")
-print("                }")
-print("            });")
-print("        }")
-print("")
-print("        function setupApiKeyDetection() {")
-print("            const apiKeyInput = document.getElementById('api-key');")
-print("            let detectionTimeout;")
-print("")
-print("            apiKeyInput.addEventListener('input', function() {")
-print("                const apiKey = apiKeyInput.value.trim();")
-print("")
-print("                if (detectionTimeout) {")
-print("                    clearTimeout(detectionTimeout);")
-print("                }")
-print("")
-print("                if (apiKey.length < 10) {")
-print("                    hideInstitutionDetection();")
-print("                    return;")
-print("                }")
-print("")
-print("                detectionTimeout = setTimeout(() => {")
-print("                    detectInstitution(apiKey);")
-print("                }, 500);")
-print("            });")
-print("        }")
-print("")
-print("        async function detectInstitution(apiKey) {")
-print("            try {")
-print("                const response = await fetch('/api/institutions/detect', {")
-print("                    method: 'POST',")
-print("                    headers: {")
-print("                        'Content-Type': 'application/json'")
-print("                    },")
-print("                    body: JSON.stringify({ api_key: apiKey })")
-print("                });")
-print("")
-print("                const data = await response.json();")
-print("")
-print("                if (data.status === 'success' && data.institution) {")
-print("                    showInstitutionDetection(data.institution);")
-print("                } else {")
-print("                    hideInstitutionDetection();")
-print("                }")
-print("            } catch (error) {")
-print("                console.error('Institution detection error:', error);")
-print("                hideInstitutionDetection();")
-print("            }")
-print("        }")
-print("")
-print("        function showInstitutionDetection(institution) {")
-print("            const detectionDiv = document.getElementById('institution-detection');")
-print("            const nameElement = document.getElementById('detected-institution-name');")
-print("            const idElement = document.getElementById('detected-institution-id');")
-print("")
-print("            nameElement.textContent = institution.institution_name;")
-print("            idElement.textContent = institution.institution_id;")
-print("            detectionDiv.classList.remove('hidden');")
-print("")
-print("            institutionData = institution;")
-print("        }")
-print("")
-print("        function hideInstitutionDetection() {")
-print("            const detectionDiv = document.getElementById('institution-detection');")
-print("            detectionDiv.classList.add('hidden');")
-print("            institutionData = null;")
-print("        }")
-print("")
-print("        async function handleAuthentication(e) {")
-print("            e.preventDefault();")
-print("")
-print("            const apiKey = document.getElementById('api-key').value.trim();")
-print("")
-print("            if (!apiKey) {")
-print("                showToast('Please enter your API key', 'error');")
-print("                return;")
-print("            }")
-print("")
-print("            const authButton = document.getElementById('auth-button');")
-print("            const originalText = authButton.innerHTML;")
-print("")
-print("            authButton.disabled = true;")
-print("            authButton.innerHTML = '<i class=\"fas fa-spinner fa-spin mr-2\"></i>Authenticating...';")
-print("")
-print("            try {")
-print("                // Validate API key by fetching account details")
-print("                const response = await fetch('/api/institutions/account', {")
-print("                    method: 'GET',")
-print("                    headers: {")
-print("                        'Authorization': `Bearer ${apiKey}`")
-print("                    }")
-print("                });")
-print("")
-print("                if (response.ok) {")
-print("                    const data = await response.json();")
-print("                    currentApiKey = apiKey;")
-print("")
-print("                    // Switch to portal view")
-print("                    document.getElementById('auth-section').classList.add('authenticated');")
-print("                    document.getElementById('portal-section').classList.add('authenticated');")
-print("")
-print("                    // Update portal info")
-print("                    document.getElementById('institution-name').textContent = data.account_details.institution_name;")
-print("                    document.getElementById('officer-name').textContent = 'Credit Officer Portal';")
-print("")
-print("                    showToast('Authentication successful!', 'success');")
-print("                } else {")
-print("                    const error = await response.json();")
-print("                    showToast(error.detail || 'Authentication failed', 'error');")
-print("                }")
-print("            } catch (error) {")
-print("                console.error('Authentication error:', error);")
-print("                showToast('Connection error. Please try again.', 'error');")
-print("            } finally {")
-print("                authButton.disabled = false;")
-print("                authButton.innerHTML = originalText;")
-print("            }")
-print("        }")
-print("")
-print("        async function handleViewAccount(e) {")
-print("            e.preventDefault();")
-print("")
-print("            const apiKey = document.getElementById('api-key').value.trim();")
-print("")
-print("            if (!apiKey) {")
-print("                showToast('Please enter your API key first', 'error');")
-print("                return;")
-print("            }")
-print("")
-print("            try {")
-print("                const response = await fetch('/api/institutions/account', {")
-print("                    method: 'GET',")
-print("                    headers: {")
-print("                        'Authorization': `Bearer ${apiKey}`")
-print("                    }")
-print("                });")
-print("")
-print("                if (response.ok) {")
-print("                    const data = await response.json();")
-print("                    displayAccountDetails(data.account_details);")
-print("                    showAccountModal();")
-print("                } else {")
-print("                    const error = await response.json();")
-print("                    showToast(error.detail || 'Failed to load account details', 'error');")
-print("                }")
-print("            } catch (error) {")
-print("                console.error('Account view error:', error);")
-print("                showToast('Connection error. Please try again.', 'error');")
-print("            }")
-print("        }")
-print("")
-print("        async function handleVerification(e) {")
-print("            e.preventDefault();")
-print("")
-print("            const cqNumber = document.getElementById('cq-number').value.trim();")
-print("            const purpose = document.getElementById('purpose').value;")
-print("            const consentMethod = document.getElementById('consent-method').value;")
-print("")
-print("            if (!cqNumber) {")
-print("                showToast('Please enter a CrediQ account number', 'error');")
-print("                return;")
-print("            }")
-print("")
-print("            if (!validateCQNumber(cqNumber)) {")
-print("                showToast('Invalid CrediQ account number format', 'error');")
-print("                return;")
-print("            }")
-print("")
-print("            // Get the current API key from the input field or stored variable")
-print("            const apiKey = currentApiKey || document.getElementById('api-key').value.trim();")
-print("")
-print("            if (!apiKey) {")
-print("                showToast('Please authenticate first with your API key', 'error');")
-print("                return;")
-print("            }")
-print("")
-print("            const verifyBtn = document.getElementById('verify-btn');")
-print("            const originalText = verifyBtn.innerHTML;")
-print("")
-print("            verifyBtn.disabled = true;")
-print("            verifyBtn.innerHTML = '<i class=\"fas fa-spinner fa-spin mr-2\"></i>Verifying...';")
-print("")
-print("            try {")
-print("                console.log('Sending verification request with:', {")
-print("                    account_number: cqNumber,")
-print("                    purpose: purpose,")
-print("                    consent_method: consentMethod")
-print("                });")
-print("")
-print("                const response = await fetch('/api/v1/credit-check', {")
-print("                    method: 'POST',")
-print("                    headers: {")
-print("                        'Content-Type': 'application/json',")
-print("                        'Authorization': `Bearer ${apiKey}`")
-print("                    },")
-print("                    body: JSON.stringify({")
-print("                        account_number: cqNumber,")
-print("                        institution_id: institutionData ? institutionData.institution_id : \"INST_DEFAULT\",")
-print("                        purpose: purpose,")
-print("                        consent_method: consentMethod")
-print("                    })")
-print("                });")
-print("")
-print("                console.log('Response status:', response.status);")
-print("                const data = await response.json();")
-print("                console.log('Response data:', data);")
-print("")
-print("                if (response.ok && data.status === 'success') {")
-print("                    displayCreditResults(data.data);")
-print("                    showToast('Credit verification completed successfully', 'success');")
-print("                } else if (response.status === 401) {")
-print("                    showToast('Invalid API key or authentication failed', 'error');")
-print("                } else if (response.status === 404) {")
-print("                    showToast('CrediQ account number not found', 'error');")
-print("                } else if (response.status === 429) {")
-print("                    showToast('Daily verification limit exceeded', 'error');")
-print("                } else {")
-print("                    showToast(data.detail || data.message || 'Verification failed', 'error');")
-print("                }")
-print("            } catch (error) {")
-print("                console.error('Verification error:', error);")
-print("                showToast('Connection error during verification', 'error');")
-print("            } finally {")
-print("                verifyBtn.disabled = false;")
-print("                verifyBtn.innerHTML = originalText;")
-print("            }")
-print("        }")
-print("")
-print("        function handleLogout() {")
-print("            currentApiKey = null;")
-print("            institutionData = null;")
-print("")
-print("            // Reset form")
-print("            document.getElementById('auth-form').reset();")
-print("            document.getElementById('cq-number').value = '';")
-print("")
-print("            // Hide sections")
-print("            document.getElementById('auth-section').classList.remove('authenticated');")
-print("            document.getElementById('portal-section').classList.remove('authenticated');")
-print("            document.getElementById('results-section').classList.add('hidden');")
-print("")
-print("            hideInstitutionDetection();")
-print("            showToast('Logged out successfully', 'success');")
-print("        }")
-print("")
-print("        function displayAccountDetails(details) {")
-print("            const container = document.getElementById('account-details');")
-print("            const lastAccess = details.last_access ? ")
-print("                new Date(details.last_access).toLocaleString() : 'Never';")
-print("            const createdAt = new Date(details.created_at).toLocaleDateString();")
-print("            const usagePercentage = Math.round((details.verifications_today / details.daily_limit) * 100);")
-print("            const statusColor = details.is_active ? 'text-green-600' : 'text-red-600';")
-print("            const statusBg = details.is_active ? 'bg-green-100' : 'bg-red-100';")
-print("")
-print("            container.innerHTML = `")
-print("                <!-- Overview Cards -->")
-print("                <div class=\"grid grid-cols-1 md:grid-cols-3 gap-6 mb-8\">")
-print("                    <div class=\"bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl p-6 text-white\">")
-print("                        <div class=\"flex items-center justify-between\">")
-print("                            <div>")
-print("                                <p class=\"text-blue-100 text-sm font-medium\">Today's Usage</p>")
-print("                                <p class=\"text-3xl font-bold\">${details.verifications_today}</p>")
-print("                                <p class=\"text-blue-200 text-sm\">${usagePercentage}% of daily limit</p>")
-print("                            </div>")
-print("                            <div class=\"bg-white bg-opacity-20 rounded-lg p-3\">")
-print("                                <i class=\"fas fa-chart-line text-2xl\"></i>")
-print("                            </div>")
-print("                        </div>")
-print("                        <div class=\"mt-4 bg-white bg-opacity-20 rounded-full h-2\">")
-print("                            <div class=\"bg-white rounded-full h-2 transition-all duration-300\" style=\"width: ${usagePercentage}%\"></div>")
-print("                        </div>")
-print("                    </div>")
-print("")
-print("                    <div class=\"bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl p-6 text-white\">")
-print("                        <div class=\"flex items-center justify-between\">")
-print("                            <div>")
-print("                                <p class=\"text-green-100 text-sm font-medium\">Total Verifications</p>")
-print("                                <p class=\"text-3xl font-bold\">${details.total_verifications}</p>")
-print("                                <p class=\"text-green-200 text-sm\">All-time count</p>")
-print("                            </div>")
-print("                            <div class=\"bg-white bg-opacity-20 rounded-lg p-3\">")
-print("                                <i class=\"fas fa-check-circle text-2xl\"></i>")
-print("                            </div>")
-print("                        </div>")
-print("                    </div>")
-print("")
-print("                    <div class=\"bg-gradient-to-r from-purple-500 to-pink-600 rounded-xl p-6 text-white\">")
-print("                        <div class=\"flex items-center justify-between\">")
-print("                            <div>")
-print("                                <p class=\"text-purple-100 text-sm font-medium\">Remaining Today</p>")
-print("                                <p class=\"text-3xl font-bold\">${details.remaining_today}</p>")
-print("                                <p class=\"text-purple-200 text-sm\">Available requests</p>")
-print("                            </div>")
-print("                            <div class=\"bg-white bg-opacity-20 rounded-lg p-3\">")
-print("                                <i class=\"fas fa-hourglass-half text-2xl\"></i>")
-print("                            </div>")
-print("                        </div>")
-print("                    </div>")
-print("                </div>")
-print("")
-print("                <!-- Institution Details -->")
-print("                <div class=\"grid grid-cols-1 lg:grid-cols-2 gap-8\">")
-print("                    <div class=\"space-y-6\">")
-print("                        <div class=\"bg-white border border-gray-200 rounded-xl p-6 shadow-sm\">")
-print("                            <div class=\"flex items-center mb-4\">")
-print("                                <div class=\"h-10 w-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mr-3\">")
-print("                                    <i class=\"fas fa-building text-white\"></i>")
-print("                                </div>")
-print("                                <h4 class=\"text-lg font-semibold text-gray-900\">Institution Information</h4>")
-print("                            </div>print("                            <div class=\"space-y-4\">")
-print("                                <div class=\"flex justify-between items-center py-2 border-b border-gray-100\">")
-print("                                    <span class=\"text-sm font-medium text-gray-600\">Institution ID</span>")
-print("                                    <span class=\"font-mono font-semibold text-gray-900 bg-gray-100 px-2 py-1 rounded\">${details.institution_id}</span>")
-print("                                </div>")
-print("                                <div class=\"flex justify-between items-center py-2 border-b border-gray-100\">")
-print("                                    <span class=\"text-sm font-medium text-gray-600\">Institution Name</span>")
-print("                                    <span class=\"font-semibold text-gray-900\">${details.institution_name}</span>")
-print("                                </div>")
-print("                                <div class=\"flex justify-between items-center py-2 border-b border-gray-100\">")
-print("                                    <span class=\"text-sm font-medium text-gray-600\">Account Status</span>")
-print("                                    <span class=\"${statusColor} font-semibold ${statusBg} px-3 py-1 rounded-full text-xs\">")
-print("                                        <i class=\"fas fa-${details.is_active ? 'check-circle' : 'times-circle'} mr-1\"></i>")
-print("                                        ${details.is_active ? 'Active' : 'Inactive'}")
-print("                                    </span>")
-print("                                </div>")
-print("                                <div class=\"flex justify-between items-center py-2\">")
-print("                                    <span class=\"text-sm font-medium text-gray-600\">Member Since</span>")
-print("                                    <span class=\"font-semibold text-gray-900\">${createdAt}</span>")
-print("                                </div>")
-print("                            </div>")
-print("                        </div>")
-print("")
-print("                        <div class=\"bg-white border border-gray-200 rounded-xl p-6 shadow-sm\">")
-print("                            <div class=\"flex items-center mb-4\">")
-print("                                <div class=\"h-10 w-10 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center mr-3\">")
-print("                                    <i class=\"fas fa-key text-white\"></i>")
-print("                                </div>")
-print("                                <h4 class=\"text-lg font-semibold text-gray-900\">API Access</h4>")
-print("                            </div>")
-print("                            <div class=\"space-y-4\">")
-print("                                <div class=\"bg-gray-50 border border-gray-200 rounded-lg p-4\">")
-print("                                    <div class=\"flex justify-between items-center mb-2\">")
-print("                                        <span class=\"text-sm font-medium text-gray-600\">API Key</span>")
-print("                                        <button onclick=\"copyToClipboard('${details.api_key_preview}')\" class=\"text-blue-600 hover:text-blue-800 text-sm\">")
-print("                                            <i class=\"fas fa-copy mr-1\"></i>Copy")
-print("                                        </button>")
-print("                                    </div>")
-print("                                    <div class=\"font-mono text-sm bg-white border border-gray-200 rounded p-2 text-gray-800\">")
-print("                                        ${details.api_key_preview}")
-print("                                    </div>")
-print("                                </div>")
-print("                                <div class=\"text-xs text-gray-500\">")
-print("                                    <i class=\"fas fa-clock mr-1\"></i>Last Access: ${lastAccess}")
-print("                                </div>")
-print("                            </div>")
-print("                        </div>")
-print("                    </div>")
-print("")
-print("                    <div class=\"space-y-6\">")
-print("                        <div class=\"bg-white border border-gray-200 rounded-xl p-6 shadow-sm\">")
-print("                            <div class=\"flex items-center mb-4\">")
-print("                                <div class=\"h-10 w-10 bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg flex items-center justify-center mr-3\">")
-print("                                    <i class=\"fas fa-chart-bar text-white\"></i>")
-print("                                </div>")
-print("                                <h4 class=\"text-lg font-semibold text-gray-900\">Usage Analytics</h4>")
-print("                            </div>")
-print("                            <div class=\"space-y-4\">")
-print("                                <div class=\"bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4\">")
-print("                                    <div class=\"flex justify-between items-center\">")
-print("                                        <span class=\"text-sm font-medium text-gray-600\">Daily Limit</span>")
-print("                                        <span class=\"text-2xl font-bold text-indigo-600\">${details.daily_limit.toLocaleString()}</span>")
-print("                                    </div>")
-print("                                    <div class=\"mt-2 text-xs text-gray-500\">Maximum verifications per day</div>")
-print("                                </div>")
-print("")
-print("                                <div class=\"grid grid-cols-2 gap-4\">")
-print("                                    <div class=\"bg-green-50 rounded-lg p-3 text-center\">")
-print("                                        <div class=\"text-lg font-bold text-green-600\">${details.verifications_today}</div>")
-print("                                        <div class=\"text-xs text-green-700\">Used Today</div>")
-print("                                    </div>")
-print("                                    <div class=\"bg-amber-50 rounded-lg p-3 text-center\">")
-print("                                        <div class=\"text-lg font-bold text-amber-600\">${details.remaining_today}</div>")
-print("                                        <div class=\"text-xs text-amber-700\">Remaining</div>")
-print("                                    </div>")
-print("                                </div>")
-print("                            </div>")
-print("                        </div>")
-print("")
-print("                        <div class=\"bg-white border border-gray-200 rounded-xl p-6 shadow-sm\">")
-print("                            <div class=\"flex items-center mb-4\">")
-print("                                <div class=\"h-10 w-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-lg flex items-center justify-center mr-3\">")
-print("                                    <i class=\"fas fa-shield-alt text-white\"></i>")
-print("                                </div>")
-print("                                <h4 class=\"text-lg font-semibold text-gray-900\">Security & Compliance</h4>")
-print("                            </div>")
-print("                            <div class=\"space-y-3\">")
-print("                                <div class=\"flex items-center text-sm text-green-600\">")
-print("                                    <i class=\"fas fa-check-circle mr-2\"></i>")
-print("                                    BEAC Compliant")
-print("                                </div>")
-print("                                <div class=\"flex items-center text-sm text-green-600\">")
-print("                                    <i class=\"fas fa-check-circle mr-2\"></i>")
-print("                                    Encrypted API Communication")
-print("                                </div>")
-print("                                <div class=\"flex items-center text-sm text-green-600\">")
-print("                                    <i class=\"fas fa-check-circle mr-2\"></i>")
-print("                                    Audit Trail Enabled")
-print("                                </div>")
-print("                                <div class=\"flex items-center text-sm text-green-600\">")
-print("                                    <i class=\"fas fa-check-circle mr-2\"></i>")
-print("                                    Rate Limiting Active")
-print("                                </div>")
-print("                            </div>")
-print("                        </div>")
-print("                    </div>")
-print("                </div>")
-print("            `;")
-print("        }")
-print("")
-print("        function displayCreditResults(data) {")
-print("            const container = document.getElementById('credit-results');")
-print("            const riskClass = getRiskClass(data.risk_tier);")
-print("")
-print("            container.innerHTML = `")
-print("                <div class=\"grid grid-cols-1 md:grid-cols-2 gap-6\">")
-print("                    <div class=\"text-center\">")
-print("                        <div class=\"score-display\">${data.credit_score}</div>")
-print("                        <div class=\"risk-badge ${riskClass}\">${data.risk_tier} Risk</div>")
-print("                        <p class=\"text-sm text-gray-600 mt-2\">${data.recommendation}</p>")
-print("                    </div>")
-print("                    <div>")
-print("                        <h4 class=\"font-semibold text-gray-900 mb-3\">Credit Profile</h4>")
-print("                        <div class=\"space-y-2\">")
-print("                            <div class=\"flex justify-between\">")
-print("                                <span class=\"text-sm text-gray-600\">Account:</span>")
-print("                                <span class=\"font-mono\">${data.account_number}</span>")
-print("                            </div>")
-print("                            <div class=\"flex justify-between\">")
-print("                                <span class=\"text-sm text-gray-600\">Payment History:</span>")
-print("                                <span class=\"font-semibold\">${data.payment_history || 'N/A'}</span>")
-print("                            </div>")
-print("                            <div class=\"flex justify-between\">")
-print("                                <span class=\"text-sm text-gray-600\">Credit Utilization:</span>")
-print("                                <span class=\"font-semibold\">${data.credit_utilization || 'N/A'}</span>")
-print("                            </div>")
-print("                            <div class=\"flex justify-between\">")
-print("                                <span class=\"text-sm text-gray-600\">Verification Date:</span>")
-print("                                <span class=\"font-semibold\">${new Date(data.timestamp).toLocaleDateString()}</span>")
-print("                            </div>")
-print("                        </div>")
-print("                    </div>")
-print("                </div>")
-print("            `;")
-print("")
-print("            document.getElementById('results-section').classList.remove('hidden');")
-print("        }")
-print("")
-print("        function getRiskClass(riskTier) {")
-print("            switch(riskTier) {")
-print("                case 'A': return 'risk-a';")
-print("                case 'B': return 'risk-b';")
-print("                case 'C': return 'risk-c';")
-print("                case 'D': return 'risk-d';")
-print("                default: return 'risk-c';")
-print("            }")
-print("        }")
-print("")
-print("        function validateCQNumber(cqNumber) {")
-print("            const pattern = /^CQ-\\d{8}-\\d{4}$/;")
-print("            return pattern.test(cqNumber);")
-print("        }")
-print("")
-print("        function showAccountModal() {")
-print("            try {")
-print("                console.log('Opening account modal');")
-print("                const modal = document.getElementById('account-modal');")
-print("                if (modal) {")
-print("                    modal.classList.remove('hidden');")
-print("                    console.log('Account modal opened successfully');")
-print("                } else {")
-print("                    console.error('Account modal element not found');")
-print("                    showToast('Error opening account details', 'error');")
-print("                }")
-print("            } catch (error) {")
-print("                console.error('Error opening account modal:', error);")
-print("                showToast('Error opening account details', 'error');")
-print("            }")
-print("        }")
-print("")
-print("        function closeAccountModal() {")
-print("            try {")
-print("                console.log('Closing account modal');")
-print("                const modal = document.getElementById('account-modal');")
-print("                if (modal) {")
-print("                    modal.classList.add('hidden');")
-print("                    console.log('Account modal closed successfully');")
-print("                } else {")
-print("                    console.error('Account modal element not found');")
-print("                }")
-print("            } catch (error) {")
-print("                console.error('Error closing account modal:', error);")
-print("            }")
-print("        }")
-print("")
-print("        // Recovery modal functions")
-print("        function openRecoveryModal() {")
-print("            document.getElementById('recovery-modal').classList.remove('hidden');")
-print("            document.body.style.overflow = 'hidden';")
-print("        }")
-print("")
-print("        function closeRecoveryModal() {")
-print("            document.getElementById('recovery-modal').classList.add('hidden');")
-print("            document.body.style.overflow = 'auto';")
-print("")
-print("            // Reset form")
-print("            document.getElementById('recovery-form').reset();")
-print("            document.getElementById('use-recovery-form').reset();")
-print("            document.getElementById('recovery-key-section').classList.add('hidden');")
-print("")
-print("            // Remove any dynamically added elements")
-print("            const dynamicElements = document.querySelectorAll('#recovery-form .mt-4, #use-recovery-form .mt-4');")
-print("            dynamicElements.forEach(el => el.remove());")
-print("        }")
-print("")
-print("        async function handleRecoveryRequest(e) {")
-print("            e.preventDefault();")
-print("")
-print("            const form = e.target;")
-print("            const formData = new FormData(form);")
-print("            const submitBtn = form.querySelector('button[type=\"submit\"]');")
-print("            const originalText = submitBtn.innerHTML;")
-print("")
-print("            submitBtn.disabled = true;")
-print("            submitBtn.innerHTML = '<i class=\"fas fa-spinner fa-spin mr-2\"></i>Sending Recovery Key...';")
-print("")
-print("            const recoveryData = {")
-print("                institution_id: formData.get('institution_id'),")
-print("                contact_email: formData.get('contact_email'),")
-print("                reason: formData.get('reason')")
-print("            };")
-print("")
-print("            try {")
-print("                const response = await fetch('/api/institution/recover-key', {")
-print("                    method: 'POST',")
-print("                    headers: {")
-print("                        'Content-Type': 'application/json'")
-print("                    },")
-print("                    body: JSON.stringify(recoveryData)")
-print("                });")
-print("")
-print("                const data = await response.json();")
-print("")
-print("                if (response.ok && data.status === 'success') {")
-print("                    showToast('Recovery key sent successfully! Check your email.', 'success');")
-print("")
-print("                    // Show the recovery key input section")
-print("                    document.getElementById('recovery-key-section').classList.remove('hidden');")
-print("")
-print("                    // Display the recovery key in the response")
-print("                    if (data.recovery_key) {")
-print("                        const recoveryKeyDisplay = document.createElement('div');")
-print("                        recoveryKeyDisplay.className = 'mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg';")
-print("                        recoveryKeyDisplay.innerHTML = `")
-print("                            <h5 class=\"font-semibold text-blue-800 mb-2\">Your Recovery Key:</h5>")
-print("                            <div class=\"bg-white border border-blue-300 rounded p-3 font-mono text-sm text-blue-900 break-all\">")
-print("                                ${data.recovery_key}")
-print("                            </div>")
-print("                            <p class=\"text-xs text-blue-600 mt-2\">")
-print("                                <i class=\"fas fa-exclamation-triangle mr-1\"></i>")
-print("                                Save this key securely - use it below to generate a new API key!")
-print("                            </p>")
-print("                            <button ")
-print("                                onclick=\"copyToClipboard('${data.recovery_key}')\" ")
-print("                                class=\"mt-2 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm\"")
-print("                            >")
-print("                                <i class=\"fas fa-copy mr-1\"></i>Copy Recovery Key")
-print("                            </button>")
-print("                        `;")
-print("")
-print("                        form.appendChild(recoveryKeyDisplay);")
-print("")
-print("                        // Auto-fill the recovery key input")
-print("                        document.getElementById('recovery-key-input').value = data.recovery_key;")
-print("                    }")
-print("")
-print("                } else {")
-print("                    showToast(data.detail || 'Failed to send recovery key', 'error');")
-print("                }")
-print("            } catch (error) {")
-print("                console.error('Recovery error:', error);")
-print("                showToast('Connection error. Please try again.', 'error');")
-print("            } finally {")
-print("                submitBtn.disabled = false;")
-print("                submitBtn.innerHTML = originalText;")
-print("            }")
-print("        }")
-print("")
-print("        async function handleUseRecovery(e) {")
-print("            e.preventDefault();")
-print("")
-print("            const form = e.target;")
-print("            const formData = new FormData(form);")
-print("            const useBtn = form.querySelector('button[type=\"submit\"]');")
-print("            const originalText = useBtn.innerHTML;")
-print("")
-print("            useBtn.disabled = true;")
-print("            useBtn.innerHTML = '<i class=\"fas fa-spinner fa-spin mr-2\"></i>Generating API Key...';")
-print("")
-print("            const recoveryKey = formData.get('recovery_key');")
-print("            const institutionId = document.getElementById('recovery-institution-id').value;")
-print("")
-print("            try {")
-print("                const response = await fetch('/api/institution/use-recovery-key', {")
-print("                    method: 'POST',")
-print("                    headers: {")
-print("                        'Content-Type': 'application/json'")
-print("                    },")
-print("                    body: JSON.stringify({")
-print("                        recovery_key: recoveryKey,")
-print("                        institution_id: institutionId")
-print("                    })")
-print("                });")
-print("")
-print("                const data = await response.json();")
-print("")
-print("                if (response.ok && data.status === 'success') {")
-print("                    showToast('New API key generated successfully!', 'success');")
-print("")
-print("                    // Display the new API key")
-print("                    const newKeyDisplay = document.createElement('div');")
-print("                    newKeyDisplay.className = 'mt-4 p-4 bg-green-50 border border-green-200 rounded-lg';")
-print("                    newKeyDisplay.innerHTML = `")
-print("                        <h5 class=\"font-semibold text-green-800 mb-2\">Your New API Key:</h5>")
-print("                        <div class=\"bg-white border border-green-300 rounded p-3 font-mono text-sm text-green-900 break-all\">")
-print("                            ${data.new_api_key}")
-print("                        </div>")
-print("                        <p class=\"text-xs text-green-600 mt-2\">")
-print("                            <i class=\"fas fa-exclamation-triangle mr-1\"></i>")
-print("                            Save this key securely - it won't be shown again!")
-print("                        </p>")
-print("                        <button ")
-print("                            onclick=\"copyToClipboard('${data.new_api_key}')\" ")
-print("                            class=\"mt-2 bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm\"")
-print("                        >")
-print("                            <i class=\"fas fa-copy mr-1\"></i>Copy API Key")
-print("                        </button>")
-print("                    `;")
-print("")
-print("                    form.appendChild(newKeyDisplay);")
-print("")
-print("                    // Auto-fill the main form with the new key")
-print("                    setTimeout(() => {")
-print("                        document.getElementById('api-key').value = data.new_api_key;")
-print("                        closeRecoveryModal();")
-print("                        showToast('API key updated! You can now authenticate.', 'success');")
-print("                    }, 3000);")
-print("")
-print("                } else {")
-print("                    showToast(data.detail || 'Failed to use recovery key', 'error');")
-print("                }")
-print("            } catch (error) {")
-print("                console.error('Use recovery error:', error);")
-print("                showToast('Connection error. Please try again.', 'error');")
-print("            } finally {")
-print("                useBtn.disabled = false;")
-print("                useBtn.innerHTML = originalText;")
-print("            }")
-print("        }")
-print("")
-print("        // Copy to clipboard function")
-print("        function copyToClipboard(text) {")
-print("            navigator.clipboard.writeText(text).then(() => {")
-print("                showToast('Copied to clipboard!', 'success');")
-print("            }).catch(() => {")
-print("                // Fallback for older browsers")
-print("                const textArea = document.createElement('textarea');")
-print("                textArea.value = text;")
-print("                document.body.appendChild(textArea);")
-print("                textArea.select();")
-print("                document.execCommand('copy');")
-print("                document.body.removeChild(textArea);")
-print("                showToast('Copied to clipboard!', 'success');")
-print("            });")
-print("        }")
-print("    </script>")
-print("</body>")
-print("</html>")
-print("
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrediQ Institutional Portal - Cameroon Credit Verification</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --warning-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --danger-gradient: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-soft: 0 10px 40px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #667eea #f1f5f9;
+        }
+
+        *::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: 10px;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .gradient-bg {
+            background: var(--primary-gradient);
+        }
+
+        .modern-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            margin: auto;
+            max-width: 500px;
+        }
+
+        .modern-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+            border-radius: 24px 24px 0 0;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-gradient);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            position: relative;
+        }
+
+        .auth-icon::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: var(--primary-gradient);
+            border-radius: 22px;
+            z-index: -1;
+            opacity: 0.3;
+            filter: blur(10px);
+        }
+
+        .auth-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .form-field {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-input::placeholder {
+            color: #94a3b8;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus::placeholder {
+            transform: translateY(-2px);
+            opacity: 0.7;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: #667eea;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .institution-card {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 2px solid #0ea5e9;
+            border-radius: 16px;
+            padding: 1.5rem;
+            animation: fadeInUp 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .institution-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(14, 165, 233, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .institution-card:hover::before {
+            left: 100%;
+        }
+
+        .score-display {
+            font-size: 4rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 1rem 0;
+            background: var(--success-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .risk-a { 
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0); 
+            color: #166534;
+            box-shadow: 0 4px 15px rgba(22, 101, 52, 0.2);
+        }
+        .risk-b { 
+            background: linear-gradient(135deg, #fef3c7, #fde68a); 
+            color: #92400e;
+            box-shadow: 0 4px 15px rgba(146, 64, 14, 0.2);
+        }
+        .risk-c { 
+            background: linear-gradient(135deg, #fee2e2, #fecaca); 
+            color: #991b1b;
+            box-shadow: 0 4px 15px rgba(153, 27, 27, 0.2);
+        }
+        .risk-d { 
+            background: linear-gradient(135deg, #fecaca, #fca5a5); 
+            color: #7f1d1d;
+            box-shadow: 0 4px 15px rgba(127, 29, 29, 0.2);
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            transform: translateX(120%);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: var(--success-gradient);
+        }
+
+        .toast.error {
+            background: var(--danger-gradient);
+        }
+
+        .modal-backdrop {
+            backdrop-filter: blur(12px);
+            background-color: rgba(0, 0, 0, 0.6);
+            transition: all 0.3s ease;
+        }
+
+        .modal-content {
+            animation: modalSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border-radius: 20px;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .gradient-text {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-circle {
+            position: absolute;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-circle:nth-child(1) {
+            width: 60px;
+            height: 60px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-circle:nth-child(2) {
+            width: 80px;
+            height: 80px;
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .floating-circle:nth-child(3) {
+            width: 40px;
+            height: 40px;
+            bottom: 20%;
+            left: 60%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .auth-section {
+            display: block;
+        }
+
+        .portal-section {
+            display: none;
+        }
+
+        .portal-section.authenticated {
+            display: block;
+        }
+
+        .auth-section.authenticated {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .modern-container {
+                padding: 2rem;
+                margin: 1rem;
+                border-radius: 16px;
+            }
+
+            .auth-title {
+                font-size: 2rem;
+            }
+
+            .auth-icon {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Floating Elements -->
+    <div class="floating-elements">
+        <div class="floating-circle"></div>
+        <div class="floating-circle"></div>
+        <div class="floating-circle"></div>
+    </div>
+
+    <!-- Authentication Section -->
+    <div id="auth-section" class="auth-section min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-lg w-full flex items-center justify-center">
+            <div class="modern-container w-full">
+                <div class="auth-header">
+                    <div class="auth-icon">
+                        <i class="fas fa-university text-white text-2xl"></i>
+                    </div>
+                    <h2 class="auth-title">
+                        Institution Portal
+                    </h2>
+                    <p class="auth-subtitle">
+                        Access credit verification services with your API key
+                    </p>
+                </div>
+
+                <!-- Institution Detection Display -->
+                <div id="institution-detection" class="hidden">
+                    <div class="institution-card">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-cyan-500 mr-3 text-xl"></i>
+                            <div>
+                                <p class="text-sm font-medium text-cyan-800">Institution Detected</p>
+                                <p class="text-lg font-semibold text-cyan-900" id="detected-institution-name"></p>
+                                <p class="text-sm text-cyan-700">ID: <span id="detected-institution-id"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="auth-form" class="space-y-6">
+                    <div class="form-field">
+                        <label for="api-key" class="sr-only">API Key</label>
+                        <div class="relative">
+                            <input
+                                id="api-key"
+                                name="api-key"
+                                type="password"
+                                required
+                                class="form-input"
+                                placeholder="Enter your API key (e.g., CREDIQ_DEMO_2025)"
+                            >
+                            <button
+                                type="button"
+                                id="toggle-password"
+                                class="absolute inset-y-0 right-0 pr-4 flex items-center"
+                            >
+                                <i class="fas fa-eye text-gray-400 hover:text-indigo-600 transition-colors"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button
+                            type="submit"
+                            id="auth-button"
+                            class="btn-primary"
+                        >
+                            <i class="fas fa-sign-in-alt mr-2"></i>
+                            Authenticate
+                        </button>
+                    </div>
+
+                <div class="text-center">
+                    <button
+                        type="button"
+                        id="view-account-btn"
+                        class="btn-secondary"
+                    >
+                        <i class="fas fa-user-circle mr-2"></i>
+                        View Account Details
+                    </button>
+                </div>
+                </form>
+
+                <div class="mt-6 space-y-4">
+                    <div class="text-center">
+                        <p class="text-sm text-gray-600 mb-3">Need an API key?</p>
+                        <a href="/institution-registration" class="btn-secondary inline-flex items-center">
+                            <i class="fas fa-plus-circle mr-2"></i>
+                            Register Institution
+                        </a>
+                    </div>
+
+                    <div class="text-center">
+                        <button
+                            type="button"
+                            id="recover-key-btn"
+                            class="btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50 hover:border-amber-300"
+                        >
+                            <i class="fas fa-key mr-2"></i>
+                            Recover Lost API Key
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Portal Section -->
+    <div id="portal-section" class="portal-section min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Navigation -->
+        <nav class="bg-white/90 backdrop-blur-lg shadow-xl border-b border-white/20 rounded-lg mb-6">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <div class="h-10 w-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                            <i class="fas fa-university text-white text-sm"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">CrediQ Portal</h1>
+                            <p class="text-sm text-gray-600" id="institution-name">Institution Name</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm text-gray-700 font-medium" id="officer-name">Credit Officer</span>
+                        <button
+                            id="logout-btn"
+                            class="bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white px-4 py-2 rounded-lg font-semibold transition-all duration-200 shadow-lg hover:shadow-xl"
+                        >
+                            <i class="fas fa-sign-out-alt mr-1"></i>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+            <!-- Credit Verification Form -->
+            <div class="bg-white/90 backdrop-blur-lg shadow-xl rounded-2xl p-8 mb-8 border border-white/20">
+                <div class="flex items-center mb-6">
+                    <div class="h-12 w-12 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                        <i class="fas fa-shield-alt text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">Credit Score Verification</h3>
+                        <p class="text-gray-600">Verify customer creditworthiness with BEAC compliance</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div>
+                        <label for="cq-number" class="block text-sm font-semibold text-gray-700 mb-2">CrediQ Account Number</label>
+                        <input
+                            type="text"
+                            id="cq-number"
+                            class="form-input"
+                            placeholder="CQ-YYYYMMDD-XXXX"
+                        >
+                    </div>
+                    <div>
+                        <label for="purpose" class="block text-sm font-semibold text-gray-700 mb-2">Verification Purpose</label>
+                        <select
+                            id="purpose"
+                            class="form-input"
+                        >
+                            <option value="loan_application">Loan Application</option>
+                            <option value="credit_review">Credit Review</option>
+                            <option value="account_opening">Account Opening</option>
+                            <option value="employment_verification">Employment Verification</option>
+                        ```tool_code
+                        </select>
+                    </div>
+                    <div>
+                        <label for="consent-method" class="block text-sm font-semibold text-gray-700 mb-2">Consent Method</label>
+                        <select
+                            id="consent-method"
+                            class="form-input"
+                        >
+                            <option value="digital">Digital Consent</option>
+                            <option value="whatsapp_sms">WhatsApp SMS Consent</option>
+                            <option value="physical">Physical Form</option>
+                            <option value="verbal">Verbal Consent</option>
+                        </select>
+                    </div>
+                </div>
+                <button
+                    id="verify-btn"
+                    class="btn-primary"
+                >
+                    <i class="fas fa-search mr-2"></i>
+                    Verify Credit Score
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results-section" class="hidden">
+                <div class="bg-white/90 backdrop-blur-lg shadow-xl rounded-2xl p-8 border border-white/20">
+                    <div class="flex items-center mb-6">
+                        <div class="h-12 w-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                            <i class="fas fa-chart-line text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Verification Results</h3>
+                            <p class="text-gray-600">Complete credit assessment with BEAC compliance</p>
+                        </div>
+                    </div>
+                    <div id="credit-results"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Recovery Modal -->
+    <div id="recovery-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 overflow-y-auto h-full w-full z-50 backdrop-blur-sm">
+        <div class="relative top-20 mx-auto p-6 border-0 w-11/12 md:w-1/2 lg:w-1/3 shadow-2xl rounded-2xl bg-white">
+            <div class="relative">
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center">
+                        <div class="h-10 w-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-key text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900">API Key Recovery</h3>
+                            <p class="text-sm text-gray-500">Recover your institutional access</p>
+                        </div>
+                    </div>
+                    <button id="close-recovery-modal" class="text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Recovery Form -->
+                <form id="recovery-form" class="space-y-4">
+                    <div>
+                        <label for="recovery-institution-id" class="block text-sm font-semibold text-gray-700 mb-2">Institution ID</label>
+                        <input
+                            type="text"
+                            id="recovery-institution-id"
+                            name="institution_id"
+                            required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                            placeholder="Enter your institution ID"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="recovery-contact-email" class="block text-sm font-semibold text-gray-700 mb-2">Contact Email</label>
+                        <input
+                            type="email"
+                            id="recovery-contact-email"
+                            name="contact_email"
+                            required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                            placeholder="your.email@institution.com"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="recovery-reason" class="block text-sm font-semibold text-gray-700 mb-2">Reason for Recovery</label>
+                        <select
+                            id="recovery-reason"
+                            name="reason"
+                            required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                        >
+                            <option value="">Select reason...</option>
+                            <option value="forgotten">Forgotten API key</option>
+                            <option value="lost">Lost API key</option>
+                            <option value="security">Security concerns</option>
+                            <option value="employee_change">Employee change</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                        <div class="flex items-start">
+                            <i class="fas fa-info-circle text-amber-500 mt-0.5 mr-3"></i>
+                            <div class="text-sm text-amber-800">
+                                <p class="font-medium mb-1">Recovery Process:</p>
+                                <ul class="list-disc list-inside space-y-1 text-xs">
+                                    <li>A recovery key will be generated and sent to your email</li>
+                                    <li>Recovery keys are valid for 7 days</li>
+                                    <li>Use the recovery key to generate a new API key</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="recovery-submit-btn"
+                        class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200"
+                    >
+                        <i class="fas fa-paper-plane mr-2"></i>
+                        Send Recovery Key
+                    </button>
+                </form>
+
+                <!-- Recovery Key Input Section -->
+                <div id="recovery-key-section" class="hidden mt-6 pt-6 border-t border-gray-200">
+                    <h4 class="text-lg font-semibold text-gray-900 mb-4">Enter Recovery Key</h4>
+                    <form id="use-recovery-form" class="space-y-4">
+                        <div>
+                            <label for="recovery-key-input" class="block text-sm font-semibold text-gray-700 mb-2">Recovery Key</label>
+                            <input
+                                type="text"
+                                id="recovery-key-input"
+                                required
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all font-mono"
+                                placeholder="RCVR-XXXX-XXXX-XXXX-XXXX"
+                            >
+                        </div>
+
+                        <button
+                            type="submit"
+                            id="use-recovery-btn"
+                            class="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200"
+                        >
+                            <i class="fas fa-unlock mr-2"></i>
+                            Generate New API Key
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Modal -->
+    <div id="account-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 overflow-y-auto h-full w-full z-50 backdrop-blur-sm">
+        <div class="relative top-10 mx-auto p-6 border-0 w-11/12 md:w-4/5 lg:w-3/4 xl:w-2/3 shadow-2xl rounded-2xl bg-white max-h-screen overflow-y-auto">
+            <div class="relative">
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center">
+                        <div class="h-12 w-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-building text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-900">Institution Account</h3>
+                            <p class="text-sm text-gray-500">Comprehensive account overview and statistics</p>
+                        </div>
+                    </div>
+                    <button id="close-account-modal" class="text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Account Details Content -->
+                <div id="account-details"></div>
+
+                <!-- Action Buttons -->
+                <div class="flex justify-between items-center mt-8 pt-6 border-t border-gray-200">
+                    <button
+                        id="refresh-account-btn"
+                        class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+                    >
+                        <i class="fas fa-sync-alt mr-2"></i>
+                        Refresh Data
+                    </button>
+
+                    <div class="space-x-3">
+                        <button
+                            id="generate-report-btn"
+                            class="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+                        >
+                            <i class="fas fa-download mr-2"></i>
+                            Export Report
+                        </button>
+
+                        <button
+                            id="contact-support-btn"
+                            class="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+                        >
+                            <i class="fas fa-headset mr-2"></i>
+                            Contact Support
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentApiKey = null;
+        let institutionData = null;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            setupPasswordToggle();
+            setupApiKeyDetection();
+        });
+
+        function setupEventListeners() {
+            try {
+                // Authentication form
+                const authForm = document.getElementById('auth-form');
+                if (authForm) {
+                    authForm.addEventListener('submit', handleAuthentication);
+                }
+
+                // View account button
+                const viewAccountBtn = document.getElementById('view-account-btn');
+                if (viewAccountBtn) {
+                    viewAccountBtn.addEventListener('click', function(e) {
+                        console.log('View Account button clicked');
+                        handleViewAccount(e);
+                    });
+                }
+
+                // Recovery button
+                const recoverKeyBtn = document.getElementById('recover-key-btn');
+                if (recoverKeyBtn) {
+                    recoverKeyBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        console.log('Recover Key button clicked');
+                        showRecoveryModal();
+                    });
+                }
+
+                // Portal buttons (may not exist on initial load)
+                const verifyBtn = document.getElementById('verify-btn');
+                if (verifyBtn) {
+                    verifyBtn.addEventListener('click', handleVerification);
+                }
+
+                const logoutBtn = document.getElementById('logout-btn');
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', handleLogout);
+                }
+
+                // Modal close buttons
+                const closeAccountModalBtn = document.getElementById('close-account-modal');
+                if (closeAccountModalBtn) {
+                    closeAccountModalBtn.addEventListener('click', closeAccountModal);
+                }
+
+                const closeRecoveryModalBtn = document.getElementById('close-recovery-modal');
+                if (closeRecoveryModalBtn) {
+                    closeRecoveryModalBtn.addEventListener('click', closeRecoveryModal);
+                }
+
+                // Recovery forms
+                const recoveryForm = document.getElementById('recovery-form');
+                if (recoveryForm) {
+                    recoveryForm.addEventListener('submit', handleRecoveryRequest);
+                }
+
+                const useRecoveryForm = document.getElementById('use-recovery-form');
+                if (useRecoveryForm) {
+                    useRecoveryForm.addEventListener('submit', handleUseRecovery);
+                }
+
+                // Account action buttons
+                const refreshAccountBtn = document.getElementById('refresh-account-btn');
+                if (refreshAccountBtn) {
+                    refreshAccountBtn.addEventListener('click', refreshAccountData);
+                }
+
+                const generateReportBtn = document.getElementById('generate-report-btn');
+                if (generateReportBtn) {
+                    generateReportBtn.addEventListener('click', generateAccountReport);
+                }
+
+                const contactSupportBtn = document.getElementById('contact-support-btn');
+                if (contactSupportBtn) {
+                    contactSupportBtn.addEventListener('click', contactSupport);
+                }
+
+                console.log('Event listeners setup completed');
+            } catch (error) {
+                console.error('Error setting up event listeners:', error);
+                showToast('Error initializing page functionality', 'error');
+            }
+        }
+
+        function setupPasswordToggle() {
+            const toggleBtn = document.getElementById('toggle-password');
+            const apiKeyInput = document.getElementById('api-key');
+
+            toggleBtn.addEventListener('click', function() {
+                const icon = toggleBtn.querySelector('i');
+                if (apiKeyInput.type === 'password') {
+                    apiKeyInput.type = 'text';
+                    icon.className = 'fas fa-eye-slash text-gray-400 hover:text-gray-600';
+                } else {
+                    apiKeyInput.type = 'password';
+                    icon.className = 'fas fa-eye text-gray-400 hover:text-gray-600';
+                }
+            });
+        }
+
+        function setupApiKeyDetection() {
+            const apiKeyInput = document.getElementById('api-key');
+            let detectionTimeout;
+
+            apiKeyInput.addEventListener('input', function() {
+                const apiKey = apiKeyInput.value.trim();
+
+                if (detectionTimeout) {
+                    clearTimeout(detectionTimeout);
+                }
+
+                if (apiKey.length < 10) {
+                    hideInstitutionDetection();
+                    return;
+                }
+
+                detectionTimeout = setTimeout(() => {
+                    detectInstitution(apiKey);
+                }, 500);
+            });
+        }
+
+        async function detectInstitution(apiKey) {
+            try {
+                const response = await fetch('/api/institutions/detect', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ api_key: apiKey })
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success' && data.institution) {
+                    showInstitutionDetection(data.institution);
+                } else {
+                    hideInstitutionDetection();
+                }
+            } catch (error) {
+                console.error('Institution detection error:', error);
+                hideInstitutionDetection();
+            }
+        }
+
+        function showInstitutionDetection(institution) {
+            const detectionDiv = document.getElementById('institution-detection');
+            const nameElement = document.getElementById('detected-institution-name');
+            const idElement = document.getElementById('detected-institution-id');
+
+            nameElement.textContent = institution.institution_name;
+            idElement.textContent = institution.institution_id;
+            detectionDiv.classList.remove('hidden');
+
+            institutionData = institution;
+        }
+
+        function hideInstitutionDetection() {
+            const detectionDiv = document.getElementById('institution-detection');
+            detectionDiv.classList.add('hidden');
+            institutionData = null;
+        }
+
+        async function handleAuthentication(e) {
+            e.preventDefault();
+
+            const apiKey = document.getElementById('api-key').value.trim();
+
+            if (!apiKey) {
+                showToast('Please enter your API key', 'error');
+                return;
+            }
+
+            const authButton = document.getElementById('auth-button');
+            const originalText = authButton.innerHTML;
+
+            authButton.disabled = true;
+            authButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Authenticating...';
+
+            try {
+                // Validate API key by fetching account details
+                const response = await fetch('/api/institutions/account', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    currentApiKey = apiKey;
+
+                    // Switch to portal view
+                    document.getElementById('auth-section').classList.add('authenticated');
+                    document.getElementById('portal-section').classList.add('authenticated');
+
+                    // Update portal info
+                    document.getElementById('institution-name').textContent = data.account_details.institution_name;
+                    document.getElementById('officer-name').textContent = 'Credit Officer Portal';
+
+                    showToast('Authentication successful!', 'success');
+                } else {
+                    const error = await response.json();
+                    showToast(error.detail || 'Authentication failed', 'error');
+                }
+            } catch (error) {
+                console.error('Authentication error:', error);
+                showToast('Connection error. Please try again.', 'error');
+            } finally {
+                authButton.disabled = false;
+                authButton.innerHTML = originalText;
+            }
+        }
+
+        async function handleViewAccount(e) {
+            e.preventDefault();
+
+            const apiKey = document.getElementById('api-key').value.trim();
+
+            if (!apiKey) {
+                showToast('Please enter your API key first', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/institutions/account', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    displayAccountDetails(data.account_details);
+                    showAccountModal();
+                } else {
+                    const error = await response.json();
+                    showToast(error.detail || 'Failed to load account details', 'error');
+                }
+            } catch (error) {
+                console.error('Account view error:', error);
+                showToast('Connection error. Please try again.', 'error');
+            }
+        }
+
+        async function handleVerification(e) {
+            e.preventDefault();
+
+            const cqNumber = document.getElementById('cq-number').value.trim();
+            const purpose = document.getElementById('purpose').value;
+            const consentMethod = document.getElementById('consent-method').value;
+
+            if (!cqNumber) {
+                showToast('Please enter a CrediQ account number', 'error');
+                return;
+            }
+
+            if (!validateCQNumber(cqNumber)) {
+                showToast('Invalid CrediQ account number format', 'error');
+                return;
+            }
+
+            // Get the current API key from the input field or stored variable
+            const apiKey = currentApiKey || document.getElementById('api-key').value.trim();
+
+            if (!apiKey) {
+                showToast('Please authenticate first with your API key', 'error');
+                return;
+            }
+
+            const verifyBtn = document.getElementById('verify-btn');
+            const originalText = verifyBtn.innerHTML;
+
+            verifyBtn.disabled = true;
+            verifyBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Verifying...';
+
+            try {
+                console.log('Sending verification request with:', {
+                    account_number: cqNumber,
+                    purpose: purpose,
+                    consent_method: consentMethod
+                });
+
+                const response = await fetch('/api/v1/credit-check', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        account_number: cqNumber,
+                        institution_id: institutionData ? institutionData.institution_id : "INST_DEFAULT",
+                        purpose: purpose,
+                        consent_method: consentMethod
+                    })
+                });
+
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
+
+                if (response.ok && data.status === 'success') {
+                    displayCreditResults(data.data);
+                    showToast('Credit verification completed successfully', 'success');
+                } else if (response.status === 401) {
+                    showToast('Invalid API key or authentication failed', 'error');
+                } else if (response.status === 404) {
+                    showToast('CrediQ account number not found', 'error');
+                } else if (response.status === 429) {
+                    showToast('Daily verification limit exceeded', 'error');
+                } else {
+                    showToast(data.detail || data.message || 'Verification failed', 'error');
+                }
+            } catch (error) {
+                console.error('Verification error:', error);
+                showToast('Connection error during verification', 'error');
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.innerHTML = originalText;
+            }
+        }
+
+        function handleLogout() {
+            currentApiKey = null;
+            institutionData = null;
+
+            // Reset form
+            document.getElementById('auth-form').reset();
+            document.getElementById('cq-number').value = '';
+
+            // Hide sections
+            document.getElementById('auth-section').classList.remove('authenticated');
+            document.getElementById('portal-section').classList.remove('authenticated');
+            document.getElementById('results-section').classList.add('hidden');
+
+            hideInstitutionDetection();
+            showToast('Logged out successfully', 'success');
+        }
+
+        function displayAccountDetails(details) {
+            const container = document.getElementById('account-details');
+            const lastAccess = details.last_access ? 
+                new Date(details.last_access).toLocaleString() : 'Never';
+            const createdAt = new Date(details.created_at).toLocaleDateString();
+            const usagePercentage = Math.round((details.verifications_today / details.daily_limit) * 100);
+            const statusColor = details.is_active ? 'text-green-600' : 'text-red-600';
+            const statusBg = details.is_active ? 'bg-green-100' : 'bg-red-100';
+
+            container.innerHTML = `
+                <!-- Overview Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-blue-100 text-sm font-medium">Today's Usage</p>
+                                <p class="text-3xl font-bold">${details.verifications_today}</p>
+                                <p class="text-blue-200 text-sm">${usagePercentage}% of daily limit</p>
+                            </div>
+                            <div class="bg-white bg-opacity-20 rounded-lg p-3">
+                                <i class="fas fa-chart-line text-2xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 bg-white bg-opacity-20 rounded-full h-2">
+                            <div class="bg-white rounded-full h-2 transition-all duration-300" style="width: ${usagePercentage}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-green-100 text-sm font-medium">Total Verifications</p>
+                                <p class="text-3xl font-bold">${details.total_verifications}</p>
+                                <p class="text-green-200 text-sm">All-time count</p>
+                            </div>
+                            <div class="bg-white bg-opacity-20 rounded-lg p-3">
+                                <i class="fas fa-check-circle text-2xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-purple-500 to-pink-600 rounded-xl p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-purple-100 text-sm font-medium">Remaining Today</p>
+                                <p class="text-3xl font-bold">${details.remaining_today}</p>
+                                <p class="text-purple-200 text-sm">Available requests</p>
+                            </div>
+                            <div class="bg-white bg-opacity-20 rounded-lg p-3">
+                                <i class="fas fa-hourglass-half text-2xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Institution Details -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                            <div class="flex items-center mb-4">
+                                <div class="h-10 w-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-building text-white"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-900">Institution Information</h4>
+                            </div>print("                            <div class="space-y-4">
+                                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                    <span class="text-sm font-medium text-gray-600">Institution ID</span>
+                                    <span class="font-mono font-semibold text-gray-900 bg-gray-100 px-2 py-1 rounded">${details.institution_id}</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                    <span class="text-sm font-medium text-gray-600">Institution Name</span>
+                                    <span class="font-semibold text-gray-900">${details.institution_name}</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                    <span class="text-sm font-medium text-gray-600">Account Status</span>
+                                    <span class="${statusColor} font-semibold ${statusBg} px-3 py-1 rounded-full text-xs">
+                                        <i class="fas fa-${details.is_active ? 'check-circle' : 'times-circle'} mr-1"></i>
+                                        ${details.is_active ? 'Active' : 'Inactive'}
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center py-2">
+                                    <span class="text-sm font-medium text-gray-600">Member Since</span>
+                                    <span class="font-semibold text-gray-900">${createdAt}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                            <div class="flex items-center mb-4">
+                                <div class="h-10 w-10 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-key text-white"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-900">API Access</h4>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="text-sm font-medium text-gray-600">API Key</span>
+                                        <button onclick="copyToClipboard('${details.api_key_preview}')" class="text-blue-600 hover:text-blue-800 text-sm">
+                                            <i class="fas fa-copy mr-1"></i>Copy
+                                        </button>
+                                    </div>
+                                    <div class="font-mono text-sm bg-white border border-gray-200 rounded p-2 text-gray-800">
+                                        ${details.api_key_preview}
+                                    </div>
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    <i class="fas fa-clock mr-1"></i>Last Access: ${lastAccess}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                            <div class="flex items-center mb-4">
+                                <div class="h-10 w-10 bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-chart-bar text-white"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-900">Usage Analytics</h4>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-sm font-medium text-gray-600">Daily Limit</span>
+                                        <span class="text-2xl font-bold text-indigo-600">${details.daily_limit.toLocaleString()}</span>
+                                    </div>
+                                    <div class="mt-2 text-xs text-gray-500">Maximum verifications per day</div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="bg-green-50 rounded-lg p-3 text-center">
+                                        <div class="text-lg font-bold text-green-600">${details.verifications_today}</div>
+                                        <div class="text-xs text-green-700">Used Today</div>
+                                    </div>
+                                    <div class="bg-amber-50 rounded-lg p-3 text-center">
+                                        <div class="text-lg font-bold text-amber-600">${details.remaining_today}</div>
+                                        <div class="text-xs text-amber-700">Remaining</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                            <div class="flex items-center mb-4">
+                                <div class="h-10 w-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-shield-alt text-white"></i>
+                                </div>
+                                <h4 class="text-lg font-semibold text-gray-900">Security & Compliance</h4>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center text-sm text-green-600">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    BEAC Compliant
+                                </div>
+                                <div class="flex items-center text-sm text-green-600">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    Encrypted API Communication
+                                </div>
+                                <div class="flex items-center text-sm text-green-600">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    Audit Trail Enabled
+                                </div>
+                                <div class="flex items-center text-sm text-green-600">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    Rate Limiting Active
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayCreditResults(data) {
+            const container = document.getElementById('credit-results');
+            const riskClass = getRiskClass(data.risk_tier);
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="text-center">
+                        <div class="score-display">${data.credit_score}</div>
+                        <div class="risk-badge ${riskClass}">${data.risk_tier} Risk</div>
+                        <p class="text-sm text-gray-600 mt-2">${data.recommendation}</p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-900 mb-3">Credit Profile</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Account:</span>
+                                <span class="font-mono">${data.account_number}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Payment History:</span>
+                                <span class="font-semibold">${data.payment_history || 'N/A'}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Credit Utilization:</span>
+                                <span class="font-semibold">${data.credit_utilization || 'N/A'}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Verification Date:</span>
+                                <span class="font-semibold">${new Date(data.timestamp).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('results-section').classList.remove('hidden');
+        }
+
+        function getRiskClass(riskTier) {
+            switch(riskTier) {
+                case 'A': return 'risk-a';
+                case 'B': return 'risk-b';
+                case 'C': return 'risk-c';
+                case 'D': return 'risk-d';
+                default: return 'risk-c';
+            }
+        }
+
+        function validateCQNumber(cqNumber) {
+            const pattern = /^CQ-\\d{8}-\\d{4}$/;
+            return pattern.test(cqNumber);
+        }
+
+        function showAccountModal() {
+            try {
+                console.log('Opening account modal');
+                const modal = document.getElementById('account-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    console.log('Account modal opened successfully');
+                } else {
+                    console.error('Account modal element not found');
+                    showToast('Error opening account details', 'error');
+                }
+            } catch (error) {
+                console.error('Error opening account modal:', error);
+                showToast('Error opening account details', 'error');
+            }
+        }
+
+        function closeAccountModal() {
+            try {
+                console.log('Closing account modal');
+                const modal = document.getElementById('account-modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    console.log('Account modal closed successfully');
+                } else {
+                    console.error('Account modal element not found');
+                }
+            } catch (error) {
+                console.error('Error closing account modal:', error);
+            }
+        }
+
+        // Recovery modal functions
+        function openRecoveryModal() {
+            document.getElementById('recovery-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeRecoveryModal() {
+            document.getElementById('recovery-modal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+
+            // Reset form
+            document.getElementById('recovery-form').reset();
+            document.getElementById('use-recovery-form').reset();
+            document.getElementById('recovery-key-section').classList.add('hidden');
+
+            // Remove any dynamically added elements
+            const dynamicElements = document.querySelectorAll('#recovery-form .mt-4, #use-recovery-form .mt-4');
+            dynamicElements.forEach(el => el.remove());
+        }
+
+        async function handleRecoveryRequest(e) {
+            e.preventDefault();
+
+            const form = e.target;
+            const formData = new FormData(form);
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Sending Recovery Key...';
+
+            const recoveryData = {
+                institution_id: formData.get('institution_id'),
+                contact_email: formData.get('contact_email'),
+                reason: formData.get('reason')
+            };
+
+            try {
+                const response = await fetch('/api/institution/recover-key', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(recoveryData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.status === 'success') {
+                    showToast('Recovery key sent successfully! Check your email.', 'success');
+
+                    // Show the recovery key input section
+                    document.getElementById('recovery-key-section').classList.remove('hidden');
+
+                    // Display the recovery key in the response
+                    if (data.recovery_key) {
+                        const recoveryKeyDisplay = document.createElement('div');
+                        recoveryKeyDisplay.className = 'mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg';
+                        recoveryKeyDisplay.innerHTML = `
+                            <h5 class="font-semibold text-blue-800 mb-2">Your Recovery Key:</h5>
+                            <div class="bg-white border border-blue-300 rounded p-3 font-mono text-sm text-blue-900 break-all">
+                                ${data.recovery_key}
+                            </div>
+                            <p class="text-xs text-blue-600 mt-2">
+                                <i class="fas fa-exclamation-triangle mr-1"></i>
+                                Save this key securely - use it below to generate a new API key!
+                            </p>
+                            <button 
+                                onclick="copyToClipboard('${data.recovery_key}')" 
+                                class="mt-2 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm"
+                            >
+                                <i class="fas fa-copy mr-1"></i>Copy Recovery Key
+                            </button>
+                        `;
+
+                        form.appendChild(recoveryKeyDisplay);
+
+                        // Auto-fill the recovery key input
+                        document.getElementById('recovery-key-input').value = data.recovery_key;
+                    }
+
+                } else {
+                    showToast(data.detail || 'Failed to send recovery key', 'error');
+                }
+            } catch (error) {
+                console.error('Recovery error:', error);
+                showToast('Connection error. Please try again.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        async function handleUseRecovery(e) {
+            e.preventDefault();
+
+            const form = e.target;
+            const formData = new FormData(form);
+            const useBtn = form.querySelector('button[type="submit"]');
+            const originalText = useBtn.innerHTML;
+
+            useBtn.disabled = true;
+            useBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating API Key...';
+
+            const recoveryKey = formData.get('recovery_key');
+            const institutionId = document.getElementById('recovery-institution-id').value;
+
+            try {
+                const response = await fetch('/api/institution/use-recovery-key', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        recovery_key: recoveryKey,
+                        institution_id: institutionId
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.status === 'success') {
+                    showToast('New API key generated successfully!', 'success');
+
+                    // Display the new API key
+                    const newKeyDisplay = document.createElement('div');
+                    newKeyDisplay.className = 'mt-4 p-4 bg-green-50 border border-green-200 rounded-lg';
+                    newKeyDisplay.innerHTML = `
+                        <h5 class="font-semibold text-green-800 mb-2">Your New API Key:</h5>
+                        <div class="bg-white border border-green-300 rounded p-3 font-mono text-sm text-green-900 break-all">
+                            ${data.new_api_key}
+                        </div>
+                        <p class="text-xs text-green-600 mt-2">
+                            <i class="fas fa-exclamation-triangle mr-1"></i>
+                            Save this key securely - it won't be shown again!
+                        </p>
+                        <button 
+                            onclick="copyToClipboard('${data.new_api_key}')" 
+                            class="mt-2 bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm"
+                        >
+                            <i class="fas fa-copy mr-1"></i>Copy API Key
+                        </button>
+                    `;
+
+                    form.appendChild(newKeyDisplay);
+
+                    // Auto-fill the main form with the new key
+                    setTimeout(() => {
+                        document.getElementById('api-key').value = data.new_api_key;
+                        closeRecoveryModal();
+                        showToast('API key updated! You can now authenticate.', 'success');
+                    }, 3000);
+
+                } else {
+                    showToast(data.detail || 'Failed to use recovery key', 'error');
+                }
+            } catch (error) {
+                console.error('Use recovery error:', error);
+                showToast('Connection error. Please try again.', 'error');
+            } finally {
+                useBtn.disabled = false;
+                useBtn.innerHTML = originalText;
+            }
+        }
+
+        // Copy to clipboard function
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Copied to clipboard!', 'success');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast('Copied to clipboard!', 'success');
+            });
+        }
+
+        function showToast(message, type) {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} mr-2"></i>
+                    ${message}
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 100);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toastContainer.removeChild(toast), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

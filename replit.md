@@ -159,6 +159,7 @@ The deployment supports both development and production environments with proper
 - **Button Visibility Enhancement**: Removed fading and scaling effects from Institution Account popup buttons to improve visibility and user interaction (June 15, 2025)
 - **WhatsApp SMS Consent Option**: Added WhatsApp SMS Consent Method to Credit Score Verification card dropdown for comprehensive consent tracking (June 15, 2025)
 - **Application Debugging and Stabilization**: Resolved critical port conflicts, enhanced JavaScript error handling, and improved external connectivity for production deployment (June 15, 2025)
+- **Institution Portal Modal Functionality Fix**: Resolved corrupted HTML syntax causing JavaScript errors and restored missing showToast function for proper modal operation (June 15, 2025)
 - **JavaScript Error Resolution**: Fixed "Error integrating breakdown with snapshot" issue by adding comprehensive null safety checks and DOM element validation
 - **Server Configuration Optimization**: Created main.py entry point for reliable external access and updated workflow configuration for stable deployment
 - **Dashboard Enhancement**: Improved financial health snapshot integration with proper error handling and progress bar validation
