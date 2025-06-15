@@ -130,6 +130,9 @@ The deployment supports both development and production environments with proper
 - **Webview Compatibility Resolution**: Created optimized Flask server (webview_server.py) with proper CORS configuration and static file serving for full application functionality
 - **Multi-Server Architecture**: Implemented three server solutions (proxy_server.py, flask_server.py, webview_server.py) to ensure maximum compatibility across different deployment environments
 - **Production Server Status**: All application pages confirmed serving correctly with HTTP 200 responses including institutions portal and speedometer branding
+- **Institution Authentication Dropdown Fix**: Implemented missing `/api/institutions/list` endpoint with 6 registered Cameroon financial institutions (BICEC, Standard Chartered, Société Générale, UBA, Ecobank, Afriland First Bank) to populate authentication modal dropdowns (June 15, 2025)
+- **API Key Recovery System**: Added `/api/institution/recover-key` endpoint for secure API key regeneration with proper validation and recovery workflow
+- **Complete Institution Portal Functionality**: Fixed both main authentication dropdown and recovery modal dropdown to properly load registered institutions for seamless user experience
 - **Database Connection Stability**: Ensured PostgreSQL connection pooling and error handling for reliable database operations
 - **Static File Serving**: Verified all HTML, CSS, and JavaScript files serve correctly from /static directory
 - **API Endpoint Functionality**: Confirmed all endpoints including authentication, user management, and credit scoring work properly
