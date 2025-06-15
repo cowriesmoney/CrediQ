@@ -1019,6 +1019,9 @@
             submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
             submitBtn.disabled = true;
 
+            // Debug logging
+            console.log("Starting assessment submission...");
+
             // Collect comprehensive form data with proper field mapping
             const formData = new FormData();
             
@@ -1052,6 +1055,22 @@
             const emergencyFund = document.querySelector('select[name="emergency_fund"]')?.value;
             const financialPlanning = document.querySelector('select[name="financial_planning"]')?.value;
             
+            // Validate required fields
+            const requiredFields = [
+                { name: 'monthly_income', value: monthlyIncome, label: 'Monthly Income' },
+                { name: 'age', value: age, label: 'Age' }
+            ];
+
+            const missingFields = requiredFields.filter(field => !field.value);
+            if (missingFields.length > 0) {
+                const missingFieldNames = missingFields.map(f => f.label).join(', ');
+                console.error("Missing required fields:", missingFieldNames);
+                showToast(`Please fill in required fields: ${missingFieldNames}`, 'error');
+                submitBtn.innerHTML = 'Get My CrediQ Score';
+                submitBtn.disabled = false;
+                return;
+            }
+
             // Append data to FormData
             if (monthlyIncome) formData.append('monthly_income', monthlyIncome);
             if (age) formData.append('age', age);
@@ -1076,15 +1095,46 @@
 
             // Get authentication token
             const token = localStorage.getItem('auth_token');
+            console.log("Auth token check:", token ? "Token found" : "No token");
+            
             if (!token) {
+                console.error("No authentication token found");
                 showToast('Please log in to continue', 'error');
+                submitBtn.innerHTML = 'Get My CrediQ Score';
+                submitBtn.disabled = false;
                 setTimeout(() => {
                     window.location.href = '/signin';
                 }, 1500);
                 return;
             }
 
+            // Log form data for debugging
+            console.log("Form data being submitted:", {
+                monthly_income: monthlyIncome,
+                age: age,
+                employment_years: employmentYears,
+                education_level: educationLevel,
+                job_type: jobType,
+                region: region,
+                dependents: dependents,
+                marital_status: maritalStatus,
+                bank_account: bankAccount,
+                mobile_money: mobileMoney,
+                savings_account: savingsAccount,
+                banking_years: bankingYears,
+                previous_loans: previousLoans,
+                loan_defaults: loanDefaults,
+                credit_cards: creditCards,
+                loan_amount: loanAmount,
+                utility_payments: utilityPayments,
+                monthly_expenses: monthlyExpenses,
+                emergency_fund: emergencyFund,
+                financial_planning: financialPlanning
+            });
+
             // Submit to backend API
+            console.log("Submitting to /api/credit-assessment...");
+            
             fetch('/api/credit-assessment', {
                 method: 'POST',
                 body: formData,
@@ -1093,26 +1143,44 @@
                 }
             })
             .then(response => {
+                console.log("Response status:", response.status);
+                console.log("Response headers:", response.headers);
+                
                 if (!response.ok) {
                     if (response.status === 401) {
+                        console.error("Authentication failed - token might be expired");
                         throw new Error('Authentication failed. Please log in again.');
+                    } else if (response.status === 422) {
+                        console.error("Validation error - check form data");
+                        throw new Error('Form validation failed. Please check your inputs.');
+                    } else if (response.status === 500) {
+                        console.error("Server error - check backend logs");
+                        throw new Error('Server error occurred. Please try again.');
                     }
                     throw new Error(`HTTP ${response.status}: Assessment failed`);
                 }
                 return response.json();
             })
             .then(data => {
+                console.log("Response data:", data);
+                
                 if (data.success) {
+                    console.log("Assessment successful:", data.data);
                     showToast('Assessment completed successfully!', 'success');
                     setTimeout(() => {
                         window.location.href = '/dashboard';
                     }, 2000);
                 } else {
+                    console.error("Assessment failed:", data.message);
                     throw new Error(data.message || 'Assessment processing failed');
                 }
             })
             .catch(error => {
-                console.error('Assessment error:', error);
+                console.error('Detailed assessment error:', {
+                    message: error.message,
+                    stack: error.stack,
+                    timestamp: new Date().toISOString()
+                });
                 showToast(`Error: ${error.message}`, 'error');
             })
             .finally(() => {

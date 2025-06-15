@@ -1563,11 +1563,14 @@ async def submit_credit_assessment(
         }
         
     except Exception as e:
-        logger.error(f"Error processing credit assessment: {e}")
+        logger.error(f"Error processing credit assessment: {e}", exc_info=True)
+        logger.error(f"Assessment data keys: {list(assessment_data.keys())}")
+        logger.error(f"User ID: {current_user.id}")
         db.rollback()
         return {
             "success": False,
-            "message": "Assessment processing failed. Please try again."
+            "message": f"Assessment processing failed: {str(e)}",
+            "error_type": type(e).__name__
         }
 
 @app.post("/api/calculate-score", response_model=CreditScoreResponse)
