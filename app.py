@@ -527,10 +527,18 @@ def verify_flutterwave_payment(tx_ref: str) -> dict:
 
 # Utility Functions
 def get_password_hash(password: str) -> str:
-    return pwd_context.hash(password)
+    """Hash password using bcrypt directly to avoid version conflicts"""
+    import bcrypt
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    """Verify password using bcrypt directly for better compatibility"""
+    import bcrypt
+    try:
+        return bcrypt.checkpw(plain_password.encode('utf-8'), hashed_password.encode('utf-8'))
+    except (ValueError, TypeError):
+        # Fallback to passlib for backwards compatibility
+        return pwd_context.verify(plain_password, hashed_password)
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     to_encode = data.copy()
@@ -1655,29 +1663,29 @@ async def detect_institution_from_api_key(request: dict):
     
     db = next(get_db())
     try:
-        # Hash the provided API key to match against stored hashes
-        api_key_hash = hash_api_key(api_key)
-        
-        # Find institution by API key hash
-        institution = db.query(InstitutionAccess).filter(
-            InstitutionAccess.api_key_hash == api_key_hash,
+        # Get all active institutions
+        institutions = db.query(InstitutionAccess).filter(
             InstitutionAccess.is_active == True
-        ).first()
+        ).all()
         
-        if institution:
-            return {
-                "status": "success",
-                "institution": {
-                    "institution_id": institution.institution_id,
-                    "institution_name": institution.institution_name,
-                    "is_active": institution.is_active
+        # Check API key against each institution's stored hash
+        for institution in institutions:
+            # Convert SQLAlchemy column values to strings for bcrypt verification
+            stored_hash = str(institution.api_key_hash)
+            if verify_password(api_key, stored_hash):
+                return {
+                    "status": "success",
+                    "institution": {
+                        "institution_id": str(institution.institution_id),
+                        "institution_name": str(institution.institution_name),
+                        "is_active": bool(institution.is_active)
+                    }
                 }
-            }
-        else:
-            return {
-                "status": "error",
-                "message": "Institution not found or API key invalid"
-            }
+        
+        return {
+            "status": "error",
+            "message": "Institution not found or API key invalid"
+        }
     except Exception as e:
         return {
             "status": "error",
