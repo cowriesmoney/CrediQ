@@ -513,11 +513,11 @@ def payment_callback():
         transaction_id = request.args.get('transaction_id')
         
         if not tx_ref:
-            return redirect('/assessment.html?payment=failed&error=missing_reference')
+            return redirect('/payment-result.html?payment=failed&error=missing_reference')
         
         conn = get_db_connection()
         if not conn:
-            return redirect('/assessment.html?payment=failed&error=database_error')
+            return redirect('/payment-result.html?payment=failed&error=database_error')
         
         cursor = conn.cursor(cursor_factory=RealDictCursor)
         
@@ -530,7 +530,7 @@ def payment_callback():
         
         if not payment:
             conn.close()
-            return redirect('/assessment.html?payment=failed&error=payment_not_found')
+            return redirect('/payment-result.html?payment=failed&error=payment_not_found')
         
         user_id = payment['user_id']
         amount = payment['amount']
@@ -557,7 +557,7 @@ def payment_callback():
                     conn.commit()
                     conn.close()
                     
-                    return redirect('/assessment.html?payment=success&tx_ref=' + tx_ref)
+                    return redirect('/payment-result.html?payment=success&tx_ref=' + tx_ref)
                 else:
                     # Payment verification failed
                     cursor.execute("""
@@ -566,7 +566,7 @@ def payment_callback():
                     conn.commit()
                     conn.close()
                     
-                    return redirect('/assessment.html?payment=failed&error=verification_failed')
+                    return redirect('/payment-result.html?payment=failed&error=verification_failed')
                     
             except Exception as verify_error:
                 print(f"Payment verification error: {verify_error}")
@@ -579,7 +579,7 @@ def payment_callback():
                 conn.commit()
                 conn.close()
                 
-                return redirect('/assessment.html?payment=success&tx_ref=' + tx_ref)
+                return redirect('/payment-result.html?payment=success&tx_ref=' + tx_ref)
         else:
             # Demo mode - mark payment as completed
             cursor.execute("""
@@ -590,11 +590,11 @@ def payment_callback():
             conn.commit()
             conn.close()
             
-            return redirect('/assessment.html?payment=success&tx_ref=' + tx_ref)
+            return redirect('/payment-result.html?payment=success&tx_ref=' + tx_ref)
         
     except Exception as e:
         print(f"Payment callback error: {e}")
-        return redirect('/assessment.html?payment=failed&error=callback_error')
+        return redirect('/payment-result.html?payment=failed&error=callback_error')
 
 # Get user dashboard data
 @app.route('/api/dashboard')

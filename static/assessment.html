@@ -2173,6 +2173,41 @@
             
             try {
                 showLoadingModal(true);
+                console.log('Checking payment eligibility...');
+                
+                // First check payment eligibility
+                const eligibilityResponse = await fetch('/api/check-score-eligibility', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({})
+                });
+                
+                if (eligibilityResponse.ok) {
+                    const eligibilityResult = await eligibilityResponse.json();
+                    console.log('Eligibility check result:', eligibilityResult);
+                    
+                    if (eligibilityResult.payment_required) {
+                        // Redirect to Flutterwave payment
+                        showToast('Payment required for additional credit score. Redirecting to payment...', 'info');
+                        setTimeout(() => {
+                            window.location.href = eligibilityResult.payment_url;
+                        }, 2000);
+                        return;
+                    } else {
+                        // Free score available, proceed with calculation
+                        showToast('Free credit score available!', 'success');
+                    }
+                } else {
+                    console.error('Eligibility check failed');
+                    showToast('Unable to check payment eligibility. Please try again.', 'error');
+                    isSubmitting = false;
+                    showLoadingModal(false);
+                    return;
+                }
+                
                 console.log('Sending request to calculate score...');
                 
                 const response = await fetch('/api/calculate-score', {
