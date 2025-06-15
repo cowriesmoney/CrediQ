@@ -115,7 +115,7 @@ def calculate_comprehensive_credit_score(assessment_data: Dict[str, Any]) -> Dic
             employment_score = 25
     
     education_score = 0
-    education = assessment_data.get("education_level", "").lower()
+    education = (assessment_data.get("education_level") or "").lower()
     if "university" in education or "bachelor" in education or "master" in education:
         education_score = 100
     elif "college" in education or "diploma" in education:
@@ -130,7 +130,7 @@ def calculate_comprehensive_credit_score(assessment_data: Dict[str, Any]) -> Dic
     
     # Step 2: Employment & Location (15% weight)
     job_score = 0
-    job_type = assessment_data.get("job_type", "").lower()
+    job_type = (assessment_data.get("job_type") or "").lower()
     if "government" in job_type or "public" in job_type:
         job_score = 100
     elif "private" in job_type or "corporate" in job_type:
@@ -143,7 +143,7 @@ def calculate_comprehensive_credit_score(assessment_data: Dict[str, Any]) -> Dic
         job_score = 50
     
     region_score = 0
-    region = assessment_data.get("region", "").lower()
+    region = (assessment_data.get("region") or "").lower()
     if "centre" in region or "littoral" in region:  # Yaoundé, Douala
         region_score = 100
     elif "west" in region or "northwest" in region or "southwest" in region:
@@ -171,7 +171,7 @@ def calculate_comprehensive_credit_score(assessment_data: Dict[str, Any]) -> Dic
         banking_score += 30
     
     mobile_money_score = 0
-    mobile_money = assessment_data.get("mobile_money", "").lower()
+    mobile_money = (assessment_data.get("mobile_money") or "").lower()
     if "both" in mobile_money:
         mobile_money_score = 100
     elif "mtn" in mobile_money or "orange" in mobile_money:
@@ -194,8 +194,8 @@ def calculate_comprehensive_credit_score(assessment_data: Dict[str, Any]) -> Dic
     
     # Step 4: Credit History (25% weight)
     loan_history_score = 0
-    previous_loans = assessment_data.get("previous_loans", "").lower()
-    loan_defaults = assessment_data.get("loan_defaults", "").lower()
+    previous_loans = (assessment_data.get("previous_loans") or "").lower()
+    loan_defaults = (assessment_data.get("loan_defaults") or "").lower()
     
     if "no_loans" in previous_loans:
         loan_history_score = 70  # Neutral - no negative history
@@ -239,7 +239,7 @@ def calculate_comprehensive_credit_score(assessment_data: Dict[str, Any]) -> Dic
     
     # Step 5: Financial Behavior (15% weight)
     utility_score = 0
-    utility_payments = assessment_data.get("utility_payments", "").lower()
+    utility_payments = (assessment_data.get("utility_payments") or "").lower()
     if "always_on_time" in utility_payments:
         utility_score = 100
     elif "sometimes_late" in utility_payments:
@@ -256,7 +256,7 @@ def calculate_comprehensive_credit_score(assessment_data: Dict[str, Any]) -> Dic
         emergency_fund_score = 50
     
     planning_score = 0
-    planning = assessment_data.get("financial_planning", "").lower()
+    planning = (assessment_data.get("financial_planning") or "").lower()
     if "detailed" in planning:
         planning_score = 100
     elif "basic" in planning:
