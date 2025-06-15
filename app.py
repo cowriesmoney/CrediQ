@@ -1571,6 +1571,11 @@ class InstitutionRecoveryRequest(BaseModel):
     contact_email: EmailStr
     reason: str = Field(..., pattern="^(forgotten|lost|security|employee_change|other)$")
 
+class RecoveryKeyUseRequest(BaseModel):
+    recovery_key: str = Field(..., min_length=10, max_length=50)
+    institution_id: str = Field(..., min_length=2, max_length=50)
+    new_contact_email: Optional[EmailStr] = None
+
 @app.post("/api/institution/register")
 async def register_institution(
     registration_data: InstitutionRegistrationRequest,
@@ -1884,7 +1889,7 @@ async def recover_api_key(
     request: Request,
     db: Session = Depends(get_db)
 ):
-    """Recover/regenerate API key for an institution"""
+    """Recover/regenerate API key for an institution with permanent recovery key storage"""
     try:
         # Find the institution
         institution = db.query(InstitutionAccess).filter(
@@ -1898,6 +1903,24 @@ async def recover_api_key(
         if not institution.is_active:
             raise HTTPException(status_code=403, detail="Institution account is inactive")
         
+        # Generate secure recovery key for permanent storage
+        recovery_key = generate_recovery_key()
+        recovery_key_hash = get_password_hash(recovery_key)
+        
+        # Set expiration date (7 days from now)
+        expires_at = datetime.utcnow() + timedelta(days=7)
+        
+        # Store recovery key permanently in database
+        db_recovery_key = RecoveryKey(
+            institution_id=recovery_data.institution_id,
+            recovery_key=recovery_key,
+            recovery_key_hash=recovery_key_hash,
+            expires_at=expires_at,
+            created_by=recovery_data.contact_email,
+            purpose="api_key_recovery"
+        )
+        db.add(db_recovery_key)
+        
         # Generate new API key
         new_api_key = generate_api_key()
         new_api_key_hash = hash_api_key(new_api_key)
@@ -1910,9 +1933,9 @@ async def recover_api_key(
         try:
             audit_log = AuditLog(
                 user_id=None,
-                action="api_key_recovery",
+                action="api_key_recovery_with_key",
                 resource=f"institution_{recovery_data.institution_id}",
-                details=f"API key regenerated - Reason: {recovery_data.reason}, Email: {recovery_data.contact_email}",
+                details=f"API key regenerated with recovery key - Reason: {recovery_data.reason}, Email: {recovery_data.contact_email}, Recovery Key ID: {db_recovery_key.id}",
                 ip_address=request.client.host if request.client else "unknown",
                 user_agent=request.headers.get("user-agent", "unknown"),
                 timestamp=datetime.utcnow()
@@ -1926,11 +1949,14 @@ async def recover_api_key(
         
         return {
             "status": "success",
-            "message": "API key regenerated successfully",
+            "message": "API key regenerated successfully with recovery key",
             "new_api_key": new_api_key,
-            "institution_name": institution.institution_name,
+            "recovery_key": recovery_key,
+            "institution_name": str(institution.institution_name),
             "recovery_timestamp": datetime.utcnow().isoformat(),
-            "security_notice": "Your old API key has been invalidated. Update all applications immediately."
+            "expires_at": expires_at.isoformat(),
+            "security_notice": "Your old API key has been invalidated. Store the recovery key securely for future use.",
+            "recovery_instructions": "Use this recovery key for future API key resets. It expires in 7 days."
         }
         
     except HTTPException:
@@ -1939,6 +1965,82 @@ async def recover_api_key(
         db.rollback()
         logger.error(f"Error recovering API key: {e}")
         raise HTTPException(status_code=500, detail="Failed to recover API key")
+
+@app.post("/api/institution/use-recovery-key")
+async def use_recovery_key(
+    recovery_data: RecoveryKeyUseRequest,
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    """Use a recovery key to generate a new API key"""
+    try:
+        # Find the recovery key
+        recovery_key_record = db.query(RecoveryKey).filter(
+            RecoveryKey.recovery_key == recovery_data.recovery_key,
+            RecoveryKey.institution_id == recovery_data.institution_id,
+            RecoveryKey.is_used == False
+        ).first()
+        
+        if not recovery_key_record:
+            raise HTTPException(status_code=404, detail="Invalid or already used recovery key")
+        
+        # Check if recovery key has expired
+        if recovery_key_record.expires_at and datetime.utcnow() > recovery_key_record.expires_at:
+            raise HTTPException(status_code=410, detail="Recovery key has expired")
+        
+        # Find the institution
+        institution = db.query(InstitutionAccess).filter(
+            InstitutionAccess.institution_id == recovery_data.institution_id
+        ).first()
+        
+        if not institution:
+            raise HTTPException(status_code=404, detail="Institution not found")
+        
+        # Generate new API key
+        new_api_key = generate_api_key()
+        new_api_key_hash = hash_api_key(new_api_key)
+        
+        # Update the institution with new API key hash
+        institution.api_key_hash = new_api_key_hash
+        institution.last_access = datetime.utcnow()
+        
+        # Mark recovery key as used
+        recovery_key_record.is_used = True
+        recovery_key_record.used_at = datetime.utcnow()
+        
+        # Log the recovery key usage
+        try:
+            audit_log = AuditLog(
+                user_id=None,
+                action="recovery_key_used",
+                resource=f"institution_{recovery_data.institution_id}",
+                details=f"Recovery key used for API key reset - Recovery Key ID: {recovery_key_record.id}, Contact: {recovery_data.new_contact_email or 'Not provided'}",
+                ip_address=request.client.host if request.client else "unknown",
+                user_agent=request.headers.get("user-agent", "unknown"),
+                timestamp=datetime.utcnow()
+            )
+            db.add(audit_log)
+        except Exception as audit_error:
+            logger.warning(f"Audit logging failed: {audit_error}")
+        
+        db.commit()
+        
+        return {
+            "status": "success",
+            "message": "API key reset using recovery key successful",
+            "new_api_key": new_api_key,
+            "institution_name": str(institution.institution_name),
+            "recovery_timestamp": datetime.utcnow().isoformat(),
+            "security_notice": "Your API key has been successfully reset. Update all applications immediately.",
+            "recovery_key_consumed": True
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        logger.error(f"Error using recovery key: {e}")
+        raise HTTPException(status_code=500, detail="Failed to use recovery key")
 
 @app.get("/api/admin/institutions/{institution_id}")
 async def get_institution_details(
