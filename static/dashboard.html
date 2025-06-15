@@ -465,6 +465,12 @@
             if (userData) {
                 currentUser = JSON.parse(userData);
                 document.getElementById('user-name').textContent = currentUser.username || 'User';
+                
+                // Display account number if available
+                const accountNumberEl = document.getElementById('user-account-number');
+                if (accountNumberEl && currentUser.account_number) {
+                    accountNumberEl.textContent = currentUser.account_number;
+                }
             } else {
                 window.location.href = '/signin';
             }
