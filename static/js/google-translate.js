@@ -189,27 +189,53 @@ class GoogleTranslateManager {
             return;
         }
         
-        // Find navbar or create container
-        let container = document.querySelector('nav .navbar-nav') || 
-                      document.querySelector('nav') || 
-                      document.querySelector('.navbar') ||
-                      document.querySelector('header');
+        // Check if we're on the homepage to determine placement
+        const isHomepage = window.location.pathname === '/' || window.location.pathname === '/static/index.html';
+        let container;
         
-        if (!container) {
-            // Create floating language switcher if no navbar found
-            container = document.createElement('div');
-            container.style.cssText = `
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                z-index: 9999;
-            `;
-            if (document.body) {
-                document.body.appendChild(container);
-            } else {
-                // Wait for body to be available
-                setTimeout(() => this.createLanguageSwitcher(), 100);
-                return;
+        if (isHomepage) {
+            // For homepage: place in footer bottom right
+            container = document.querySelector('footer') || 
+                       document.querySelector('.footer');
+            
+            if (!container) {
+                // Create footer container if not found
+                container = document.createElement('div');
+                container.style.cssText = `
+                    position: fixed;
+                    bottom: 20px;
+                    right: 20px;
+                    z-index: 9999;
+                `;
+                if (document.body) {
+                    document.body.appendChild(container);
+                } else {
+                    setTimeout(() => this.createLanguageSwitcher(), 100);
+                    return;
+                }
+            }
+        } else {
+            // For other pages: keep in navigation
+            container = document.querySelector('nav .navbar-nav') || 
+                       document.querySelector('nav') || 
+                       document.querySelector('.navbar') ||
+                       document.querySelector('header');
+            
+            if (!container) {
+                // Create floating language switcher if no navbar found
+                container = document.createElement('div');
+                container.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    z-index: 9999;
+                `;
+                if (document.body) {
+                    document.body.appendChild(container);
+                } else {
+                    setTimeout(() => this.createLanguageSwitcher(), 100);
+                    return;
+                }
             }
         }
         
@@ -246,28 +272,62 @@ class GoogleTranslateManager {
         container.insertAdjacentHTML('beforeend', switcherHTML);
         
         // Adjust positioning for different container types
-        this.adjustSwitcherPosition();
+        this.adjustSwitcherPosition(isHomepage);
     }
     
-    adjustSwitcherPosition() {
+    adjustSwitcherPosition(isHomepage = false) {
         const switcher = document.getElementById('language-switcher');
         const container = switcher?.parentElement;
         
         if (!switcher || !container) return;
         
-        // Add appropriate classes based on container
-        if (container.classList.contains('navbar-nav')) {
-            switcher.classList.add('nav-item', 'ml-auto');
-        } else if (container.tagName === 'NAV') {
-            switcher.style.marginLeft = 'auto';
+        if (isHomepage) {
+            // Homepage footer positioning
+            if (container.tagName === 'FOOTER' || container.classList.contains('footer')) {
+                // Position in bottom right of footer
+                switcher.style.cssText = `
+                    position: absolute;
+                    bottom: 20px;
+                    right: 20px;
+                    z-index: 1000;
+                `;
+                // Ensure footer has relative positioning
+                container.style.position = 'relative';
+            } else {
+                // Fixed positioning if no footer found
+                switcher.style.cssText = `
+                    position: fixed;
+                    bottom: 20px;
+                    right: 20px;
+                    z-index: 9999;
+                `;
+            }
+        } else {
+            // Other pages - navigation positioning
+            if (container.classList.contains('navbar-nav')) {
+                switcher.classList.add('nav-item', 'ml-auto');
+            } else if (container.tagName === 'NAV') {
+                switcher.style.marginLeft = 'auto';
+            }
         }
         
         // Mobile adjustments
         if (window.innerWidth <= CONFIG.mobileBreakpoint) {
             const dropdown = document.getElementById('language-dropdown-menu');
             if (dropdown) {
-                dropdown.classList.add('right-0', 'left-auto');
-                dropdown.style.minWidth = '160px';
+                if (isHomepage) {
+                    // Dropdown positioning for footer placement
+                    dropdown.style.cssText = `
+                        position: absolute;
+                        bottom: 100%;
+                        right: 0;
+                        margin-bottom: 8px;
+                        min-width: 160px;
+                    `;
+                } else {
+                    dropdown.classList.add('right-0', 'left-auto');
+                    dropdown.style.minWidth = '160px';
+                }
             }
         }
     }

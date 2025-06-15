@@ -253,3 +253,34 @@ body {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
+
+/* Homepage Footer Positioning */
+.homepage-footer #language-switcher {
+    position: absolute !important;
+    bottom: 20px !important;
+    right: 20px !important;
+    z-index: 1000 !important;
+}
+
+/* Ensure footer has relative positioning for homepage */
+.homepage-footer {
+    position: relative !important;
+}
+
+/* Footer language switcher mobile adjustments */
+@media (max-width: 768px) {
+    .homepage-footer #language-switcher {
+        bottom: 15px !important;
+        right: 15px !important;
+    }
+    
+    .homepage-footer #language-dropdown-menu {
+        position: absolute !important;
+        bottom: 100% !important;
+        right: 0 !important;
+        margin-bottom: 8px !important;
+        left: auto !important;
+        top: auto !important;
+        width: auto !important;
+    }
+}

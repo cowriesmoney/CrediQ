@@ -171,6 +171,7 @@ The deployment supports both development and production environments with proper
 - **Financial Terms Preservation**: Protected key financial terms during translation including Credit Score → Score de Crédit, maintaining accuracy for Mobile Money, BEAC, and XAF currency
 - **Mobile-Optimized Language Switcher**: Developed responsive dropdown with flag icons, touch-friendly interface, and automatic positioning for all screen sizes
 - **Flask Language Middleware**: Created server-side language detection middleware supporting French and English with Cameroon-specific regional defaults
+- **Homepage Footer Language Switcher**: Positioned language switcher in bottom right of footer on homepage for improved user experience and visual hierarchy (June 15, 2025)
 - **Automatic Landscape Orientation**: Implemented intelligent landscape mode switching for mobile devices with visual prompts, automatic detection, and optimized layout adjustments (June 15, 2025)
 - **Landscape Experience Optimization**: Added orientation change detection, landscape-specific CSS layouts, automatic banner management, and success notifications for enhanced mobile form completion
 - **Mobile UX Intelligence**: Created smart orientation prompting system that encourages landscape mode for better screen utilization while maintaining portrait mode compatibility
